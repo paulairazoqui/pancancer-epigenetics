@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 from shutil import copyfile
@@ -125,6 +126,103 @@ def prepare(fixture_factory, ids, *, losses=False, all_missing=False):
             )
     fixture.save_registry()
     return fixture, env701
+
+
+def test_701_diagnostic_retention_requires_compatible_provenance(
+    fixture_factory, monkeypatch
+):
+    fixture, env = prepare(fixture_factory, ("Z",))
+    registry_path = fixture.paths.artifact_registry
+    key, metadata_key = downstream.DIAGNOSTICS, downstream.METADATA_701
+    locations = downstream.connectivity.OUTPUT_LOCATIONS
+    diagnostic_path = fixture.root / locations[key][1]
+    metadata_path = fixture.root / locations[metadata_key][1]
+    candidate = env["candidates"][key]
+    prospective = env["prospective_inputs"][key]
+    baseline_bytes = diagnostic_path.read_bytes()
+    baseline_metadata = metadata_path.read_bytes()
+    signatures = upstream.LINCS_PREFIX + "primary_signature_handoff"
+    legacy_declaration = [
+        *downstream.references([signatures, upstream.QUERY_ID]),
+        {"type": "raw_registry", "ref": "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"},
+    ]
+    assert legacy_declaration != prospective
+
+    replacements = []
+    replace = Path.replace
+
+    def track_diagnostic_replacement(source, target):
+        if target == diagnostic_path:
+            replacements.append(source)
+        return replace(source, target)
+
+    monkeypatch.setattr(Path, "replace", track_diagnostic_replacement)
+    for history in (
+        "legacy declaration",
+        "changed artifact",
+        "changed raw",
+        "compatible",
+    ):
+        fixture.registry = json.loads(registry_path.read_bytes())
+        registered = fixture.registry["artifacts"][key]
+        previous = json.loads(baseline_metadata)
+        if history == "legacy declaration":
+            # Rebuild even when the verified candidate serializes to identical bytes.
+            diagnostic_path.write_bytes(baseline_bytes)
+            registered["inputs"] = legacy_declaration
+        else:
+            candidate.to_parquet(diagnostic_path, index=False, compression="gzip")
+            assert diagnostic_path.read_bytes() != baseline_bytes
+            registered["inputs"] = prospective
+        if history == "changed artifact":
+            previous["execution"]["inputs"][signatures]["sha256"] = "0" * 64
+        if history == "changed raw":
+            previous["execution"]["raw_sources"]["hallmark"]["sha256"] = "0" * 64
+        previous["execution_identity"] = downstream.connectivity.identity(
+            "execution", previous["execution"]
+        )
+        registered.update(
+            size_bytes=diagnostic_path.stat().st_size,
+            sha256=calculate_sha256(diagnostic_path),
+        )
+        previous["output_identities"][key] = downstream.identity_fields(registered)
+        metadata_path.write_bytes(upstream.canonical_json(previous) + b"\n")
+        fixture.registry["artifacts"][metadata_key].update(
+            size_bytes=metadata_path.stat().st_size,
+            sha256=calculate_sha256(metadata_path),
+        )
+        fixture.save_registry()
+        pd.testing.assert_frame_equal(pd.read_parquet(diagnostic_path), candidate)
+        historical_bytes = diagnostic_path.read_bytes()
+        historical_metadata = metadata_path.read_bytes()
+        historical_registry = registry_path.read_bytes()
+        if history == "legacy declaration":
+            with pytest.raises(
+                ValueError, match="output dependency declarations differ"
+            ):
+                downstream.load_702(fixture.root, registry_path)
+
+        replacements.clear()
+        run_701_cell(env, 77)
+        data, entries, *_ = downstream.load_702(fixture.root, registry_path)
+        pd.testing.assert_frame_equal(data[key], candidate, check_exact=True)
+        assert entries[key]["inputs"] == prospective
+        if history == "compatible":
+            assert not replacements
+            assert entries[key] == registered
+            assert diagnostic_path.read_bytes() == historical_bytes
+        else:
+            assert len(replacements) == 1, history
+            assert diagnostic_path.read_bytes() == baseline_bytes
+
+        archive = (
+            diagnostic_path.parent
+            / "701_publication_history"
+            / hashlib.sha256(historical_registry).hexdigest()
+        )
+        assert (archive / diagnostic_path.name).read_bytes() == historical_bytes
+        assert (archive / metadata_path.name).read_bytes() == historical_metadata
+        assert (archive / "registry.json").read_bytes() == historical_registry
 
 
 @pytest.mark.parametrize("ids", [("Z",), ("Z", "A"), ("Z", "M", "A")])
