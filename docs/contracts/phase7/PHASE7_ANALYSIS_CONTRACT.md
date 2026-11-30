@@ -1,5 +1,9 @@
 # Phase 7 Analysis Contract
 
+The [prospective reconstruction amendment](#prospective-reconstruction-amendment-for-notebook-700)
+governs future Notebook 700 execution. Earlier workload-specific values and
+observations below record the historical run.
+
 ## Lifecycle / execution status
 
 This contract is established prospectively before Phase 7 perturbational
@@ -1778,3 +1782,121 @@ Phase 7 will be considered analytically complete when:
 Analytical completion does not require a significant perturbagen, a favorable
 compound, a recurrent mechanism, or a perturbational hypothesis suitable for
 experimental follow-up.
+
+
+## Prospective reconstruction amendment for Notebook 700
+
+This amendment governs future authorized Phase 7 reconstruction. The
+2026-09-28 operational and methodological amendments and the 2026-09-29
+statistical-resolution decision retain their scientific rules. Their observed
+workloads, program identities, support counts, and numerical budget describe
+the historical run. Neither this amendment nor a pending specification
+authorizes reconstruction, publication, or inference.
+
+- Authenticate the Notebook 401 catalog and gene weights, the Notebook 311
+  robustness summary, and the six Notebook 110 artifacts used by Notebook 700.
+  Authenticate directly read LINCS gene metadata and the Level 5 GCTX against
+  both the raw registry and the Notebook 110 inventory. Exact file identity
+  establishes provenance. Reconcile each handoff separately with the current
+  authoritative catalog, signed weights, and provider axes before use.
+- The catalog defines program membership and order, source cell-line program,
+  tumor RNA axis, and Phase 4 orientation. Derive the resistance-like
+  multiplier as the sign of Phase 4 orientation times the unique, finite,
+  nonzero Notebook 311 lineage-adjusted rho for that source. Keep the original
+  Phase 4 weights and apply the resistance-like multiplier once to
+  connectivity. Preserve the source robustness category and confounding
+  evidence.
+- The primary query uses the exact BING support for each program, reconciled by
+  gene key, provider ID, feature-space membership, and GCTX index. Require a
+  complete shared support and positive finite norms. Keep the measured-only
+  landmark sensitivity and the fixed 150-largest-positive and
+  150-most-negative BING arms with ascending gene ID for ties. If a required
+  representation or arm is infeasible, halt and report the affected program.
+- The primary conditional null jointly permutes each gene's complete
+  signed-weight vector over the catalog-ordered program axis. Preserve the
+  exact common query support and the within-stratum vector multiset. Compute
+  unscaled MAD over the complete authenticated primary signature universe and
+  assign deciles separately by feature space, with ascending MAD then gene ID
+  and the existing earliest-decile remainder allocation. Singleton query
+  strata stay fixed. Use NumPy PCG64DXSM and Generator.permutation with
+  entropy 701, existing namespaces, and namespace, zero-based replicate ID,
+  and stratum ID as seed coordinates. Identity and repeated draws are valid.
+- The complete primary family is the catalog crossed with the exact shared
+  perturbagen universe in the primary signature and coverage handoffs.
+  Global Benjamini–Yekutieli at q = 0.05 applies to this entire family.
+  For family size m and H_m = sum(1/i) from i = 1 through m, the rank-1
+  threshold is q / (m H_m). Use Bmax = ceil(m H_m / q) − 1 and verify both
+  1 / (Bmax + 1) <= q / (m H_m) and 1 / Bmax > q / (m H_m). Preserve
+  h = 20, the exact stopping replicate, positive p-values, and the h/L
+  branch when the twentieth exceedance occurs at Bmax. Preserve all other
+  inference, interpretation, eligibility, and sensitivity rules.
+- The historical three programs, their source and orientation table above,
+  4,485 query rows, 1,495 BING genes per program, 90 landmark genes per
+  program, 362,036 signatures, 7,914 perturbagens, and 23,742 hypotheses
+  describe the earlier inputs. The historical 5,058,108 budget is reproduced
+  by the governing rule at m = 23,742. These historical values are superseded
+  as operative literals. The 24-hour planning ceiling, candidate ladder,
+  resource envelope, active-set and sparse-tail manifests, benchmark
+  measurements, restart evidence, and statistical-amendment file remain
+  historical evidence.
+- Freeze the versioned execution specification before benchmark timing and
+  before any observed connectivity. Persist and verify the current resource
+  envelope in run-scoped storage before measuring any benchmark workload.
+  Derive active and sparse benchmark cases
+  by descending signature burden, ascending perturbagen ID, and authoritative
+  program order, using the existing workload fractions with integer ceilings.
+  Measure runtime, memory, I/O, and checkpoint and restart behavior for the
+  current workload. Record the current implementation and environment. Use
+  new run storage or authenticated specification-scoped state. Historical,
+  incomplete, or incompatible benchmark and checkpoint state cannot establish
+  current completion.
+- Candidate preparation and persistence are separate steps. Publication
+  requires explicit authorization and successful current outcome-blind
+  benchmark QA. Authenticate the four historical outputs, stage and reread
+  all four candidates, and verify candidate content and identities together.
+  Refresh the complete producer registration and apply reviewed dependency
+  declarations on a staged registry. Verify the resulting bundle and commit
+  the live registry last. Retain the previous registered bundle and registry
+  snapshot as historical evidence. Individual file replacement can leave an
+  interrupted bundle. Block subsequent publication until the recovery
+  evidence and registered identities have been reconciled. Apply prospective
+  declarations only to the newly verified outputs.
+
+### Notebook 701 input interface
+
+Notebook 701 must authenticate the four registered Notebook 700 outputs and
+the upstream files it consumes. Require schema version 2 in the benchmark
+report and analysis metadata, a completed current outcome-blind benchmark,
+and the same execution fingerprint in both JSON files. Use the registry for
+file SHA-256, sizes, shapes, and producers. Verify the metadata fingerprint
+algorithm and the canonical semantic fingerprints of both CSV handoffs and
+the benchmark report against the metadata. Version 1 semantic fingerprints
+are SHA-256 of the UTF-8 JSON array containing the domain identifier and its
+payload, with sorted object keys, compact separators, and finite JSON
+numbers. Table payloads contain the ordered column names and ordered row
+objects, with null for missing values. Use the domains `query`, `strata`,
+`landmark`, `primary-family`, `benchmark-report`, and
+`execution-specification` under the `phase7.700/<domain>/v1` prefix. Parse
+CSV floats with round-trip precision. Treat `cmap_style_arm` as nullable
+text and `query_permutation_position` as a nullable integer. Table order is
+catalog then ascending gene ID for the query and stratum, MAD, then gene ID
+for the manifest. For landmark, select the declared fingerprint columns
+from the authenticated Notebook 110 landmark handoff and order them by
+catalog then ascending gene ID. The metadata itself has its file identity in
+the registry.
+
+Use the metadata's ordered programs, source evidence and resistance-like
+multipliers, exact BING support and GCTX indices, landmark handoff, stratum
+keys and within-stratum positions, and ordered perturbagen and hypothesis
+keys. The primary family is catalog-major, then ascending perturbagen ID.
+Internal perturbagen-by-program arrays must map explicitly to these keys.
+Use the persisted BY settings, h, Bmax, RNG and coordinate mapping, numeric
+policy and deterministic execution settings. The rank-1 calculation records
+the harmonic factor and reciprocal values as precision-preserving decimal
+strings. Validate these settings against the consumed inputs and the
+executable implementation. Notebook 701
+must reject an incompatible specification, workload, or checkpoint, and
+must never reuse historical state merely because dimensions match. Use a
+run- or specification-scoped checkpoint with explicit implementation, input,
+family, and committed replicate identities. Notebook 701 adoption and
+independent execution authorization are prerequisites for future inference.
