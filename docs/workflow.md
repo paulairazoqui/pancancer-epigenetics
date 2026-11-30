@@ -38,6 +38,26 @@ use in notebooks that check artifact identity.
 - **Primary outputs:** the frozen 9,965-case cohort and 13 retained candidate cross-omic programs after robustness assessment, stored under `data/processed/tumor_programs`.
 - **Boundary / handoff:** tumor candidates are frozen before cross-system comparison. This phase is independent of cell-line discovery and reopens only for a concrete identified problem. There is no notebook 207.
 
+### Definitive reconstruction of Notebooks 203 and 204
+
+Finish the upstream TCGA cohort freezes and QC producers before starting 203.
+Set `PANCANCER_REBUILD_203=1` in the environment that launches the Notebook 203
+kernel, then use **Restart Kernel and Run All**. Wait for all eight registry
+entries to be refreshed and verified. Then set `PANCANCER_REBUILD_204=1` in the
+environment for the Notebook 204 kernel and use **Restart Kernel and Run All**.
+Notebook 204 uses the registered 203 handoff and the local demographic snapshot.
+It completes after verifying its single refreshed registry entry.
+
+Run these producers and their consumers sequentially. Allow disk space for
+the candidates alongside any previous outputs, and close processes holding
+the output files open before publication. Each run uses new candidate paths
+and clears abandoned staging directories for the same producer.
+During publication the notebook moves existing files into temporary recovery
+locations and promotes the validated candidates. If the kernel stops during
+publication, restart the same authorized notebook to recover the interrupted
+transaction and reconstruct the bundle. Continue downstream after the registry
+verification message. Temporary recovery copies are removed after verification.
+
 ## Phase 3 — Independent Cell-Line Discovery
 
 **Status:** **CLOSED**.
