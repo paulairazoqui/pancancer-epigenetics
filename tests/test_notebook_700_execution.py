@@ -466,6 +466,75 @@ def test_benchmark_and_complete_publication(setup_notebook):
         run_cell(env, 57)
 
 
+def test_benchmark_persists_resource_envelope_before_preparation(
+    setup_notebook, monkeypatch
+):
+    env = setup_notebook().run(benchmark=True, stop=15)
+    perf_counter = env["time"].perf_counter
+    first_tick = []
+
+    def check_first_tick():
+        if not first_tick:
+            path = env["prospective_resource_envelope_path"]
+            assert path.parent == env["TEMP_DIR"]
+            payload = json.loads(path.read_bytes())
+            assert payload["hardware_and_software"] == env["execution_host_info"]
+            assert payload["resource_envelope"] == env["benchmark_resource_envelope"]
+            assert calculate_sha256(path) == env["prospective_resource_envelope_sha256"]
+            assert (
+                execution.fingerprint("benchmark-resource-envelope", payload)
+                == env["prospective_resource_envelope_fingerprint"]
+            )
+            assert not env["benchmark_measurements"]
+            assert not (env["TEMP_DIR"] / "phase7_700_primary_bing_matrix.npy").exists()
+            assert "execution_fingerprint" not in env
+            first_tick.append(path.read_bytes())
+        return perf_counter()
+
+    monkeypatch.setitem(env, "time", SimpleNamespace(perf_counter=check_first_tick))
+    for number in range(16, 30):
+        run_cell(env, number)
+    assert first_tick == [env["prospective_resource_envelope_path"].read_bytes()]
+    assert list(env["benchmark_measurements"]) == [
+        "bing_matrix_preparation",
+        "exact_mad_preparation",
+        "run_envelope",
+    ]
+    fingerprint = env["prospective_resource_envelope_fingerprint"]
+    assert (
+        env["execution_specification"]["engineering"][
+            "prospective_resource_envelope_fingerprint"
+        ]
+        == fingerprint
+    )
+    binding = json.loads(env["run_envelope_path"].read_bytes())
+    assert binding["prospective_resource_envelope_fingerprint"] == fingerprint
+    assert binding["execution_fingerprint"] == env["execution_fingerprint"]
+
+
+def test_benchmark_envelopes_are_rechecked_for_completion_and_publication(
+    setup_notebook,
+):
+    fixture = setup_notebook()
+    env = fixture.run(benchmark=True)
+    before = fixture.snapshot()
+    for key in ("prospective_resource_envelope_path", "run_envelope_path"):
+        path = env[key]
+        original = path.read_bytes()
+        # A byte change that leaves the decoded JSON unchanged must still fail.
+        path.write_bytes(original + b"\n")
+        with pytest.raises(ValueError, match="Benchmark record changed"):
+            fixture.publish()
+        with pytest.raises(ValueError, match="Benchmark record changed"):
+            run_cell(env, 57)
+        assert env["benchmark_report"]["status"] == "pending"
+        assert fixture.snapshot() == before
+        path.write_bytes(original)
+        for number in range(57, 60):
+            run_cell(env, number)
+    assert env["benchmark_report"]["status"] == "completed"
+
+
 def test_benchmark_preserves_post_loss_evaluability_and_family(setup_notebook):
     fixture = setup_notebook(signature_losses=True)
     env = fixture.run(benchmark=True)
