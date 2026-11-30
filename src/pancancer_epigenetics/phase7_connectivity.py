@@ -1012,6 +1012,47 @@ def stage_table(key, candidate, path, historical):
     return upstream._stage_candidate(key, candidate, path, historical)
 
 
+def _compatible_diagnostic_provenance(historical, previous, current, declarations):
+    diagnostic_key = OUTPUT_IDS[3]
+    if (
+        sorted(map(upstream.canonical_json, historical["inputs"]))
+        != sorted(map(upstream.canonical_json, declarations))
+        or previous.get("schema_version") != 2
+        or previous.get("notebook") != NOTEBOOK_PATH
+        or previous.get("closure")
+        != {"status": "validated", "reference_checks_passed": True}
+    ):
+        return False
+
+    def direct_sources(execution):
+        raw_sources = execution["raw_sources"]
+        by_ref = {record["registry_ref"]: record for record in raw_sources.values()}
+        require(len(by_ref) == len(raw_sources), "Ambiguous raw source provenance")
+        return [
+            (
+                execution["inputs"][ref["artifact_id"]]
+                if ref["type"] == "artifact"
+                else by_ref[ref["ref"]]
+            )
+            for ref in declarations
+        ]
+
+    try:
+        return (
+            previous["output_identities"][diagnostic_key]
+            == {
+                field: historical[field]
+                for field in ("path", "shape", "size_bytes", "sha256")
+            }
+            and previous["execution_identity"]
+            == identity("execution", previous["execution"])
+            and direct_sources(previous["execution"])
+            == direct_sources(current["execution"])
+        )
+    except (KeyError, TypeError, AttributeError, ValueError):
+        return False
+
+
 def publish_bundle(
     candidates,
     *,
@@ -1057,6 +1098,16 @@ def publish_bundle(
         }
         verify_inputs(registry)
         validate_bundle(candidates)
+        diagnostic_key = OUTPUT_IDS[3]
+        metadata_key = OUTPUT_IDS[-1]
+        retain_diagnostics = candidates[diagnostic_key].equals(
+            previous_tables[diagnostic_key]
+        ) and _compatible_diagnostic_provenance(
+            historical[diagnostic_key],
+            previous_tables[metadata_key],
+            candidates[metadata_key],
+            declarations[diagnostic_key],
+        )
         recovery.mkdir()
         replaced = []
         keep_recovery = False
@@ -1074,10 +1125,7 @@ def publish_bundle(
                 upstream.checked_bytes(backup, historical[key], key)
                 staged[key] = staging_root / historical[key]["path"]
                 staged[key].parent.mkdir(parents=True, exist_ok=True)
-                possible_retention = key == OUTPUT_IDS[3] and candidates[key].equals(
-                    previous_tables[key]
-                )
-                if possible_retention:
+                if key == diagnostic_key and retain_diagnostics:
                     copyfile(backup, staged[key])
                     persisted[key], identities[key] = (
                         previous_tables[key],
@@ -1151,7 +1199,9 @@ def publish_bundle(
                 "Staged registry differs from candidate identities",
             )
             for key, file in paths.items():
-                if historical[key]["sha256"] != identities[key]["sha256"]:
+                if historical[key]["sha256"] != identities[key]["sha256"] or (
+                    key == diagnostic_key and not retain_diagnostics
+                ):
                     replaced.append(key)
                     staged[key].replace(file)
             upstream.require_identities(identities, root)
