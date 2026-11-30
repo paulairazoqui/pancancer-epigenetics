@@ -2,7 +2,7 @@
 
 **Phase:** 1 — Data acquisition and source auditing  
 **Notebook:** `notebooks/phase1_data_acquisition_and_auditing/113_cptac3_external_cohort_construction.ipynb`  
-**Scientific status:** Executed source-cohort construction. A 727-case RNA-seq source cohort is proposed and technically characterized; no inferential cohort is frozen, and no external program replication has been established.
+**Scientific status:** The historical execution proposed and technically characterized a 727-case RNA-seq source cohort. The authenticated-reference implementation awaits scientific execution. No inferential cohort is frozen, and no external program replication has been established.
 
 ## 1. Scientific objective and scope
 
@@ -13,9 +13,9 @@ Notebook 113 establishes **source eligibility and technical input compatibility*
 ## 2. Source inputs and immutable references
 
 - **Notebook 111:** audited GDC `CPTAC-3` source file index, primary-tumor candidates, exact case/sample/aliquot/file associations, acquisition and payload-integrity evidence. The acquisition inventory comprises 2,968 STAR Counts RNA-seq files and 2,610 SeSAMe DNA-methylation files. **Notebook 113 constructs an RNA-seq cohort only.**
-- **Notebook 112:** `112_cptac3_rna_simple_primary_technical_inventory.csv` and `112_cptac3_qc_provenance_handoff.json`, authenticated against the upstream source candidates. Provider QC-metadata investigations do not establish cohort-wide independent read/library-level QC.
+- **Notebook 112:** `112_cptac3_rna_simple_primary_technical_inventory.csv` and `112_cptac3_qc_provenance_handoff.json`. Verify the receipt schema, technical-only scope and unstranded representation, the inventory fingerprint and exact source identities, and the receipt paths and SHA-256 values for the Notebook 111 acquisition audit summary, file index and provisional primary files consumed by Notebook 113. Provider QC-metadata investigations do not establish cohort-wide independent read/library-level QC.
 - **Frozen TCGA reference:** registry artifact `phase2.203.final_sample_mapping` (9,965 reference cases). Its input SHA-256 is verified before use.
-- **Frozen feature reference:** registry artifact `phase4.400.cross_system_shared_gene_universe`, comprising 2,389 unique version-normalized Ensembl gene IDs. Program definitions and their orientations are not relearned here.
+- **Authoritative feature reference:** registry artifact `phase4.400.cross_system_shared_gene_universe`, produced by Notebook 400. Verify the registered path, byte size, SHA-256 and table dimensions, and require nonempty, valid and unique `tumor_gene_id` values after version normalization. The authenticated IDs determine the operative denominator. The historical execution used 2,389 genes.
 - **Fixed source evidence:** `docs/evidence/phase1/notebook113/113_gdc_multiplicity_pilot_v2_snapshot.json`, supporting targeted GDC source metadata and specimen multiplicity auditing.
 
 Use versioned, fingerprinted inputs already established by the source notebooks. Reproducibility must not depend on renewed live GDC queries, changing provider metadata or undocumented local replacements.
@@ -53,7 +53,7 @@ Preserve `tcga_lineage`, `lineage_mapping_status`, original source context and e
 
 Authenticate Notebook 112 technical identities against the full 1,082-case candidate ledger. Require the GDC STAR Counts `unstranded` vector to contain nonnegative integer counts, zero invalid gene-count entries and no duplicate version-normalized Ensembl IDs according to the upstream technical inventory.
 
-For source cases with `ACCEPTED` lineage mapping, inspect the local STAR Counts source files to verify the presence of all **2,389** frozen shared genes. Do not replace missing genes with zeros or symbols, select alternative features, or modify frozen program weights. The executed audit finds valid source count vectors for 1,082 primary candidates and complete frozen-feature coverage for the **727** lineage-accepted files.
+For source cases with `ACCEPTED` lineage mapping, verify local STAR payload integrity and require the presence of every normalized ID in the authenticated shared-gene reference. Report legitimate feature incompatibilities by case, file and missing gene and block publication. Missing or corrupted files and other processing errors have separate diagnostics. Do not replace missing genes with zeros or symbols, select alternative features, or modify frozen program weights. The historical audit found valid source count vectors for 1,082 primary candidates and complete coverage of all 2,389 historical reference genes for the 727 lineage-accepted files.
 
 This is **raw-count compatibility**, not validation of cross-platform numerical calibration, score comparability, biological structure or independent sequencing quality. Keep the read-level QC limitation as `QC_UNASSESSED`; provider MD5 agreement and raw-count suitability do not constitute a QC PASS.
 
@@ -65,9 +65,9 @@ A candidate is included in the proposed source cohort if and only if it:
 2. Has `COHORT_LEVEL_EXTERNALITY_ASSUMED` provenance.
 3. Has `lineage_mapping_status = ACCEPTED` and a supported frozen TCGA lineage.
 4. Has an authenticated valid `unstranded` count vector without invalid values.
-5. Has `complete_feature_coverage = true` for the 2,389 shared genes.
+5. Has `complete_feature_coverage = true` for every authenticated shared gene.
 
-The executed result is **727 unique cases / 727 primary RNA files**:
+The historical execution returned **727 unique cases / 727 primary RNA files**:
 
 | TCGA lineage | Cases |
 | --- | ---: |
@@ -90,12 +90,16 @@ Notebook 113 generates **exactly four derived outputs** under `data/interim/meta
 
 | File | Contract |
 | --- | --- |
-| `113_proposed_external_source_cohort.csv` | Authoritative proposed membership: 727 unique case/file/sample/aliquot identities, original source descriptors, TCGA lineage, provenance and ambiguous-ancestry flag |
-| `113_primary_candidate_case_eligibility.csv` | Complete 1,082-case candidate ledger with lineage statuses, source technical evidence, QC limitation, eligibility and non-inclusion reasons |
-| `113_raw_count_compatibility.csv` | 727 case/file-level records of source STAR raw-count validity and frozen 2,389-gene coverage |
+| `113_proposed_external_source_cohort.csv` | Accepted proposed membership (727 historical cases), source identities and descriptors, TCGA lineage, provenance and ambiguous-ancestry flag |
+| `113_primary_candidate_case_eligibility.csv` | Complete candidate ledger (1,082 historical cases) with lineage statuses, source technical evidence, QC limitation, eligibility and non-inclusion reasons |
+| `113_raw_count_compatibility.csv` | Case/file-level records of source STAR raw-count validity and authenticated reference coverage (727 historical records covering 2,389 historical reference genes) |
 | `113_source_provenance_manifest.json` | Input paths and SHA-256 values, SHA-256 and row/column counts for the three CSVs, per-lineage counts, software versions and explicit readiness flags |
 
-Write and fingerprint the three CSVs first, then the manifest (no self-referential checksum). The manifest uses `schema_version = 1`, `source_inputs`, `derived_outputs`, `cohort` and `readiness`. Its readiness includes `cohort_frozen = false`, `external_analysis_authorized = false`, `read_level_qc_status = QC_UNASSESSED` and `cross_platform_comparability = NOT_ESTABLISHED`.
+Authenticate the historical bundle by verifying the manifest schema, output paths, hashes, dimensions, internal memberships and lineage counts. Its source-input hashes document the historical execution. Compare historical and candidate bundles independently of row order using exact case, file, sample and aliquot IDs, TCGA lineage, and ledger assignments and eligibility dispositions. Any difference in these fields requires separate scientific review. A new authenticated reference size and its corresponding compatibility counts can coexist with unchanged membership.
+
+Publication is disabled by default. With explicit authorization and unchanged membership, stage the three CSVs and validate their persisted schemas, dimensions, identities, semantic values and eligibility. Build and reread the staged manifest using the actual staged CSV digests and the fingerprints of the inputs consumed. Keep the whole-registry hash as execution provenance and check the relevant registry entries if the registry changes. Replace the three verified CSVs before the manifest, then verify the complete persisted bundle. Restore the prior bundle if a controlled publication failure occurs. Files are replaced individually. After a hard interruption, authenticate the bundle before downstream use or another publication, and recover from the staging and backup directory if needed.
+
+The manifest retains `schema_version = 1`, `source_inputs`, `derived_outputs`, `cohort` and `readiness`. It retains `cohort_frozen = false`, `external_analysis_authorized = false`, `read_level_qc_status = QC_UNASSESSED`, `donor_independence_status = NOT_INDIVIDUALLY_VERIFIED` and `cross_platform_comparability = NOT_ESTABLISHED`.
 
 The three CSVs and manifest are locally generated products, not automatically committed/frozen registry artifacts. Notebook 800 must authenticate them by hash and exact membership before use. It must **not** reconstruct GDC source eligibility, source histology, donor provenance or the already completed matrix-level presence audit. Source payload identity/MD5 verification for files actually used downstream is a separate local-integrity requirement.
 
