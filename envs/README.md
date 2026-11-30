@@ -25,10 +25,16 @@ R requirements are explicitly scoped rather than represented by one manifest:
   are required by the script, but their exact versions were not preserved and
   are intentionally not claimed.
 
-These are reproduction requirements, not claims that every historical R
-execution used the same environment. From the repository root, run the
-appropriate script with `Rscript scripts/r/205_tcga_rnaseq_tmm_logcpm.R`,
-`Rscript scripts/r/export_hm450_probe_annotation.R`, or
+These are reproduction requirements. Notebook 205 calls its R script with a
+verified staged exchange. Set `PANCANCER_RSCRIPT` to the absolute path of the
+R 4.3.1 executable and set `R_LIBS_USER` to the configured package library if
+it is outside R's default search path. Normalization also requires
+`BiocManager`, `digest`, and `jsonlite` for version validation and exchange
+authentication. The results record the actual versions of all three packages.
+See the [phase 2 workflow](../docs/workflow.md#definitive-reconstruction-of-notebooks-205-and-206).
+
+From the repository root, run the appropriate annotation script with
+`Rscript scripts/r/export_hm450_probe_annotation.R` or
 `Rscript scripts/phase4b/export_sesamedata_hm450_hg38_annotation.R` after
 installing the corresponding R/Bioconductor requirements. The Phase 4B export
 requires access to its Bioconductor/ExperimentHub annotation resources.

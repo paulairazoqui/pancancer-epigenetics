@@ -171,7 +171,7 @@ class Reconstruction:
             os.fsync(file.fileno())
         temporary.replace(self.journal)
 
-    def publish(self, outputs, *, identities, companions=()):
+    def publish(self, outputs, *, identities, companions=(), companion_identities=None):
         """Publish candidates in staging order, with the consumer handoff last."""
         if not self.release_lock.alive:
             raise RuntimeError("Start a new notebook kernel to publish this bundle.")
@@ -198,6 +198,10 @@ class Reconstruction:
                 raise ValueError(
                     "Every registered output must have a validated candidate identity."
                 )
+            if companion_identities is not None and companion_identities.keys() != set(
+                companions
+            ):
+                raise ValueError("Every companion must have a validated identity.")
             files = []
             for final, candidate in self.candidates.items():
                 if not candidate.is_file():
@@ -244,6 +248,8 @@ class Reconstruction:
                         raise ValueError(
                             f"Published identity differs from candidate: {key}"
                         )
+                    verify_identity(final, record)
+                for final, record in (companion_identities or {}).items():
                     verify_identity(final, record)
                 state["committed"] = True
                 self._write_journal(state)
