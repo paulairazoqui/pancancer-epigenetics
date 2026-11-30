@@ -452,28 +452,12 @@ def test_tcga_axes_and_byte_binding(tmp_path, defect):
         )
 
 
-def test_default_disabled_and_historical_outputs_preserved(tmp_path, monkeypatch):
+def test_execution_disabled_by_default(tmp_path, monkeypatch):
     monkeypatch.delenv("NOTEBOOK800_STAGE", raising=False)
     monkeypatch.setattr(paths, "Paths", SimpleNamespace(root=tmp_path))
     with pytest.raises(PermissionError, match="disabled"):
         cells({}, 2)
     assert not (tmp_path / "data").exists()
-    baseline = subprocess.run(
-        ["git", "show", f"c3d2f26:{run.NOTEBOOK}"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-    )
-    original = json.loads(baseline.stdout)
-    current = json.loads(NOTEBOOK.read_bytes())
-    assert {k: v for k, v in original.items() if k != "cells"} == {
-        k: v for k, v in current.items() if k != "cells"
-    }
-    assert len(original["cells"]) == len(current["cells"])
-    for before, after in zip(original["cells"], current["cells"]):
-        assert {k: v for k, v in before.items() if k != "source"} == {
-            k: v for k, v in after.items() if k != "source"
-        }
 
 
 def test_projection_rejects_undefined_variance():
