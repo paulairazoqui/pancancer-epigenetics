@@ -547,6 +547,93 @@ def independent_statistics(tcga, cptac, weights):
     return np.array(rows)
 
 
+def test_gene_correlations_reject_constant_with_positive_centered_norm():
+    env = synthetic_statistics()
+    values = env["lineage_expression"][LINEAGE]["TCGA"][:7].copy()
+    values[:, 0] = 0.1
+    centered = values - values.mean(axis=0)
+    assert np.linalg.norm(centered[:, 0]) > 0
+    with pytest.raises(ValueError, match="constant gene expression"):
+        env["gene_pair_correlations"](values)
+
+
+@pytest.mark.parametrize("shape", [(7,), (0, 5), (1, 5), (7, 1)])
+def test_gene_correlations_reject_insufficient_dimensions(shape):
+    env = synthetic_statistics()
+    with pytest.raises(ValueError, match="at least two tumors and two genes"):
+        env["gene_pair_correlations"](np.zeros(shape))
+
+
+@pytest.mark.parametrize("invalid", [np.nan, np.inf, -np.inf])
+def test_gene_correlations_reject_nonfinite_input(invalid):
+    env = synthetic_statistics()
+    values = env["lineage_expression"][LINEAGE]["TCGA"].copy()
+    values[0, 0] = invalid
+    with pytest.raises(ValueError, match="Nonfinite gene expression"):
+        env["gene_pair_correlations"](values)
+
+
+@pytest.mark.parametrize("constant_first", [True, False])
+def test_weighted_edge_pearson_rejects_constant_on_positive_support(constant_first):
+    env = synthetic_statistics()
+    weights = np.array([0.2, 0.2, 0.2, 0.2, 0.2, 0.0])
+    constant = np.array([0.1, 0.1, 0.1, 0.1, 0.1, -0.8])
+    variable = np.array([0.4, -0.3, 0.2, 0.0, -0.5, 0.6])
+    reference, comparison = (
+        (constant, variable) if constant_first else (variable, constant)
+    )
+    with pytest.raises(ValueError, match="constant positive-weight edges"):
+        env["weighted_edge_pearson"](reference, comparison, weights)
+
+
+def test_correlations_accept_small_nonzero_variation():
+    env = synthetic_statistics()
+    values = 1e-30 * env["lineage_expression"][LINEAGE]["TCGA"]
+    actual = env["gene_pair_correlations"](values)
+    expected = np.corrcoef(values, rowvar=False)[np.triu_indices(values.shape[1], k=1)]
+    np.testing.assert_allclose(actual, expected, atol=1e-14)
+
+    reference = 1e-30 * np.array([-2.0, 1.0, 4.0, 3.0])
+    weights = np.array([0.2, 0.3, 0.5, 0.0])
+    actual = env["weighted_edge_pearson"](reference, -2 * reference, weights)
+    assert actual == pytest.approx(-1.0)
+
+
+def test_constant_gene_rejects_the_entire_joint_bootstrap_attempt():
+    env = synthetic_statistics()
+    cohorts = env["lineage_expression"][LINEAGE]
+    tcga = cohorts["TCGA"]
+    cptac = cohorts["CPTAC-3"][:7].copy()
+    cptac[:, 0] = 0.1
+    cptac[6, 0] = 0.4
+    cohorts["CPTAC-3"] = cptac
+    env.update(BOOTSTRAP_VALID_DRAWS=2, BOOTSTRAP_MAX_ATTEMPTS=3)
+
+    rng = np.random.default_rng(np.random.SeedSequence([20261112, 0, 0]))
+    draws = [
+        (tcga[rng.integers(len(tcga), size=len(tcga))], cptac[rng.integers(7, size=7)])
+        for _ in range(3)
+    ]
+    first_gene = draws[0][1][:, 0]
+    assert np.all(first_gene == 0.1)
+    assert np.linalg.norm(first_gene - first_gene.mean()) > 0
+
+    results, failures, attempts = env["bootstrap_lineage"](LINEAGE)
+    assert attempts == 3
+    assert failures.to_dict("records") == [
+        {
+            "lineage": LINEAGE,
+            "attempt": 1,
+            "reason": "CPTAC-3 / gene correlations: Undefined gene correlations: constant gene expression",
+        }
+    ]
+    run.validate_bootstrap(results, failures, LINEAGE, PROGRAMS, 2, 3, attempts)
+    for replicate, (left, right) in enumerate(draws[1:], 1):
+        actual = results.loc[results["replicate"].eq(replicate), list(run.STATISTICS)]
+        expected = independent_statistics(left, right, env["consensus_weight_matrix"])
+        np.testing.assert_allclose(actual, expected, atol=1e-14)
+
+
 def test_structural_statistics_and_shared_deterministic_joint_draws():
     env = synthetic_statistics()
     tcga, cptac = env["lineage_expression"][LINEAGE].values()
