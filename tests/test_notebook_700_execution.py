@@ -1,6 +1,9 @@
 import ast
 import json
+from collections import Counter
+from contextlib import contextmanager
 from decimal import Decimal
+from functools import wraps
 from math import fsum
 from pathlib import Path
 from shutil import copyfile
@@ -37,7 +40,7 @@ def functions(env, numbers, cells=CELLS):
 
 
 class NotebookFixture:
-    def __init__(self, root, monkeypatch, ids):
+    def __init__(self, root, monkeypatch, ids, *, signature_losses=False):
         self.root = root
         self.ids = ids
         self.paths = SimpleNamespace(
@@ -89,7 +92,7 @@ class NotebookFixture:
         self.add(execution.WEIGHTS_ID, self.weights)
         self.add(execution.ROBUSTNESS_ID, self.robustness)
         self.save_registry()
-        self._create_lincs(monkeypatch)
+        self._create_lincs(monkeypatch, signature_losses)
         for key in execution.OUTPUT_IDS:
             candidate = (
                 {"historical": key}
@@ -121,7 +124,7 @@ class NotebookFixture:
             destination.parent.mkdir(parents=True, exist_ok=True)
             copyfile(ROOT / relative, destination)
 
-    def _create_lincs(self, monkeypatch):
+    def _create_lincs(self, monkeypatch, signature_losses):
         names = {"geneinfo": "geneinfo_beta.txt", "level5_trt_cp": "synthetic.gctx"}
         geneinfo = pd.DataFrame(
             {
@@ -151,6 +154,53 @@ class NotebookFixture:
         values = ((np.arange(8)[:, None] + 1) * (np.arange(304) % 5 + 1) + 1).astype(
             "float32"
         )
+        if signature_losses:
+            records = [
+                (pert, cell, lineage, lost)
+                for pert, cells in {
+                    # A retains five cell lines and four lineages, with a lost
+                    # replicate in C0 and an entirely lost C5.
+                    "A": [
+                        (0, 0, False),
+                        (0, 0, True),
+                        (0, 0, False),
+                        (1, 0, False),
+                        (2, 1, False),
+                        (3, 2, False),
+                        (4, 3, False),
+                        (5, 4, True),
+                    ],
+                    # B loses the cell-line threshold only.
+                    "B": [(i, i, i == 4) for i in range(5)],
+                    # C loses the lineage threshold only.
+                    "C": [(i, [0, 0, 1, 1, 2, 3][i], i == 5) for i in range(6)],
+                    "D": [(i, i, True) for i in range(5)],
+                }.items()
+                for cell, lineage, lost in cells
+            ]
+            signatures = pd.DataFrame(
+                [
+                    {
+                        "sig_id": f"SYN{i}",
+                        "gctx_signature_index": i,
+                        "pert_id": pert,
+                        "cell_iname": f"{pert}_C{cell}",
+                        "cell_lineage": f"L{lineage}",
+                        "pert_dose": 1.0,
+                        "pert_dose_unit": "uM",
+                        "pert_time": 24,
+                        "pert_time_unit": "h",
+                    }
+                    for i, (pert, cell, lineage, _) in enumerate(records)
+                ]
+            )
+            values = (
+                np.random.default_rng(700)
+                .normal(size=(len(records), 304))
+                .astype(np.float32)
+            )
+            self.zero_norm_rows = np.array([lost for _, _, _, lost in records])
+            values[self.zero_norm_rows] = 0
         with h5py.File(self.raw_dir / names["level5_trt_cp"], "w") as store:
             store.create_dataset("0/META/ROW/id", data=gctx_ids.astype("S"))
             store.create_dataset(
@@ -324,8 +374,8 @@ class NotebookFixture:
 def setup_notebook(tmp_path, monkeypatch):
     created = []
 
-    def create(ids=("Z", "A")):
-        fixture = NotebookFixture(tmp_path, monkeypatch, ids)
+    def create(ids=("Z", "A"), **kwargs):
+        fixture = NotebookFixture(tmp_path, monkeypatch, ids, **kwargs)
         created.append(fixture)
         return fixture
 
@@ -414,6 +464,269 @@ def test_benchmark_and_complete_publication(setup_notebook):
     env["TEMP_DIR"] = fixture.root / "another-run"
     with pytest.raises(ValueError, match="belongs to another run"):
         run_cell(env, 57)
+
+
+def test_benchmark_preserves_post_loss_evaluability_and_family(setup_notebook):
+    fixture = setup_notebook(signature_losses=True)
+    env = fixture.run(benchmark=True)
+    full = env["benchmark_replicate_result"]
+    assert env["PERTURBAGEN_IDS"] == ("A", "B", "C", "D")
+    assert env["primary_family"] == [
+        (program, pert) for program in fixture.ids for pert in "ABCD"
+    ]
+    np.testing.assert_array_equal(full["signature_evaluable"], ~fixture.zero_norm_rows)
+    np.testing.assert_array_equal(full["evaluable_cell_line_counts"], [5, 4, 5, 0])
+    np.testing.assert_array_equal(full["evaluable_lineage_counts"], [4, 4, 3, 0])
+    np.testing.assert_array_equal(
+        full["hypothesis_status"][:, 0],
+        ["EVALUABLE", "NOT_EVALUABLE", "NOT_EVALUABLE", "NOT_EVALUABLE"],
+    )
+    assert np.isfinite(full["raw_perturbagen_scores"][0]).all()
+    assert np.isnan(full["raw_perturbagen_scores"][1:]).all()
+    # Independent, explicitly filtered hierarchy for A. L0 contains two cell
+    # lines, and C0 contains two valid signatures plus one unusable signature.
+    weights = env["generate_coupled_pseudo_weights"](0)
+    support = env["bing_gene_universe"]["gctx_gene_index"].to_numpy()[
+        env["query_bing_row_indices"]
+    ]
+    selected = fixture.values[np.ix_([0, 2, 3, 4, 5, 6], support)]
+    z = selected.astype(np.float64)
+    scores = (
+        z
+        @ weights
+        / (np.linalg.norm(z, axis=1)[:, None] * np.linalg.norm(weights, axis=0))
+    )
+    lineage_zero = np.median([np.median(scores[:2], axis=0), scores[2]], axis=0)
+    expected = np.median(np.vstack([lineage_zero, scores[3:]]), axis=0)
+    np.testing.assert_allclose(
+        full["raw_perturbagen_scores"][0], expected, rtol=1e-10, atol=1e-12
+    )
+
+    compare = env["compare_benchmark_results"]
+    active = env["reduced_50_benchmark_result"]
+    assert {"EVALUABLE", "NOT_EVALUABLE", "INACTIVE"} == set(
+        active["hypothesis_status"].ravel()
+    )
+    for result in (
+        active,
+        *env["tail_benchmark_results"].values(),
+        *env["sparse_benchmark_results"].values(),
+        env["score_sparse_benchmark_replicate"](0, "maximum_100_percent"),
+        env["batch_results"][0],
+    ):
+        compare(result, full)
+
+    for result in env["score_batched_benchmark_replicates"](
+        (0, 1, 2), "maximum_100_percent"
+    ):
+        compare(result, env["score_benchmark_replicate"](result["replicate_id"]))
+
+    report = env["benchmark_report"]
+    assert report["status"] == "completed"
+    summary = report["scalar_full_reference"]
+    assert summary["zero_norm_signatures"] == 9
+    assert summary["hierarchy_loss_counts"] == {
+        "condition": 8,
+        "timepoint": 8,
+        "cell_line": 8,
+        "lineage": 8,
+    }
+    assert summary["hypothesis_counts"] == {
+        "EVALUABLE": 2,
+        "NOT_EVALUABLE": 6,
+        "INACTIVE": 0,
+    }
+    values = fixture.values.astype(np.float64)
+    expected_mad = np.median(np.abs(values - np.median(values, axis=0)), axis=0)
+    strata = env["null_stratification_manifest"]
+    np.testing.assert_array_equal(
+        strata["perturbational_mad"], expected_mad[strata["gctx_gene_index"]]
+    )
+    fixture.publish()
+
+
+def test_nonfinite_values_still_block_exact_mad(setup_notebook):
+    fixture = setup_notebook()
+    env = fixture.run(benchmark=True, stop=17)
+    env["primary_bing_matrix"][0, 0] = np.nan
+    with pytest.raises(RuntimeError, match="Non-finite Level 5 values"):
+        run_cell(env, 18)
+    assert "exact_mad_preparation" not in env["benchmark_measurements"]
+
+
+def test_batch_timing_covers_equivalent_end_to_end_work(setup_notebook, monkeypatch):
+    fixture = setup_notebook(signature_losses=True)
+    env = fixture.run(benchmark=True, stop=51)
+    measured = Counter()
+    current = None
+    measure = env["measure_benchmark_workload"]
+
+    @contextmanager
+    def track(label):
+        nonlocal current
+        with measure(label):
+            current = label
+            try:
+                yield
+            finally:
+                current = None
+
+    monkeypatch.setitem(env, "measure_benchmark_workload", track)
+
+    def track_calls(name):
+        original = env[name]
+
+        @wraps(original)
+        def counted(*args, **kwargs):
+            measured[current, name] += 1
+            return original(*args, **kwargs)
+
+        monkeypatch.setitem(env, name, counted)
+
+    shared = (
+        "generate_coupled_pseudo_weights",
+        "aggregate_benchmark_scores",
+        "benchmark_update_counts",
+    )
+    for name in (*shared, "benchmark_signature_blocks"):
+        track_calls(name)
+    for cell in range(52, 60):
+        run_cell(env, cell)
+    n = env["BENCHMARK_NULL_BATCH_SIZE"]
+    for label in ("batched_null_scoring", "scalar_batch_reference"):
+        for name in shared:
+            assert measured[label, name] == n
+    assert measured["batched_null_scoring", "benchmark_signature_blocks"] == 1
+    assert measured["scalar_batch_reference", "benchmark_signature_blocks"] == n
+    report = env["benchmark_report"]
+    batch = report["batched_null_scoring"]
+    assert batch["validated_replicate_ids"] == list(range(n))
+    assert batch["seconds_per_replicate"] == batch["elapsed_seconds"] / n
+    assert (
+        batch["scalar_seconds_per_replicate"]
+        == batch["scalar_equivalent_elapsed_seconds"] / n
+    )
+    assert batch["end_to_end_speedup"] == (
+        batch["scalar_equivalent_elapsed_seconds"] / batch["elapsed_seconds"]
+    )
+    resources = report["current_run_resources"]
+    assert (
+        resources["peak_run_temporary_storage_bytes"]
+        == report["checkpoint_restart"]["staged_replacement_run_storage_bytes"]
+    )
+    assert (
+        resources["peak_run_temporary_storage_bytes"]
+        < resources["temporary_free_space_preflight_bytes"]
+    )
+
+
+def test_batch_validation_rejects_later_replicate_disagreement(
+    setup_notebook, monkeypatch
+):
+    env = setup_notebook(signature_losses=True).run(benchmark=True, stop=51)
+    score = env["score_active_benchmark_replicate"]
+
+    def corrupt_last(replicate, case):
+        result = score(replicate, case)
+        if replicate == env["BENCHMARK_NULL_BATCH_SIZE"] - 1:
+            result["raw_perturbagen_scores"][
+                result["hypothesis_evaluable_mask"]
+            ] += 0.01
+        return result
+
+    monkeypatch.setitem(env, "score_active_benchmark_replicate", corrupt_last)
+    with pytest.raises(AssertionError):
+        run_cell(env, 52)
+    assert "batch_reference_validation" not in env["benchmark_measurements"]
+
+
+def test_batch_peak_ram_failure_invalidates_completion(setup_notebook, monkeypatch):
+    fixture = setup_notebook(signature_losses=True)
+    env = fixture.run(benchmark=True)
+    before = fixture.snapshot()
+    original_weights = env["generate_coupled_pseudo_weights"]
+    original_rss = env["current_working_set_bytes"]
+    batch_started = False
+    ram_limit = env["benchmark_resource_limits"]["maximum_ram_gib"] * 1024**3
+
+    def mark_batch(replicate):
+        nonlocal batch_started
+        batch_started = True
+        return original_weights(replicate)
+
+    def sample():
+        return int(ram_limit) + 1 if batch_started else original_rss()
+
+    monkeypatch.setitem(env, "generate_coupled_pseudo_weights", mark_batch)
+    monkeypatch.setitem(env, "current_working_set_bytes", sample)
+    original_bmax = env["FINAL_BMAX"]
+    with pytest.raises(RuntimeError, match="batched_null_scoring.*RAM envelope"):
+        run_cell(env, 52)
+    assert "batched_null_scoring" not in env["benchmark_measurements"]
+    assert env["FINAL_BMAX"] == original_bmax
+    with pytest.raises(ValueError, match="measurement evidence changed"):
+        fixture.publish()
+    with pytest.raises(ValueError, match="evidence is incomplete"):
+        run_cell(env, 57)
+    assert env["benchmark_report"]["status"] == "pending"
+    assert fixture.snapshot() == before
+
+
+@pytest.mark.parametrize(
+    ("field", "limit", "diagnostic"),
+    [
+        (
+            "temporary_storage_bytes",
+            "maximum_temporary_storage_gib",
+            "temporary storage",
+        ),
+        ("elapsed_seconds", "maximum_total_benchmark_wall_clock_hours", "runtime"),
+    ],
+)
+def test_resource_failure_prevents_completed_benchmark(
+    setup_notebook, monkeypatch, field, limit, diagnostic
+):
+    fixture = setup_notebook()
+    env = fixture.run(benchmark=True)
+    before = fixture.snapshot()
+    if field == "temporary_storage_bytes":
+        env["benchmark_measurements"]["checkpoint_restart"][field] = (
+            int(env["benchmark_resource_limits"][limit] * 1024**3) + 1
+        )
+    else:
+        monkeypatch.setitem(
+            env,
+            "benchmark_elapsed_start",
+            env["time"].perf_counter()
+            - env["benchmark_resource_limits"][limit] * 3600
+            - 1,
+        )
+    with pytest.raises(RuntimeError, match=f"frozen {diagnostic} envelope"):
+        run_cell(env, 57)
+    assert env["benchmark_report"]["status"] == "pending"
+    with pytest.raises(
+        ValueError, match="lacks validated current measurement evidence"
+    ):
+        fixture.publish()
+    assert fixture.snapshot() == before
+
+
+def test_publication_rejects_incomplete_batch_evidence_with_updated_fingerprint(
+    setup_notebook,
+):
+    fixture = setup_notebook()
+    env = fixture.run(benchmark=True)
+    before = fixture.snapshot()
+    report = env["candidates"][execution.BENCHMARK_ID]
+    report["batched_null_scoring"]["validated_replicate_ids"].pop()
+    env["candidates"][execution.METADATA_ID]["benchmark_report_fingerprint"] = (
+        execution.fingerprint("benchmark-report", report)
+    )
+    with pytest.raises(
+        ValueError, match="lacks validated current measurement evidence"
+    ):
+        fixture.publish()
+    assert fixture.snapshot() == before
 
 
 def test_same_size_authenticated_input_change(setup_notebook):
