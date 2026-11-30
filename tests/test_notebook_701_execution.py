@@ -1,11 +1,15 @@
 import json
+import math
+from collections import defaultdict
 from pathlib import Path
 from shutil import copyfile
+from statistics import median
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from pancancer_epigenetics import phase7_calibration as calibration
 from pancancer_epigenetics import phase7_connectivity as connectivity
 from pancancer_epigenetics import phase7_execution as upstream
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
@@ -88,6 +92,8 @@ def fixture_factory(tmp_path, monkeypatch):
         for relative in (
             connectivity.NOTEBOOK_PATH,
             "src/pancancer_epigenetics/phase7_connectivity.py",
+            calibration.SOURCE_PATH,
+            calibration.CONTRACT_PATH,
         ):
             copyfile(ROOT / relative, fixture.root / relative)
         return fixture
@@ -300,7 +306,10 @@ def execute_synthetic(fixture, *, stop=76):
     env = {"display": lambda value: None}
     run_cell(env, 2)
     env.update(
-        Paths=fixture.paths, RUN_OBSERVED_CONNECTIVITY=True, RUN_RANDOMIZATION=True
+        Paths=fixture.paths,
+        RUN_OUTCOME_BLIND_CALIBRATION=True,
+        RUN_OBSERVED_CONNECTIVITY=True,
+        RUN_RANDOMIZATION=True,
     )
     for number in range(3, stop + 1):
         if CELLS[number - 1]["cell_type"] == "code":
@@ -592,3 +601,279 @@ def test_wtcs_enrichment_and_complete_family_multiplicity():
         np.testing.assert_allclose(
             actual, trajectory[np.argmax(np.abs(trajectory))], atol=1e-15
         )
+
+
+def test_calibration_gate_reuses_only_complete_compatible_evidence(
+    fixture_factory, monkeypatch
+):
+    fixture = fixture_factory()
+    add_competitive_background(fixture)
+    fixture.run(benchmark=True, authorize=True)
+    fixture.publish()
+    env = {"display": lambda value: None}
+    run_cell(env, 2)
+    env.update(Paths=fixture.paths, RUN_OBSERVED_CONNECTIVITY=True)
+    for i in range(3, 14):
+        if CELLS[i - 1]["cell_type"] == "code":
+            run_cell(env, i)
+    with pytest.raises(ValueError, match="Choose compatible"):
+        run_cell(env, 14)
+
+    env.update(RUN_OUTCOME_BLIND_CALIBRATION=True, RUN_OBSERVED_CONNECTIVITY=False)
+    for i in range(14, 29):
+        if CELLS[i - 1]["cell_type"] == "code":
+            run_cell(env, i)
+
+    def forbidden_observed():
+        pytest.fail("Outcome-blind calibration crossed the observed-scoring boundary")
+
+    actual = upstream.phase7_uniform_permutation
+    namespaces = []
+
+    def record_namespace(n_positions, namespace, replicate_id, stratum_id):
+        namespaces.append(namespace)
+        return actual(n_positions, namespace, replicate_id, stratum_id)
+
+    monkeypatch.setattr(upstream, "phase7_uniform_permutation", record_namespace)
+    env["score_observed_primary"] = forbidden_observed
+    with pytest.raises(ValueError, match="Observed execution"):
+        run_cell(env, 30)
+    assert namespaces and set(namespaces) == {3}
+    directory = env["calibration_directory"]
+    envelope = env["calibration_envelope"]
+    summary = calibration.verify_evidence(directory, envelope)
+    assert summary["run"] == directory.name
+    assert not env["TEMP_BING_MATRIX_PATH"].exists()
+    assert not env["PRIMARY_CHECKPOINT_PATH"].exists()
+    report_path = directory / "report.json"
+    original = report_path.read_bytes()
+    report = json.loads(original)
+    assert set(report["cases"]) == set(envelope["cases"])
+    assert all(case["scalar"] == case["batched"] for case in report["cases"].values())
+    assert set(summary["measurements"]) >= {"cache", "evaluability"}
+    for field, value in (
+        ("execution_identity", "stale implementation or inputs"),
+        ("authority", "stale handoff"),
+        ("environment", {}),
+    ):
+        with pytest.raises(ValueError, match="calibration evidence"):
+            calibration.verify_evidence(directory, {**envelope, field: value})
+    env.update(
+        RUN_OUTCOME_BLIND_CALIBRATION=False,
+        RUN_OBSERVED_CONNECTIVITY=True,
+        CALIBRATION_RUN_ID=directory.name,
+    )
+    report_path.unlink()
+    with pytest.raises(ValueError, match="calibration evidence"):
+        run_cell(env, 14)
+    report["measurements"].pop("evaluability")
+    report_path.write_bytes(upstream.canonical_json(report) + b"\n")
+    with pytest.raises(ValueError, match="calibration evidence"):
+        run_cell(env, 14)
+    report = json.loads(original)
+    report["measurements"]["cache"]["peak_sampled_rss_bytes"] = 10**15
+    report_path.write_bytes(upstream.canonical_json(report) + b"\n")
+    with pytest.raises(ValueError, match="calibration evidence"):
+        run_cell(env, 14)
+    report_path.write_bytes(original)
+    run_cell(env, 14)
+    env["calibration_envelope"] = {**envelope, "execution_identity": "stale"}
+    with pytest.raises(ValueError, match="calibration evidence"):
+        run_cell(env, 30)
+    env["calibration_envelope"] = envelope
+
+    def observed_boundary_reached():
+        raise RuntimeError("Synthetic observed boundary reached")
+
+    env["score_observed_primary"] = observed_boundary_reached
+    with pytest.raises(RuntimeError, match="Synthetic observed boundary reached"):
+        run_cell(env, 30)
+
+
+def _reference_connectivity(
+    block, experimental_keys, weights, multipliers, perturbagens
+):
+    output = np.full((len(perturbagens), len(multipliers)), np.nan)
+    for program, (weights_column, multiplier) in enumerate(zip(weights.T, multipliers)):
+        condition_scores = defaultdict(list)
+        norm_w = math.sqrt(math.fsum(float(weight) ** 2 for weight in weights_column))
+        for key, signature in zip(experimental_keys, block.T, strict=True):
+            if not all(map(math.isfinite, signature)):
+                continue
+            norm_x = math.sqrt(math.fsum(float(value) ** 2 for value in signature))
+            if norm_x:
+                dot = math.fsum(
+                    float(w) * float(x) for w, x in zip(weights_column, signature)
+                )
+                condition_scores[key].append(dot / (norm_w * norm_x))
+        units = {key: median(scores) for key, scores in condition_scores.items()}
+        for _ in range(4):
+            parents = defaultdict(list)
+            for key, score in units.items():
+                parents[key[:-1]].append(score)
+            units = {key: median(scores) for key, scores in parents.items()}
+        for pert_index, pert in enumerate(perturbagens):
+            output[pert_index, program] = units.get((pert,), np.nan) * multiplier
+    return output
+
+
+def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
+    env = {}
+    run_cell(env, 2)
+    weights = np.array([[4.0, -2.0], [-3.0, 5.0], [2.0, -4.0], [-1.0, 1.0]])
+    multipliers = np.array([1.0, -1.0])
+    perturbagens = ["A", "B", "C", "D"]
+    delta = 2.0**-40
+    values, records, keys = [], [], []
+    conditions = [
+        ("L0", "C0", 24, 1),
+        ("L0", "C0", 24, 1),
+        ("L0", "C0", 24, 2),
+        ("L0", "C0", 48, 1),
+        ("L0", "C1", 24, 1),
+        ("L1", "C2", 24, 1),
+        ("L1", "C2", 48, 2),
+        ("L2", "C3", 24, 1),
+        ("L3", "C4", 24, 1),
+    ]
+    for index, pert in enumerate(perturbagens):
+        d0, d1 = [(1, -2), (-1, 2), (1, 2), (0, 0)][index]
+        for i, (lineage, cell, hours, dose) in enumerate(conditions):
+            keys.append((pert, lineage, cell, hours, dose))
+            records.append((pert, cell, lineage, dose, "uM", hours, "h"))
+            a, b = -2.0 - 0.25 * (i % 5), -4.0 - 0.125 * (i % 4)
+            signature = [a, a + delta * d0, b, b + delta * d1]
+            if pert == "D":
+                signature = [0.0] * 4
+            elif i == 1:
+                signature[0] = np.nan
+            values.append(signature)
+    block = np.asarray(values).T.copy()
+    run_cell(env, 15)
+    strata = {0: np.array([0, 1]), 1: np.array([2, 3])}
+    env.update(
+        primary_signature_metadata=pd.DataFrame(records, columns=env["condition_keys"]),
+        primary_bing_matrix=block,
+        query_bing_row_indices=np.arange(4),
+        frozen_weight_matrix=weights,
+        frozen_weight_norms=np.linalg.norm(weights, axis=0),
+        resistance_like_multiplier_vector=multipliers,
+        PROGRAM_IDS=["Z", "A"],
+        perturbagen_ids=np.asarray(perturbagens),
+        STRATUM_IDS=tuple(strata),
+        query_stratum_row_indices=strata,
+        RNG_NAMESPACES={"primary_conditional_null": 1},
+        SIGNATURE_BLOCK_SIZE=5,
+        NUMERICAL_ATOL=1e-12,
+    )
+    for cell in (9, 16, 17, 18, 20, 21, 22, 23, 25, 26):
+        run_cell(env, cell)
+    raw, norms = env["score_observed_primary"]()
+    hierarchy, masks = env["aggregate_signature_scores"](raw)
+    observed = hierarchy["perturbagen"] * multipliers
+    env.update(query_signature_norms=norms, observed_masks=masks)
+    eligible = np.isfinite(observed) & (observed < 0)
+    assert eligible.sum() == 6
+    reference_observed = _reference_connectivity(
+        block, keys, weights, multipliers, perturbagens
+    )
+    np.testing.assert_allclose(observed, reference_observed, atol=1e-15, rtol=0)
+
+    h, bmax = 7, 13
+    ids = range(bmax)
+    batch = env["score_primary_batch"](ids, eligible)
+    scalar = np.concatenate([env["score_primary_batch"]([i], eligible) for i in ids])
+    np.testing.assert_array_equal(scalar, batch)
+    indicators = batch <= observed
+    reference_indicators, identity_replicates = [], []
+    for replicate in ids:
+        pseudo = weights.copy()
+        for stratum, rows in strata.items():
+            seed = np.random.SeedSequence(701, spawn_key=(1, replicate, stratum))
+            random = np.random.Generator(np.random.PCG64DXSM(seed))
+            pseudo[rows] = weights[rows[random.permutation(len(rows))]]
+        reference = _reference_connectivity(
+            block, keys, pseudo, multipliers, perturbagens
+        )
+        reference_indicators.append(reference <= reference_observed)
+        if np.array_equal(pseudo, weights):
+            identity_replicates.append(replicate)
+            np.testing.assert_array_equal(batch[replicate], observed)
+            assert indicators[replicate][eligible].all()
+        active = eligible.copy()
+        active[replicate % 3, :] = False
+        sparse = env["score_primary_batch"]([replicate], active)[0]
+        np.testing.assert_array_equal(sparse[active], batch[replicate][active])
+        np.testing.assert_array_equal(
+            (sparse <= observed)[active], indicators[replicate][active]
+        )
+
+    gaps = (batch - observed)[:, eligible]
+    assert identity_replicates
+    assert np.any((gaps > 0) & (gaps < 1e-12))
+    assert np.any((gaps < 0) & (gaps > -1e-12))
+    np.testing.assert_array_equal(indicators, reference_indicators)
+
+    options = dict(h=h, bmax=bmax, interval=6, checkpoint_id="constructed-boundary")
+    scorer = env["score_primary_batch"]
+    interrupted = tmp_path / "interrupted.npz"
+    end, _ = connectivity.run_primary(
+        scorer,
+        observed,
+        eligible,
+        path=interrupted,
+        batch_size=4,
+        interrupt_after=3,
+        **options,
+    )
+    assert end == 3
+    executions = [
+        connectivity.run_primary(
+            scorer, observed, eligible, path=path, batch_size=size, **options
+        )
+        for path, size in (
+            (interrupted, 4),
+            (tmp_path / "full.npz", 4),
+            (tmp_path / "scalar.npz", 1),
+        )
+    ]
+    keys = pd.MultiIndex.from_product([env["PROGRAM_IDS"], perturbagens])
+    env["family_index"] = keys
+    env["primary_family"] = keys.to_frame(index=False).set_axis(
+        ["program_id", "pert_id"], axis=1
+    )
+    env["primary_family"]["directional_status"] = np.where(
+        eligible.T.ravel(), "INVERSE", "NOT_EVALUABLE"
+    )
+    env.update(FINAL_BMAX=bmax, MC_EXCEEDANCE_TARGET=h)
+    expected = {
+        "g": np.zeros_like(observed, dtype=int),
+        "L": np.zeros_like(observed, dtype=int),
+        "stop": np.zeros_like(observed, dtype=int),
+    }
+    probabilities = np.full_like(observed, np.nan)
+    reasons = np.full(observed.shape, "NOT_SAMPLED", dtype=object)
+    independent = np.asarray(reference_indicators)
+    for a, b in zip(*np.nonzero(eligible)):
+        hits = np.flatnonzero(independent[:, a, b]) + 1
+        hit = len(hits) >= h
+        length = hits[h - 1] if hit else bmax
+        count = h if hit else len(hits)
+        expected["g"][a, b], expected["L"][a, b], expected["stop"][a, b] = (
+            count,
+            length,
+            1 if hit else 2,
+        )
+        probabilities[a, b] = h / length if hit else (count + 1) / (bmax + 1)
+        reasons[a, b] = "H_EXCEEDANCES" if hit else "BMAX_G_LT_H"
+    assert {0, 1, 2} == set(expected["stop"].ravel())
+    for boundary, state in executions:
+        assert boundary == expected["L"].max()
+        assert not state["active"].any()
+        for key, value in expected.items():
+            np.testing.assert_array_equal(state[key], value)
+        env.update(mc_g=state["g"], mc_L=state["L"], stop_code=state["stop"])
+        run_cell(env, 38)
+        out = env["primary_perturbagen_connectivity"]
+        np.testing.assert_array_equal(out["p_conditional"], probabilities.T.ravel())
+        np.testing.assert_array_equal(out["mc_stop_reason"], reasons.T.ravel())
