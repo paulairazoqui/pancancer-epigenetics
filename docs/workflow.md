@@ -58,6 +58,105 @@ publication, restart the same authorized notebook to recover the interrupted
 transaction and reconstruct the bundle. Continue downstream after the registry
 verification message. Temporary recovery copies are removed after verification.
 
+### Definitive reconstruction of Notebooks 205 and 206
+
+Run 205 after the current 203 and 204 bundles have been published and verified.
+Set `PANCANCER_REBUILD_205=1` in the kernel launch environment. Set
+`PANCANCER_RSCRIPT` to the absolute path to R 4.3.1's `Rscript` and, for a
+separate package library, set `R_LIBS_USER` to that library. The child process
+requires Bioconductor 3.18, edgeR 4.0.16, rhdf5 2.46.1, and the `BiocManager`,
+`digest`, and `jsonlite` namespaces. The local
+`data/interim/metadata/illumina_hm450_ilmn12_hg19_probe_annotation.csv`
+must be available from `scripts/r/export_hm450_probe_annotation.R`.
+
+Use **Restart Kernel and Run All**. Python verifies the staged counts and
+ordered axes, pins the exchange manifest by SHA-256, and calls
+`Rscript --vanilla` synchronously with the manifest path, digest, and receipt
+destination. R verifies the exchange, applies the specified edgeR TMM/log-CPM
+procedure, checks the staged outputs, and returns their identities and
+actual session information. Python verifies the receipt before opening
+the float64 genes-by-samples expression candidate.
+
+The first run stops after the matched sex-at-birth sensitivity assessment
+unless an owner-approved decision identifies the current evidence. The gate
+displays the digest and current pair fingerprints. Review the matched
+project correlations and summaries, HM450 chromosome enrichment,
+within-project sex-effect results, and corresponding oriented component
+identities. Historically `CROSS_OMIC_PAIR_01` identified `RNA_IC158` /
+`METH_IC152` and was excluded for strong methylation association with
+sex-at-birth and marked attenuation. Its published matched comparison
+covered 24 projects and 5,997 samples. The median absolute correlation
+fell from 0.612484 to 0.102236, retaining 0.166921 of the matched baseline.
+The sequential labels and descriptive results do not establish a criterion
+for the current run.
+
+The project owner must approve a disposition and rationale for each
+current pair. In the approval JSON, use `schema_version` (integer 1),
+`evidence_sha256` (the displayed digest), `approved_by` (the owner), and
+`dispositions` (an object keyed by the displayed `pair_sha256` fingerprints).
+Each disposition has a nonempty `reason` and a `status` of
+`retained_after_sex_sensitivity` or `excluded_sex_at_birth_sensitive`.
+
+1. Keep the Notebook 205 kernel active at the scientific-review stop. Its
+   fitted models, evidence and staged files remain available during review.
+2. In a temporary code cell immediately above **Apply the approved decision
+   to matched sex-sensitivity evidence**, set the approval path in the active
+   kernel. Use the absolute path to the owner-approved JSON document.
+
+   ```python
+   import os
+
+   os.environ["PANCANCER_205_SEX_DECISION"] = r"C:\path\to\approved-decision.json"
+   ```
+
+   Run only the temporary cell, then remove it.
+3. Select **Apply the approved decision to matched sex-sensitivity evidence**
+   and run that cell and all cells below it. The gate checks the exact
+   evidence and fingerprints from the active kernel and rechecks upstream
+   registry identities before targeted NMF. Publication rechecks the upstream
+   identities and authenticates the staged files. This continuation reuses
+   the staged TMM and M-values and the fitted PCA and ICA models.
+
+If the previous kernel is unavailable, set `PANCANCER_205_SEX_DECISION` in the
+new kernel's launch environment along with the rebuild and R settings, then
+use **Restart Kernel and Run All**. The gate rejects the approval if the
+reconstructed evidence or fingerprints differ. Submit the new evidence for
+review in that case.
+
+With a valid approval, 205 completes targeted NMF and publishes eleven
+registered outputs plus the filtered count HDF5, TMM factors, actual R
+session, M-value NPY, and ordered M-value probe-axis CSV.
+
+After 205 reports eleven verified registry entries, set
+`PANCANCER_REBUILD_206=1` for the 206 kernel and use **Restart Kernel and Run
+All**. Notebook 206 verifies the current 205 handoff and the ordered M-value
+sample and probe axes before using the approved catalog to evaluate
+robustness. It publishes two registered artifacts and six verified
+diagnostic tables. Both notebooks use the same recovery procedure as 203 and
+204. If publication is interrupted, restart the affected authorized
+producer before proceeding downstream. Previous bundles may be absent,
+incomplete, or stale.
+
+The interpretation manifest used by Notebooks 401 and 700 describes the
+previous 13 retained tumor arms and their reviewed families. Before using
+it with a rebuilt catalog, review the correspondence of the underlying
+programs and the applicability of the approved classifications. A reused
+pair or component label alone does not establish that correspondence.
+
+#### Storage and memory
+
+The baseline 9,965-sample cohort and 18,123 filtered genes require about
+0.67 GiB for the uint32 counts and 1.35 GiB for one float64 R matrix.
+Counts and log-CPM can coexist during edgeR calculation, so two double
+matrices alone use about 2.69 GiB before R and edgeR workspace. Python's
+float32 RNA expression array holds about 0.67 GiB. Its 9,965 × 5,000 RNA
+and 8,345 × 10,000 HM450 feature arrays hold about 0.19 GiB and 0.31 GiB
+per copy. PCA, ICA and NMF also allocate centering, solver and factorization
+workspace. The baseline 22,156 × 9,965 float32 M-value NPY is about 0.82 GiB
+and is built and read in bounded blocks. Keep disk space for the staged
+bundle alongside any existing files. These are calculated array sizes.
+Peak memory and runtime depend on the actual run and library behavior.
+
 ## Phase 3 — Independent Cell-Line Discovery
 
 **Status:** **CLOSED**.

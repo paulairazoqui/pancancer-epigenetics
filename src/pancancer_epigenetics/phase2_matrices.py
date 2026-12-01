@@ -159,3 +159,60 @@ def build_shared_matrix(target_path, shape, sources, *, chunk_columns):
                             "Shared validation column differs from its source."
                         )
     return missing_counts
+
+
+def build_m_values(
+    source, target_path, rows, platforms, *, maximum_missing, chunk_rows
+):
+    """Persist platform-median-imputed M-values in the selected source row order."""
+    platform_columns = {
+        label: np.flatnonzero(platforms == label) for label in np.unique(platforms)
+    }
+    shape = (len(rows), source.shape[1])
+    imputed = dict.fromkeys(platform_columns, 0)
+
+    def transformed(start, stop, *, count):
+        beta = source[rows[start:stop], :].copy()
+        for platform, columns in platform_columns.items():
+            values = beta[:, columns]
+            missing = ~np.isfinite(values)
+            if (missing.mean(axis=1) > maximum_missing).any():
+                raise ValueError(f"Ineligible methylation probe in {platform}.")
+            medians = np.nanmedian(values, axis=1)
+            rr, cc = np.where(missing)
+            values[rr, cc] = medians[rr]
+            beta[:, columns] = values
+            if count:
+                imputed[platform] += int(missing.sum())
+        with np.errstate(divide="ignore", invalid="ignore"):
+            result = np.log2(beta / (1.0 - beta)).astype(np.float32)
+        if not np.isfinite(result).all():
+            raise ValueError(f"Undefined M-values at model rows {start}:{stop}.")
+        return result
+
+    starts = range(0, shape[0], chunk_rows)
+    minimum, maximum = np.inf, -np.inf
+    with mapped_matrix(target_path, shape=shape, dtype=np.float32) as target:
+        for start in starts:
+            stop = min(start + chunk_rows, shape[0])
+            block = transformed(start, stop, count=True)
+            target[start:stop] = block
+            minimum = min(minimum, float(block.min()))
+            maximum = max(maximum, float(block.max()))
+    with mapped_matrix(target_path) as target:
+        validate_matrix(target, shape, np.float32)
+        for start in starts:
+            stop = min(start + chunk_rows, shape[0])
+            if not np.array_equal(
+                target[start:stop], transformed(start, stop, count=False)
+            ):
+                raise ValueError(
+                    f"Persisted M-values differ at model rows {start}:{stop}."
+                )
+    return {
+        "imputed_values_by_platform": imputed,
+        "imputed_values": sum(imputed.values()),
+        "imputed_fraction": sum(imputed.values()) / np.prod(shape).item(),
+        "m_value_minimum": minimum,
+        "m_value_maximum": maximum,
+    }
