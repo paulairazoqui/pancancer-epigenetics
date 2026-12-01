@@ -55,8 +55,8 @@ def write_verified_json(path, value):
         raise ValueError(f"JSON round trip failed: {path}")
 
 
-def write_verified_csv(path, table, **options):
-    table.to_csv(path, index=False, **options)
+def write_verified_csv(path, table, *, sep=",", **options):
+    table.to_csv(path, index=False, sep=sep, **options)
     dtypes = {}
     expected = table.copy(deep=False)
     for column in table:
@@ -73,6 +73,7 @@ def write_verified_csv(path, table, **options):
             dtypes[column] = series.dtype
     written = pd.read_csv(
         path,
+        sep=sep,
         dtype=dtypes,
         keep_default_na=False,
         na_values=[""],
@@ -89,7 +90,7 @@ class Reconstruction:
     """Publish a validated bundle with a journal that survives kernel termination."""
 
     def __init__(self, notebook, setting, registry_path, root, *, phase=2):
-        if os.environ.get(setting) != "1":
+        if setting is not None and os.environ.get(setting) != "1":
             raise PermissionError(f"Set {setting}=1 before starting the kernel.")
         self.notebook = notebook
         self.registry_path = registry_path
@@ -171,7 +172,15 @@ class Reconstruction:
             os.fsync(file.fileno())
         temporary.replace(self.journal)
 
-    def publish(self, outputs, *, identities, companions=(), companion_identities=None):
+    def publish(
+        self,
+        outputs,
+        *,
+        identities,
+        companions=(),
+        companion_identities=None,
+        validate_closure=None,
+    ):
         """Publish candidates in staging order, with the consumer handoff last."""
         if not self.release_lock.alive:
             raise RuntimeError("Start a new notebook kernel to publish this bundle.")
@@ -251,6 +260,8 @@ class Reconstruction:
                     verify_identity(final, record)
                 for final, record in (companion_identities or {}).items():
                     verify_identity(final, record)
+                if validate_closure is not None:
+                    validate_closure()
                 state["committed"] = True
                 self._write_journal(state)
             except BaseException:
