@@ -1,21 +1,14 @@
 """Controlled publication for the registered Notebook 702 and 703 interfaces."""
 
-import hashlib
-from shutil import copyfile, copytree, rmtree
+from shutil import copyfile
 
 import pandas as pd
 
 from pancancer_epigenetics import phase7_downstream as downstream
 from pancancer_epigenetics import phase7_execution as phase7
 from pancancer_epigenetics.phase7_connectivity import require, stage_table
-from pancancer_epigenetics.utils.artifact_registry import (
-    _lock_artifact_registry,
-    load_artifact_registry,
-    refresh_notebook_artifacts,
-    register_artifacts,
-    validate_artifact_registry,
-)
-from pancancer_epigenetics.utils.raw_data_registry import load_raw_data_registry
+from pancancer_epigenetics import phase7_publication as publication
+from pancancer_epigenetics.utils.artifact_registry import _lock_artifact_registry
 
 MAP_KEYS = {
     downstream.MAP: ["pert_id"],
@@ -59,6 +52,19 @@ def can_preserve(key, historical, historical_metadata, input_entries):
     )
 
 
+LEGACY_DEPENDENCIES = {
+    **downstream.DEPENDENCIES,
+    downstream.STRUCTURES: (downstream.MAP, downstream.PRIMARY),
+    downstream.CATALOG: downstream.DEPENDENCIES[downstream.CATALOG][:-1],
+    downstream.METADATA_702: (
+        downstream.METADATA_701,
+        *downstream.OUTPUT_IDS[702][:-1],
+    ),
+    downstream.MECHANISMS: downstream.DEPENDENCIES[downstream.MECHANISMS][:-1],
+    downstream.METADATA_703: downstream.INPUT_IDS[703],
+}
+
+
 def publish(
     number,
     candidates,
@@ -70,76 +76,75 @@ def publish(
     verify_inputs,
     validate_bundle,
 ):
-    """Verify and replace one complete producer bundle. Commit the registry last."""
+    """Verify and replace one complete downstream producer bundle."""
     if authorized is not True:
         return None
     output_ids = downstream.OUTPUT_IDS[number]
     metadata_key = output_ids[-1]
     require(set(candidates) == set(output_ids), f"Incomplete Notebook {number} bundle")
-    locations = downstream.OUTPUT_LOCATIONS[number]
-    producer = downstream.NOTEBOOK_PATHS[number]
+    approved = {
+        key: downstream.references(downstream.DEPENDENCIES[key]) for key in output_ids
+    }
+    legacy = {
+        key: downstream.references(LEGACY_DEPENDENCIES[key]) for key in output_ids
+    }
     with _lock_artifact_registry(registry_path):
-        recovery = root / phase7.OUTPUT_DIR / f".{number}-publication-recovery"
-        require(
-            not recovery.exists(),
-            f"Notebook {number} publication recovery required: {recovery}",
+        publication.require_clear(root, registry_path, number)
+        transaction = publication.Publication(
+            root,
+            number,
+            registry_path,
+            raw_registry_path,
+            downstream.OUTPUT_LOCATIONS[number],
         )
-        live_bytes = registry_path.read_bytes()
-        registry = load_artifact_registry(registry_path)
-        registered = registry["artifacts"]
-        paths = phase7.registered_paths(registry, locations, root)
-        require(
-            set(paths)
-            == {
-                key
-                for key, entry in registered.items()
-                if entry["producer"].get("path") == producer
-            },
-            f"Unexpected Notebook {number} producer registration",
+        publication.check_declarations(
+            transaction.entries, transaction.paths, approved, legacy
         )
-        previous_tables, historical = downstream.authenticate(registry, locations, root)
-        verify_inputs(registry)
-        validate_bundle(candidates)
-        recovery.mkdir()
-        replaced = []
-        keep_recovery = False
-        try:
-            previous = recovery / "previous"
-            previous.mkdir()
-            (previous / "registry.json").write_bytes(live_bytes)
-            staged_registry = recovery / registry_path.name
-            staged_registry.write_bytes(live_bytes)
-            staging_root = recovery / "candidate"
-            staged, identities, persisted = {}, {}, {}
-            for key, file in paths.items():
-                backup = previous / file.name
-                copyfile(file, backup)
-                phase7.checked_bytes(backup, historical[key], key)
-                staged[key] = staging_root / historical[key]["path"]
-                staged[key].parent.mkdir(parents=True, exist_ok=True)
 
-            disposition = dict.fromkeys(output_ids, "reconstructed_after_verification")
+        def verify():
+            verify_inputs(transaction.registry)
+
+        verify()
+        validate_bundle(candidates)
+        with transaction.stage():
+            retained = {}
+            identities, persisted = {}, {}
+            metadata = transaction.authenticated_backup(metadata_key)
             for key in output_ids[:-1]:
+                path = transaction.staged[key]
+                entry = transaction.entries[key]
                 persisted[key], identities[key] = stage_table(
-                    key, candidates[key], staged[key], historical[key]
+                    key, candidates[key], path, entry
                 )
-                if key not in MAP_KEYS:
+                identities[key]["inputs"] = approved[key]
+                if key not in MAP_KEYS or metadata is None:
                     continue
+                backup = transaction.authenticated_backup(key)
+                if backup is None:
+                    continue
+                previous_metadata = publication.read_optional(
+                    downstream.read_table, metadata, transaction.entries[metadata_key]
+                )
+                previous_table = publication.read_optional(
+                    downstream.read_table, backup, entry
+                )
                 current_map = downstream.read_table(
-                    staged[key].read_bytes(), staged[key], identities[key]
+                    path.read_bytes(), path, identities[key]
                 )
-                equivalent = semantically_equal_map(
-                    key, current_map, previous_tables[key]
-                )
-                if equivalent and can_preserve(
-                    key,
-                    historical[key],
-                    previous_tables[metadata_key],
-                    candidates[metadata_key]["input_entries"],
+                if (
+                    isinstance(previous_metadata, dict)
+                    and isinstance(previous_table, pd.DataFrame)
+                    and semantically_equal_map(key, current_map, previous_table)
+                    and can_preserve(
+                        key,
+                        entry,
+                        previous_metadata,
+                        candidates[metadata_key]["input_entries"],
+                    )
                 ):
-                    copyfile(previous / paths[key].name, staged[key])
-                    identities[key] = historical[key]
-                    disposition[key] = "preserved_authenticated_equivalent"
+                    copyfile(backup, path)
+                    identities[key] = entry
+                    retained[key] = current_map
 
             final_metadata = {
                 **candidates[metadata_key],
@@ -147,116 +152,44 @@ def publish(
                     key: downstream.identity_fields(identities[key])
                     for key in output_ids[:-1]
                 },
-                "artifact_disposition": disposition,
+                "artifact_disposition": {
+                    key: (
+                        "preserved_authenticated_equivalent"
+                        if key in retained
+                        else "reconstructed_after_verification"
+                    )
+                    for key in output_ids
+                },
             }
             persisted[metadata_key], identities[metadata_key] = stage_table(
                 metadata_key,
                 final_metadata,
-                staged[metadata_key],
-                historical[metadata_key],
+                transaction.staged[metadata_key],
+                transaction.entries[metadata_key],
             )
-            for key in output_ids:
-                if disposition.get(key) != "preserved_authenticated_equivalent":
-                    identities[key]["inputs"] = downstream.references(
-                        downstream.DEPENDENCIES[key]
+            identities[metadata_key]["inputs"] = approved[metadata_key]
+            for key, path in transaction.staged.items():
+                if path.suffix != ".csv":
+                    continue
+                content = phase7.checked_bytes(path, identities[key], key)
+                typed_reread = downstream.read_table(content, path, identities[key])
+                if key in retained:
+                    require(
+                        semantically_equal_map(key, typed_reread, retained[key]),
+                        f"Staged preserved map differs for {key}",
                     )
-                content = phase7.checked_bytes(staged[key], identities[key], key)
-                # CSV contracts have an explicit reader independent of candidate dtypes.
-                # Stage validation above also checks every value against its typed candidate.
-                if staged[key].suffix == ".csv":
-                    typed_reread = downstream.read_table(
-                        content, staged[key], identities[key]
+                else:
+                    pd.testing.assert_frame_equal(
+                        typed_reread,
+                        persisted[key],
+                        check_dtype=False,
+                        check_exact=True,
                     )
-                    if disposition[key] == "preserved_authenticated_equivalent":
-                        require(
-                            semantically_equal_map(
-                                key, typed_reread, previous_tables[key]
-                            ),
-                            f"Staged preserved map differs for {key}",
-                        )
-                    else:
-                        pd.testing.assert_frame_equal(
-                            typed_reread,
-                            persisted[key],
-                            check_dtype=False,
-                            check_exact=True,
-                        )
-            downstream.check_output_links(final_metadata, output_ids[:-1], identities)
+            downstream.check_output_links(
+                persisted[metadata_key], output_ids[:-1], identities
+            )
             validate_bundle(persisted)
-            final = {**registry, "artifacts": {**registered, **identities}}
-            validate_artifact_registry(
-                final, raw_registry=load_raw_data_registry(raw_registry_path)
-            )
-            (recovery / "candidate-identities.json").write_bytes(
-                phase7.canonical_json(identities)
-            )
-
-            archive = (
-                recovery.parent
-                / f"{number}_publication_history"
-                / hashlib.sha256(live_bytes).hexdigest()
-            )
-            if not archive.exists():
-                archive_stage = recovery / "archive"
-                copytree(previous, archive_stage)
-                for key, file in paths.items():
-                    phase7.checked_bytes(
-                        archive_stage / file.name, historical[key], key
-                    )
-                archive.parent.mkdir(exist_ok=True)
-                archive_stage.rename(archive)
-            require(
-                (archive / "registry.json").read_bytes() == live_bytes,
-                "Historical archive registry differs",
-            )
-            for key, file in paths.items():
-                phase7.checked_bytes(archive / file.name, historical[key], key)
-            count = refresh_notebook_artifacts(
-                producer,
-                {staged[key]: entry["shape"] for key, entry in identities.items()},
-                registry_path=staged_registry,
-                root=staging_root,
-                require_unchanged=False,
-            )
-            register_artifacts(
-                identities, registry_path=staged_registry, allow_declaration_change=True
-            )
-            require(
-                count == len(paths)
-                and load_artifact_registry(staged_registry) == final,
-                "Staged registry differs from candidate identities",
-            )
-            for key, file in paths.items():
-                if disposition[key] != "preserved_authenticated_equivalent":
-                    replaced.append(key)
-                    staged[key].replace(file)
-            phase7.require_identities(identities, root)
-            verify_inputs(registry)
-            require(
-                registry_path.read_bytes() == live_bytes,
-                "Live registry changed during publication",
-            )
-            staged_registry.replace(registry_path)
-        except BaseException:
-            try:
-                require(
-                    registry_path.read_bytes() == live_bytes,
-                    "Registry commit state changed",
-                )
-                for key in reversed(replaced):
-                    restore = recovery / (paths[key].name + ".restore")
-                    copyfile(previous / paths[key].name, restore)
-                    restore.replace(paths[key])
-                phase7.require_identities(historical, root)
-            except BaseException as error:
-                keep_recovery = True
-                raise RuntimeError(
-                    f"Publication interrupted; recover from {recovery}"
-                ) from error
-            raise
-        finally:
-            if not keep_recovery:
-                rmtree(recovery)
+            transaction.commit(identities, verify, retain=retained)
     return identities
 
 

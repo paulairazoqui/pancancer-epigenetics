@@ -8,7 +8,9 @@ import pandas as pd
 import pytest
 
 from pancancer_epigenetics import phase7_downstream as downstream
+from pancancer_epigenetics import phase7_downstream_publication as publication
 from pancancer_epigenetics import phase7_execution as upstream
+from pancancer_epigenetics import phase7_publication as recovery
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
 from test_notebook_700_execution import ROOT
 from test_notebook_701_execution import (
@@ -123,6 +125,7 @@ def prepare(fixture_factory, ids, *, losses=False, all_missing=False):
                     if key.endswith(".analysis_metadata")
                     else pd.DataFrame({"historical": [key]})
                 ),
+                deps=publication.LEGACY_DEPENDENCIES[key],
             )
     fixture.save_registry()
     return fixture, env701
@@ -316,6 +319,54 @@ def rewrite(fixture, key, location, obj):
     fixture.registry["artifacts"][key]["inputs"] = old["inputs"]
     fixture.save_registry()
     return path
+
+
+def test_downstream_rejects_700_recovery_markers(fixture_factory, monkeypatch):
+    fixture, _ = prepare(fixture_factory, ("Z",))
+    registry = fixture.paths.artifact_registry
+    check_701 = downstream.check_701
+
+    for number, load, publish_cell in (
+        (702, downstream.load_702, 48),
+        (703, downstream.load_703, 18),
+    ):
+        env = execute(number, fixture)
+        env["PUBLISH_STABLE_ARTIFACTS"] = True
+        baseline = registry.read_bytes()
+        registered = json.loads(baseline)["artifacts"]
+        upstream.require_identities(
+            {key: registered[key] for key in upstream.OUTPUT_IDS}, fixture.root
+        )
+        for marker, create, clear in (
+            (recovery.recovery_path(fixture.root, 700), Path.mkdir, Path.rmdir),
+            (
+                registry.with_name(".700-publication-registry"),
+                Path.touch,
+                Path.unlink,
+            ),
+        ):
+            create(marker)
+            with pytest.raises(RuntimeError, match="Notebook 700 publication recovery"):
+                load(fixture.root, registry)
+            with pytest.raises(RuntimeError, match="Notebook 700 publication recovery"):
+                run_cell(number, publish_cell, env)
+            clear(marker)
+
+            def mark_during_authentication(*args, **kwargs):
+                authenticated = check_701(*args, **kwargs)
+                create(marker)
+                return authenticated
+
+            with monkeypatch.context() as patch:
+                patch.setattr(downstream, "check_701", mark_during_authentication)
+                with pytest.raises(
+                    RuntimeError, match="Notebook 700 publication recovery"
+                ):
+                    load(fixture.root, registry)
+                clear(marker)
+            assert registry.read_bytes() == baseline
+            assert not recovery.recovery_path(fixture.root, number).exists()
+        run_cell(number, publish_cell, env)
 
 
 def test_701_same_shape_refingerprint_and_key_corruption(fixture_factory):

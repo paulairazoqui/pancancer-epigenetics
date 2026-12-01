@@ -74,12 +74,11 @@ Each producer has its own separate publish opt-in, `PHASE7_702_PUBLISH=1`
 or `PHASE7_703_PUBLISH=1`. A successful candidate validation has a distinct
 status from publication. Notebook 703 uses the verified registry and files.
 
-A publication transaction authenticates and archives the prior producer
-bundle and registry evidence, stages and independently rereads the proposed
-bundle, then refreshes the staged registry. It reauthenticates inputs and
-commits the registry after the files. Individual replacement exposes an
-interruption window. Controlled failures restore the authenticated prior
-files, and unsuccessful restoration leaves evidence and blocks retries.
+The [Phase 7 publication procedure](PHASE7_PUBLICATION.md) applies to each
+producer independently. The stable registry is committed after the complete
+candidate bundle is persisted and verified. Missing historical outputs and
+historical identity discrepancies are recorded separately from the verified
+identities of the new results.
 
 A historical map may retain its bytes and declaration when its authenticated
 schema and keyed content match the candidate and the prior metadata

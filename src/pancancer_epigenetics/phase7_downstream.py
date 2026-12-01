@@ -12,6 +12,7 @@ import pandas as pd
 
 from pancancer_epigenetics import phase7_connectivity as connectivity
 from pancancer_epigenetics import phase7_execution as phase7
+from pancancer_epigenetics import phase7_publication as publication
 from pancancer_epigenetics.phase7_calibration import CONTRACT_PATH as CALIBRATION_PATH
 from pancancer_epigenetics.phase7_connectivity import require
 from pancancer_epigenetics.utils.artifact_registry import load_artifact_registry
@@ -501,6 +502,7 @@ def implementation(root, number):
     paths = (
         "src/pancancer_epigenetics/phase7_downstream.py",
         "src/pancancer_epigenetics/phase7_downstream_publication.py",
+        "src/pancancer_epigenetics/phase7_publication.py",
         "src/pancancer_epigenetics/phase7_execution.py",
         "src/pancancer_epigenetics/phase7_connectivity.py",
         "src/pancancer_epigenetics/utils/artifact_registry.py",
@@ -515,6 +517,8 @@ def implementation(root, number):
 
 
 def load_702(root, registry_path, *, registry=None):
+    publication.require_clear(root, registry_path, 700)
+    publication.require_clear(root, registry_path, 701)
     registry = load_artifact_registry(registry_path) if registry is None else registry
     locations = {
         **{
@@ -528,6 +532,8 @@ def load_702(root, registry_path, *, registry=None):
     programs, perturbagens, family, keys = check_701(root, registry, data, entries)
     check_annotation(data[ANNOTATION], perturbagens)
     validate_701_tables(data, programs, perturbagens, keys)
+    publication.require_clear(root, registry_path, 700)
+    publication.require_clear(root, registry_path, 701)
     return data, entries, programs, perturbagens, family, keys
 
 
@@ -714,6 +720,9 @@ def upstream_701(data):
 
 
 def load_703(root, registry_path, *, registry=None):
+    publication.require_clear(root, registry_path, 700)
+    publication.require_clear(root, registry_path, 702)
+    publication.require_clear(root, registry_path, 701)
     registry = load_artifact_registry(registry_path) if registry is None else registry
     data, entries = authenticate(
         registry, {**OUTPUT_LOCATIONS[702], ANNOTATION: ANNOTATION_LOCATION}, root
@@ -771,6 +780,9 @@ def load_703(root, registry_path, *, registry=None):
     )
     check_annotation(data[ANNOTATION], perturbagens)
     validate_702_tables(data, programs, perturbagens, keys)
+    publication.require_clear(root, registry_path, 700)
+    publication.require_clear(root, registry_path, 702)
+    publication.require_clear(root, registry_path, 701)
     return data, {**entries, **authority_entries}, programs, perturbagens, family, keys
 
 

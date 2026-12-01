@@ -10,20 +10,17 @@ import os
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
-from shutil import copyfile, copytree, rmtree
 
 import numpy as np
 import pandas as pd
 
+from pancancer_epigenetics import phase7_publication as publication
 from pancancer_epigenetics.analysis_parameters import load_consensus_programs
 from pancancer_epigenetics.utils.artifact_registry import (
     _lock_artifact_registry,
     get_artifact,
     load_artifact_registry,
-    refresh_notebook_artifacts,
-    register_artifacts,
     resolve_artifact_path,
-    validate_artifact_registry,
     verify_artifact_identity,
 )
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
@@ -80,7 +77,7 @@ INPUT_LOCATIONS.update(
         for name, file in LINCS_FILES.items()
     }
 )
-OUTPUT_DIR = "data/processed/perturbational_hypotheses"
+OUTPUT_DIR = publication.OUTPUT_DIR
 QUERY_ID, STRATA_ID, BENCHMARK_ID, METADATA_ID = OUTPUT_IDS = tuple(
     f"phase7.700.{name}"
     for name in (
@@ -423,37 +420,42 @@ def _stage_candidate(key, candidate, path, previous):
     }
 
 
-def _publication_recovery_paths(registry_path, root):
-    paths = (
-        root / OUTPUT_DIR / ".700-publication-recovery",
-        registry_path.with_name(".700-publication-registry"),
+LEGACY_INPUTS = {
+    QUERY_ID: publication.references(
+        CATALOG_ID, WEIGHTS_ID, ROBUSTNESS_ID, LINCS_PREFIX + "bing_gene_handoff"
+    ),
+    STRATA_ID: publication.references(
+        QUERY_ID,
+        LINCS_PREFIX + "primary_signature_handoff",
+        LINCS_PREFIX + "raw_input_inventory",
+    ),
+    BENCHMARK_ID: publication.references(
+        QUERY_ID,
+        STRATA_ID,
+        LINCS_PREFIX + "primary_signature_handoff",
+        LINCS_PREFIX + "primary_perturbagen_coverage",
+    ),
+    METADATA_ID: publication.references(QUERY_ID, STRATA_ID, BENCHMARK_ID),
+}
+
+
+def _declared_publication(registry_path, raw_registry_path, root, raw_entries):
+    publication.require_clear(root, registry_path, 700)
+    transaction = publication.Publication(
+        root, 700, registry_path, raw_registry_path, OUTPUT_LOCATIONS
     )
-    if any(path.exists() for path in paths):
-        raise RuntimeError("Notebook 700 publication recovery is required")
-    return paths
+    declarations = prospective_declarations(transaction.entries, raw_entries)
+    approved = {key: entry["inputs"] for key, entry in declarations.items()}
+    publication.check_declarations(
+        transaction.entries, transaction.paths, approved, LEGACY_INPUTS
+    )
+    return transaction, approved
 
 
-def _authenticated_historical_outputs(registry, root):
-    paths = registered_paths(registry, OUTPUT_LOCATIONS, root)
-    entries = registry["artifacts"]
-    if set(paths) != {
-        key
-        for key, entry in entries.items()
-        if entry["producer"].get("path") == NOTEBOOK_PATH
-    }:
-        raise ValueError("Expected the complete four-output Notebook 700 bundle")
-    historical = {key: entries[key] for key in paths}
-    require_identities(historical, root)
-    for key, path in paths.items():
-        read_artifact(checked_bytes(path, historical[key], key), path, historical[key])
-    return paths, historical
-
-
-def verify_publication_baseline(registry_path, root):
-    """Authenticate the prior bundle before constructing a replacement."""
+def verify_publication_baseline(registry_path, raw_registry_path, root, raw_entries):
+    """Verify output declarations and publication readiness before benchmarking."""
     with _lock_artifact_registry(registry_path):
-        _publication_recovery_paths(registry_path, root)
-        _authenticated_historical_outputs(load_artifact_registry(registry_path), root)
+        _declared_publication(registry_path, raw_registry_path, root, raw_entries)
 
 
 def publish_handoff(
@@ -468,25 +470,25 @@ def publish_handoff(
     verify_sources,
     validate_bundle,
 ):
-    """Publish all four outputs, retaining recovery files after an interrupted write."""
-    if not authorized:
+    """Publish the verified current Notebook 700 handoff."""
+    if authorized is not True:
         return None
     if set(input_entries) != set(INPUT_ARTIFACT_IDS) or set(raw_entries) != set(
         RAW_ROLES
     ):
         raise ValueError("Publication requires the complete authenticated inputs")
+    if set(candidates) != set(OUTPUT_IDS):
+        raise ValueError("Expected the complete four-output Notebook 700 bundle")
     with _lock_artifact_registry(registry_path):
-        output_recovery, registry_recovery = _publication_recovery_paths(
-            registry_path, root
+        transaction, declarations = _declared_publication(
+            registry_path, raw_registry_path, root, raw_entries
         )
-        registry = load_artifact_registry(registry_path)
-        raw_registry = load_raw_data_registry(raw_registry_path)
-        entries = registry["artifacts"]
-        if set(candidates) != set(OUTPUT_IDS):
-            raise ValueError("Expected the complete four-output Notebook 700 bundle")
 
         def verify_inputs():
-            if any(entries.get(key) != entry for key, entry in input_entries.items()):
+            if any(
+                transaction.entries.get(key) != entry
+                for key, entry in input_entries.items()
+            ):
                 raise ValueError(
                     "Input declarations changed during Notebook 700 execution"
                 )
@@ -494,119 +496,14 @@ def publish_handoff(
             verify_sources()
 
         verify_inputs()
-        paths, historical = _authenticated_historical_outputs(registry, root)
         validate_bundle(candidates)
-        declarations = prospective_declarations(historical, raw_entries)
-        validate_artifact_registry(
-            {**registry, "artifacts": {**entries, **declarations}},
-            raw_registry=raw_registry,
-        )
-
-        output_recovery.mkdir()
-        registry_staging_created = False
-        keep_recovery = False
-        replaced = []
-        try:
-            registry_recovery.mkdir()
-            registry_staging_created = True
-            staged_registry = registry_recovery / registry_path.name
-            live_registry_bytes = registry_path.read_bytes()
-            staged_registry.write_bytes(live_registry_bytes)
-            previous = output_recovery / "previous"
-            previous.mkdir()
-            (previous / "registry.json").write_bytes(live_registry_bytes)
-            archive = (
-                output_recovery.parent
-                / "700_publication_history"
-                / hashlib.sha256(live_registry_bytes).hexdigest()
-            )
-            staged, identities, persisted, backups = {}, {}, {}, {}
-            for key, path in paths.items():
-                staged[key] = output_recovery / path.name
-                backups[key] = previous / path.name
-                copyfile(path, backups[key])
-                checked_bytes(backups[key], historical[key], key)
+        with transaction.stage():
+            identities, persisted = {}, {}
+            for key, path in transaction.staged.items():
                 persisted[key], identities[key] = _stage_candidate(
-                    key, candidates[key], staged[key], historical[key]
+                    key, candidates[key], path, transaction.entries[key]
                 )
+                identities[key]["inputs"] = declarations[key]
             validate_bundle(persisted)
-            for key, path in staged.items():
-                checked_bytes(path, identities[key], key)
-            (output_recovery / "candidate-identities.json").write_bytes(
-                canonical_json(identities)
-            )
-            if archive.exists():
-                if (archive / "registry.json").read_bytes() != live_registry_bytes:
-                    raise ValueError(
-                        "Historical publication archive differs from registry"
-                    )
-                for key, path in paths.items():
-                    checked_bytes(archive / path.name, historical[key], key)
-
-            try:
-                for key, path in paths.items():
-                    # Record the attempted replacement before the call so a signal
-                    # between rename and Python's next instruction can be rolled back.
-                    replaced.append(key)
-                    staged[key].replace(path)
-                require_identities(identities, root)
-                count = refresh_notebook_artifacts(
-                    NOTEBOOK_PATH,
-                    {
-                        paths[k]: tuple(v["shape"]) if v["shape"] is not None else None
-                        for k, v in identities.items()
-                    },
-                    registry_path=staged_registry,
-                    root=root,
-                    require_unchanged=False,
-                )
-                final = {
-                    key: {**entry, "inputs": declarations[key]["inputs"]}
-                    for key, entry in identities.items()
-                }
-                register_artifacts(
-                    final, registry_path=staged_registry, allow_declaration_change=True
-                )
-                if count != len(paths) or load_artifact_registry(staged_registry) != {
-                    **registry,
-                    "artifacts": {**entries, **final},
-                }:
-                    raise ValueError("Staged registry differs from the verified bundle")
-                require_identities(final, root)
-                verify_inputs()
-                if registry_path.read_bytes() != live_registry_bytes:
-                    raise ValueError("Live registry changed during publication")
-                if not archive.exists():
-                    archive_staging = output_recovery / "archive"
-                    copytree(previous, archive_staging)
-                    for key, path in paths.items():
-                        checked_bytes(archive_staging / path.name, historical[key], key)
-                    if (
-                        archive_staging / "registry.json"
-                    ).read_bytes() != live_registry_bytes:
-                        raise ValueError("Staged historical registry snapshot differs")
-                    archive.parent.mkdir(exist_ok=True)
-                    archive_staging.rename(archive)
-                staged_registry.replace(registry_path)
-            except BaseException:
-                try:
-                    if registry_path.read_bytes() != live_registry_bytes:
-                        raise RuntimeError("Registry commit state changed")
-                    for key in reversed(replaced):
-                        # Retain the original backup even if a later restore fails.
-                        restore = backups[key].with_suffix(".restore")
-                        copyfile(backups[key], restore)
-                        restore.replace(paths[key])
-                    require_identities(historical, root)
-                except BaseException as error:
-                    keep_recovery = True
-                    raise RuntimeError(
-                        f"Publication interrupted; recovery files are in {output_recovery}"
-                    ) from error
-                raise
-        finally:
-            if not keep_recovery:
-                if registry_staging_created:
-                    rmtree(registry_recovery)
-                rmtree(output_recovery)
-    return final
+            transaction.commit(identities, verify_inputs)
+    return identities

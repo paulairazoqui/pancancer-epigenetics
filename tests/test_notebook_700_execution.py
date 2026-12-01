@@ -118,6 +118,7 @@ class NotebookFixture:
             "src/pancancer_epigenetics/phase7_execution.py",
             "src/pancancer_epigenetics/analysis_parameters.py",
             "src/pancancer_epigenetics/utils/artifact_registry.py",
+            "src/pancancer_epigenetics/phase7_publication.py",
             "src/pancancer_epigenetics/utils/raw_data_registry.py",
         ):
             destination = root / relative
@@ -314,12 +315,16 @@ class NotebookFixture:
             "path": relative,
             "phase": int(key[5]),
             "status": "frozen",
-            "artifact_role": "data",
+            "artifact_role": (
+                ("metadata" if isinstance(value, dict) else "handoff")
+                if key in execution.OUTPUT_IDS
+                else "data"
+            ),
             "producer": {"type": "notebook", "path": producer},
             "shape": None if isinstance(value, dict) else list(value.shape),
             "size_bytes": path.stat().st_size,
             "sha256": calculate_sha256(path),
-            "inputs": [],
+            "inputs": execution.LEGACY_INPUTS.get(key, []),
         }
 
     def save_registry(self):
@@ -367,6 +372,7 @@ class NotebookFixture:
                 self.paths.raw_data_registry,
                 *self.historical_checkpoint.parent.glob("700_*"),
             )
+            if path.is_file()
         }
 
 
@@ -436,7 +442,10 @@ def test_benchmark_and_complete_publication(setup_notebook):
     declarations = execution.prospective_declarations(
         fixture.registry["artifacts"], env["raw_entries"]
     )
-    assert fixture.registry["artifacts"][execution.QUERY_ID]["inputs"] == []
+    assert (
+        fixture.registry["artifacts"][execution.QUERY_ID]["inputs"]
+        == execution.LEGACY_INPUTS[execution.QUERY_ID]
+    )
     run_cell(env, 63)
     result = env["published_entries"]
     assert result.keys() == set(execution.OUTPUT_IDS)
@@ -808,9 +817,7 @@ def test_same_size_authenticated_input_change(setup_notebook):
         fixture.run()
 
 
-@pytest.mark.parametrize(
-    "failure", ["historical", "input", "candidate", "late", "interruption"]
-)
+@pytest.mark.parametrize("failure", ["input", "candidate", "late", "interruption"])
 def test_failed_publication_preserves_prior_bundle(
     setup_notebook, monkeypatch, failure
 ):
@@ -819,11 +826,7 @@ def test_failed_publication_preserves_prior_bundle(
     validator = env[
         "validate_execution_bundle"
     ]  # Pending synthetic report is sufficient to exercise the transaction.
-    if failure == "historical":
-        path = fixture.files[execution.QUERY_ID]
-        path.write_bytes(path.read_bytes().replace(b"historical", b"Historical"))
-        expected = "sha256_mismatch"
-    elif failure == "input":
+    if failure == "input":
         path = fixture.files[execution.ROBUSTNESS_ID]
         path.write_bytes(path.read_bytes().replace(b"-0.08", b"-0.09"))
         expected = "sha256_mismatch"
@@ -834,10 +837,14 @@ def test_failed_publication_preserves_prior_bundle(
         expected = "DataFrame.iloc"
     elif failure == "late":
 
-        def fail_refresh(*args, **kwargs):
-            raise ValueError("controlled late failure")
+        replace = Path.replace
 
-        monkeypatch.setattr(execution, "refresh_notebook_artifacts", fail_refresh)
+        def fail_commit(source, target):
+            if target == fixture.paths.artifact_registry:
+                raise ValueError("controlled late failure")
+            return replace(source, target)
+
+        monkeypatch.setattr(Path, "replace", fail_commit)
         expected = "controlled late failure"
     else:
         (fixture.historical_checkpoint.parent / ".700-publication-recovery").mkdir()
@@ -1073,16 +1080,12 @@ def test_rollback_failure_preserves_evidence_and_blocks_retry(
     before = fixture.snapshot()
     replace = Path.replace
 
-    def fail_refresh(*args, **kwargs):
-        raise ValueError("controlled late failure")
-
-    def fail_restore(path, target):
+    def fail_commit_and_restore(path, target):
         if path.suffix == ".restore":
-            raise OSError("controlled restore failure")
+            raise OSError("controlled commit or restore failure")
         return replace(path, target)
 
-    monkeypatch.setattr(execution, "refresh_notebook_artifacts", fail_refresh)
-    monkeypatch.setattr(Path, "replace", fail_restore)
+    monkeypatch.setattr(Path, "replace", fail_commit_and_restore)
     validator = env["validate_execution_bundle"]
     with pytest.raises(RuntimeError, match="recovery files"):
         fixture.publish(validate=validator)

@@ -82,11 +82,11 @@ def fixture_factory(tmp_path, monkeypatch):
                 "path": relative,
                 "phase": 7,
                 "status": "frozen",
-                "artifact_role": "data",
+                "artifact_role": "metadata" if shape is None else "handoff",
                 "shape": shape,
                 "size_bytes": path.stat().st_size,
                 "sha256": calculate_sha256(path),
-                "inputs": [],
+                "inputs": connectivity.legacy_output_inputs()[key],
             }
         fixture.save_registry()
         for relative in (
