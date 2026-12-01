@@ -1,0 +1,641 @@
+{
+  "sequence": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    400,
+    401,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    402,
+    403,
+    404,
+    450,
+    451,
+    500,
+    501,
+    502,
+    600,
+    601,
+    602,
+    603,
+    700,
+    701,
+    702,
+    703,
+    800
+  ],
+  "reviews": [
+    106,
+    203,
+    206,
+    302,
+    311,
+    401,
+    113,
+    451,
+    502,
+    603,
+    703,
+    800
+  ],
+  "packages": [
+    "nbclient",
+    "nbformat",
+    "ipykernel",
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "h5py",
+    "pyarrow"
+  ],
+  "notebooks": {
+    "101": {
+      "closure": "not (missing_files or size_mismatches or sha256_mismatches)",
+      "extra_paths": "[item['path'] for item in file_managed_files]",
+      "registered_count": 0
+    },
+    "103": {
+      "depends": [
+        102
+      ],
+      "raw": [
+        "/tcga/cohorts/rnaseq_star_counts"
+      ],
+      "payloads": {
+        "config/manifests/tcga_rna/gdc_manifest_tcga_primary_tumor_rnaseq_star_counts.txt": "data/raw/tcga/star_counts"
+      },
+      "registered_count": 0
+    },
+    "104": {
+      "depends": [
+        102
+      ],
+      "raw": [
+        "/tcga/cohorts/methylation_array_sesame_beta_values"
+      ],
+      "registered_count": 0
+    },
+    "105": {
+      "depends": [
+        104
+      ],
+      "registered_count": 4
+    },
+    "106": {
+      "depends": [
+        105
+      ],
+      "payloads": {
+        "config/manifests/tcga_methylation/gdc_manifest_tcga_primary_tumor_methylation_array_sesame_beta_values_hm27_hm450.txt": "data/raw/tcga/methylation"
+      },
+      "outputs": [
+        "data/interim/metadata/gdc_annotation_index_tcga_primary_tumor_methylation_array_sesame_beta_values_hm27_hm450.tsv"
+      ],
+      "registered_count": 0
+    },
+    "200": {
+      "depends": [
+        102,
+        103,
+        105,
+        106
+      ],
+      "registered_count": 1
+    },
+    "201": {
+      "depends": [
+        103
+      ],
+      "registered_count": 5
+    },
+    "202": {
+      "depends": [
+        105,
+        106
+      ],
+      "operator": true,
+      "closure": "registered_artifact_count == 4",
+      "fresh": [
+        "data/interim/qc/tcga_primary_tumor_methylation_candidate_file_qc_metrics.csv",
+        "data/interim/qc/tcga_primary_tumor_methylation_probe_qc_checkpoints/hm27_probe_missingness_checkpoint.npz",
+        "data/interim/qc/tcga_primary_tumor_methylation_probe_qc_checkpoints/hm450_probe_missingness_checkpoint.npz"
+      ],
+      "instructions": "Start the issued copy in a fresh kernel. Continue or restart this same attempt using its native checkpoints only while the runner accepts the same inputs and code. Save the executed copy after the closure cell.",
+      "registered_count": 4
+    },
+    "203": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_203": "1"
+      },
+      "depends": [
+        105
+      ],
+      "registered_count": 8
+    },
+    "204": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_204": "1"
+      },
+      "raw": [
+        "/tcga/external_resources/gdc_case_demographics",
+        "/tcga/external_resources/panimmune_proliferation_gene_set",
+        "/tcga/external_resources/panimmune_proliferation_scores"
+      ],
+      "registered_count": 1
+    },
+    "205": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_205": "1"
+      },
+      "operator": true,
+      "code": [
+        "scripts/r/205_tcga_rnaseq_tmm_logcpm.R",
+        "scripts/r/export_hm450_probe_annotation.R"
+      ],
+      "inputs": [
+        "data/interim/metadata/illumina_hm450_ilmn12_hg19_probe_annotation.csv"
+      ],
+      "closure": "refreshed_output_count == 11",
+      "extra_paths": "list(companion_identities)",
+      "instructions": "Set the approved R and rebuild settings. Keep the issued copy's kernel alive through the native candidate decision. Follow the 205 procedure in the operational contract.",
+      "registered_count": 11,
+      "kernel_evidence": "sex_decision_receipt"
+    },
+    "206": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_206": "1"
+      },
+      "closure": "refreshed_output_count == 2",
+      "extra_paths": "list(companion_identities)",
+      "registered_count": 2
+    },
+    "300": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "registered_count": 1
+    },
+    "301": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "raw": [
+        "/depmap/files/Model.csv",
+        "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+      ],
+      "registered_count": 1
+    },
+    "302": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "raw": [
+        "/depmap/files/Model.csv"
+      ],
+      "registered_count": 1
+    },
+    "303": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "registered_count": 1
+    },
+    "304": {
+      "depends": [
+        302,
+        303
+      ],
+      "outputs": [
+        "data/interim/expression/304_gene_variability_summary.csv",
+        "data/interim/expression/304_expression_qc_summary.csv"
+      ],
+      "registered_count": 0
+    },
+    "305": {
+      "depends": [
+        302,
+        303
+      ],
+      "registered_count": 0
+    },
+    "306": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "registered_count": 3
+    },
+    "307": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "registered_count": 1
+    },
+    "308": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "registered_count": 2
+    },
+    "309": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "registered_count": 1
+    },
+    "310": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "registered_count": 4
+    },
+    "311": {
+      "reconstruction": true,
+      "gates": [
+        "rebuild"
+      ],
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE3": "1"
+      },
+      "registered_count": 2
+    },
+    "400": {
+      "depends": [
+        206
+      ],
+      "registered_count": 5
+    },
+    "401": {
+      "depends": [
+        206,
+        311
+      ],
+      "gates": [
+        "classification-applicability"
+      ],
+      "code": [
+        "docs/contracts/phase4/PHASE4_401_INPUT_CONTRACT.md"
+      ],
+      "registered_count": 6
+    },
+    "108": {
+      "reconstruction": true,
+      "closure": "publication_count == 4",
+      "inputs": [
+        "config/manifests/tcga_mutation/gdc_cohort_tcga_primary_tumor_wxs_masked_somatic_mutation.tsv"
+      ],
+      "outputs": [
+        "config/manifests/tcga_mutation/gdc_manifest_tcga_frozen_multiomic_exact_sample_wxs_masked_somatic_mutation.txt"
+      ],
+      "payloads": {
+        "config/manifests/tcga_mutation/gdc_manifest_tcga_frozen_multiomic_exact_sample_wxs_masked_somatic_mutation.txt": "data/raw/tcga/somatic_mutation"
+      },
+      "operator_error": "Primary mutation payloads are missing or have incorrect byte sizes",
+      "instructions": "Run the issued copy through cell 39. If needed, use its staged manifest for the approved GDC acquisition. Keep that kernel active, continue from cell 40 and save the copy after closure.",
+      "registered_count": 4
+    },
+    "109": {
+      "raw": [
+        "/ctrp",
+        "/prism"
+      ],
+      "registered_count": 0
+    },
+    "110": {
+      "gates": [
+        "publication"
+      ],
+      "overrides": {
+        "74": "AUTHORIZE_PROGRAM_REBUILD = True"
+      },
+      "closure": "published_entries is not None and len(published_entries) == 7",
+      "registered_count": 7
+    },
+    "111": {
+      "inputs": [
+        "config/manifests/cptac3/gdc_metadata_cptac3_rnaseq.json",
+        "config/manifests/cptac3/gdc_metadata_cptac3_methylation.json"
+      ],
+      "outputs": [
+        "data/interim/metadata/111_cptac3_download_validation.csv",
+        "data/interim/metadata/111_cptac3_file_index.csv",
+        "data/interim/metadata/111_cptac3_direct_entities.csv",
+        "data/interim/metadata/111_cptac3_ambiguous_sample_candidates.csv",
+        "data/interim/metadata/111_cptac3_ambiguous_sample_annotations.csv",
+        "data/interim/metadata/111_cptac3_ambiguity_by_lineage.csv",
+        "data/interim/metadata/111_cptac3_aliquot_multiplicity.csv",
+        "data/interim/metadata/111_cptac3_provisional_primary_tumor_files.csv",
+        "data/interim/metadata/111_cptac3_acquisition_audit_summary.json",
+        "data/interim/metadata/111_cptac3_raw_registry_proposal.json"
+      ],
+      "payloads": {
+        "config/manifests/cptac3/gdc_manifest_cptac3_rnaseq.txt": "data/raw/cptac3/rnaseq_star_counts",
+        "config/manifests/cptac3/gdc_manifest_cptac3_methylation.txt": "data/raw/cptac3/methylation_sesame"
+      },
+      "closure": "RUN_FULL_PAYLOAD_MD5 is True",
+      "extra_paths": "list(association_paths.values())",
+      "registered_count": 0
+    },
+    "112": {
+      "depends": [
+        111
+      ],
+      "outputs": [
+        "data/interim/metadata/112_cptac3_rna_simple_primary_technical_inventory.csv",
+        "data/interim/metadata/112_cptac3_qc_provenance_handoff.json"
+      ],
+      "code": [
+        "docs/contracts/phase1/NOTEBOOK_112_CPTAC3_RNA_SOURCE_TECHNICAL_CONTRACT.md"
+      ],
+      "registered_count": 0
+    },
+    "113": {
+      "depends": [
+        111,
+        112,
+        203,
+        400
+      ],
+      "gates": [
+        "publication"
+      ],
+      "overrides": {
+        "2": "AUTHORIZE_SOURCE_BUNDLE_PUBLICATION = True"
+      },
+      "closure": "manifest is not None",
+      "code": [
+        "docs/contracts/phase1/NOTEBOOK_113_CPTAC3_EXTERNAL_COHORT_CONTRACT.md"
+      ],
+      "inputs": [
+        "docs/evidence/phase1/notebook113/113_gdc_multiplicity_pilot_v2_snapshot.json"
+      ],
+      "recovery": [
+        "data/interim/metadata/.113-publication"
+      ],
+      "outputs": [
+        "data/interim/metadata/113_source_provenance_manifest.json",
+        "data/interim/metadata/113_proposed_external_source_cohort.csv",
+        "data/interim/metadata/113_primary_candidate_case_eligibility.csv",
+        "data/interim/metadata/113_raw_count_compatibility.csv"
+      ],
+      "registered_count": 0
+    },
+    "450": {
+      "depends": [
+        108
+      ],
+      "code": [
+        "docs/contracts/phase4b/PHASE4B_450_ANALYSIS_CONTRACT.md"
+      ],
+      "registered_count": 1
+    },
+    "451": {
+      "code": [
+        "docs/contracts/phase4b/PHASE4B_451_ANALYSIS_CONTRACT.md"
+      ],
+      "registered_count": 7
+    },
+    "600": {
+      "depends": [
+        109
+      ],
+      "code": [
+        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md"
+      ],
+      "registered_count": 9
+    },
+    "601": {
+      "code": [
+        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md"
+      ],
+      "registered_count": 8
+    },
+    "602": {
+      "code": [
+        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md"
+      ],
+      "registered_count": 7
+    },
+    "603": {
+      "depends": [
+        109
+      ],
+      "code": [
+        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md"
+      ],
+      "registered_count": 6
+    },
+    "700": {
+      "phase7_recovery": true,
+      "code": [
+        "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
+        "docs/contracts/phase7/PHASE7_PUBLICATION.md"
+      ],
+      "operator": true,
+      "gates": [
+        "benchmark",
+        "publication"
+      ],
+      "overrides": {
+        "3": "AUTHORIZE_700_PUBLICATION = True\nRUN_OUTCOME_BLIND_BENCHMARK = True"
+      },
+      "closure": "RUN_OUTCOME_BLIND_BENCHMARK and published_entries is not None and len(published_entries) == 4",
+      "instructions": "Run the issued copy in a fresh kernel. Inspect the outcome-blind benchmark and native publication closure. Save the copy after the closure cell.",
+      "registered_count": 4
+    },
+    "701": {
+      "phase7_recovery": true,
+      "code": [
+        "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
+        "docs/contracts/phase7/PHASE7_PUBLICATION.md",
+        "docs/contracts/phase7/NOTEBOOK_701_CALIBRATION_AMENDMENT.md"
+      ],
+      "operator": true,
+      "gates": [
+        "calibration",
+        "observed",
+        "randomization",
+        "publication"
+      ],
+      "closure": "RUN_OBSERVED_CONNECTIVITY and RUN_RANDOMIZATION and PUBLISH_STABLE_ARTIFACTS and published_entries is not None and len(published_entries) == 5",
+      "extra_paths": "[calibration_directory / name for name in ('envelope.json', 'report.json')]",
+      "fresh_evidence": true,
+      "kernel_evidence": "{'observed_sha256': OBSERVED_PRIMARY_HASH, 'closure_sha256': _runner_closure}",
+      "instructions": "Follow the staged 701 procedure. Keep the observed kernel active through approved randomization and publication.",
+      "registered_count": 5
+    },
+    "702": {
+      "phase7_recovery": true,
+      "code": [
+        "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
+        "docs/contracts/phase7/PHASE7_PUBLICATION.md",
+        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md"
+      ],
+      "gates": [
+        "execution",
+        "publication"
+      ],
+      "authorize": {
+        "PHASE7_702_RUN": "1",
+        "PHASE7_702_PUBLISH": "1"
+      },
+      "closure": "published_entries is not None and len(published_entries) == 4",
+      "registered_count": 4
+    },
+    "703": {
+      "phase7_recovery": true,
+      "code": [
+        "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
+        "docs/contracts/phase7/PHASE7_PUBLICATION.md",
+        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md"
+      ],
+      "gates": [
+        "execution",
+        "publication"
+      ],
+      "authorize": {
+        "PHASE7_703_RUN": "1",
+        "PHASE7_703_PUBLISH": "1"
+      },
+      "closure": "published_entries is not None and len(published_entries) == 3",
+      "registered_count": 3
+    },
+    "800": {
+      "depends": [
+        113,
+        204,
+        205,
+        400,
+        401
+      ],
+      "operator": true,
+      "gates": [
+        "prepare",
+        "normalize",
+        "analyze"
+      ],
+      "code": [
+        "scripts/r/800_cptac3_tmm_logcpm.R",
+        "docs/contracts/phase8/NOTEBOOK_800_CPTAC3_EXTERNAL_TRANSCRIPTOMIC_REPLICATION_CONTRACT.md"
+      ],
+      "closure": "stage == 'analyze' and execution_dir.name == '{attempt}' and bool(receipt['reporting'])",
+      "outputs": [
+        "data/interim/phase8/executions/{attempt}/prepared/manifest.json",
+        "data/interim/phase8/executions/{attempt}/normalized/completion.json",
+        "data/interim/phase8/executions/{attempt}/receipts/completed/receipt.json"
+      ],
+      "extra_paths": "[member for section in ('prepared', 'normalized', 'bootstrap', 'receipts') for member in (execution_dir / section).rglob('*') if member.is_file() and not any(part.startswith('.') for part in member.relative_to(execution_dir).parts)]",
+      "kernel_evidence": "{'preparation_sha256': prepared_pin, 'normalization_sha256': normalization_identity['manifest_sha256']}",
+      "instructions": "Use the issued attempt ID as NOTEBOOK800_EXECUTION_ID. Follow the authorized Python\u2013R\u2013Python stages in the operational contract and save the analysis copy after closure.",
+      "registered_count": 0
+    },
+    "100": {
+      "registered_count": 0
+    },
+    "102": {
+      "registered_count": 2
+    },
+    "107": {
+      "registered_count": 6
+    },
+    "402": {
+      "registered_count": 1
+    },
+    "403": {
+      "registered_count": 2
+    },
+    "404": {
+      "registered_count": 1
+    },
+    "500": {
+      "registered_count": 7
+    },
+    "501": {
+      "registered_count": 9
+    },
+    "502": {
+      "registered_count": 5
+    }
+  }
+}
