@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from pancancer_epigenetics import notebook_113 as handoff
+from pancancer_epigenetics import notebook_800_inputs as downstream
 from pancancer_epigenetics.utils import artifact_registry, paths
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
 
@@ -46,8 +47,8 @@ def registry_entry(root, path, producer, shape, phase):
 class LocalHandoff:
     def __init__(self, root, monkeypatch):
         self.root = root
-        self.meta = root / "metadata"
-        self.meta.mkdir()
+        self.meta = root / downstream.METADATA_DIR
+        self.meta.mkdir(parents=True)
         self.config = root / "config"
         self.config.mkdir()
         self.registry_path = self.config / "artifact_registry.json"
@@ -114,8 +115,8 @@ class LocalHandoff:
     def make_ledger(self):
         records = []
         for index in range(3):
-            case_id = f"{index:04d}"
-            file_id = f"00{index + 1}"
+            case_id = f"00000000-0000-0000-0000-{index:012d}"
+            file_id = f"00000000-0000-0001-0000-{index:012d}"
             filename = f"{file_id}.tsv"
             star = self.root / "data/raw/cptac3/rnaseq_star_counts" / file_id / filename
             star.parent.mkdir(parents=True)
@@ -127,8 +128,8 @@ class LocalHandoff:
                 {
                     "case_uuid": case_id,
                     "file_id": file_id,
-                    "sample_uuid": f"00{index + 10}",
-                    "aliquot_uuid": f"00{index + 20}",
+                    "sample_uuid": f"00000000-0000-0002-0000-{index:012d}",
+                    "aliquot_uuid": f"00000000-0000-0003-0000-{index:012d}",
                     "project_id": "CPTAC-3",
                     "case_submitter_id": f"000{index}",
                     "sample_submitter_id": "NA",
@@ -356,9 +357,14 @@ def test_incomplete_coverage_reports_case_file_and_gene(local):
     local.load_inputs()
     run_cells(local.env, 61, 62, 63, *range(72, 77))
     assert not local.env["feature_coverage"]["complete_feature_coverage"].any()
-    with pytest.raises(ValueError, match=f"Case 0000, file 001: {absent}") as error:
+    first, second = local.ledger.iloc[:2].itertuples(index=False)
+    with pytest.raises(
+        ValueError, match=f"Case {first.case_uuid}, file {first.file_id}: {absent}"
+    ) as error:
         run_cells(local.env, 77)
-    assert f"Case 0001, file 002: {absent}" in str(error.value)
+    assert f"Case {second.case_uuid}, file {second.file_id}: {absent}" in str(
+        error.value
+    )
     assert (
         local.env["ledger"].loc[0, "eligibility_reason"]
         == "INCOMPLETE_FEATURE_COVERAGE"
@@ -368,7 +374,10 @@ def test_incomplete_coverage_reports_case_file_and_gene(local):
 @pytest.mark.parametrize("issue", ["missing", "corrupt"])
 def test_source_payload_failure_has_separate_diagnostic(local, issue):
     run_cells(local.env, 72)
-    star = local.root / "data/raw/cptac3/rnaseq_star_counts/001/001.tsv"
+    row = local.ledger.iloc[0]
+    star = (
+        local.root / "data/raw/cptac3/rnaseq_star_counts" / row.file_id / row.filename
+    )
     if issue == "missing":
         star.unlink()
         with pytest.raises(FileNotFoundError, match="Missing STAR source files"):
@@ -377,7 +386,7 @@ def test_source_payload_failure_has_separate_diagnostic(local, issue):
         star.write_bytes(star.read_bytes().replace(b"\t5", b"\t6"))
         run_cells(local.env, 73)
         with pytest.raises(
-            ValueError, match="STAR source processing failure.*001.*MD5"
+            ValueError, match=f"STAR source processing failure.*{row.file_id}.*MD5"
         ):
             run_cells(local.env, 74)
 
@@ -445,14 +454,46 @@ def test_technical_count_diagnostics(local, column, bad_value, message):
         run_cells(local.env, 63)
 
 
-def test_publication_disabled(publication):
+def test_publication_disabled(local):
+    publication = local
+    publication.construct()
     before = publication.bundle_bytes()
+    assert not before
     run_cells(publication.env, 84)
     assert publication.env["manifest"] is None
     assert publication.bundle_bytes() == before
 
 
-def test_publishes_verified_bundle_with_unchanged_membership(publication):
+@pytest.mark.parametrize("prior", ["absent", "stale", "incomplete"])
+def test_authorized_reconstruction_is_consumable_by_notebook_800(publication, prior):
+    if prior == "absent":
+        for name in publication.bundle_bytes():
+            (publication.meta / name).unlink()
+    elif prior == "incomplete":
+        publication.manifest_path.write_bytes(b"invalid manifest")
+        (publication.meta / handoff.OUTPUT_NAMES["proposed_cohort"]).unlink()
+    else:
+        # A complete old bundle can authenticate with a different exclusion.
+        name = "candidate_eligibility"
+        path = publication.meta / handoff.OUTPUT_NAMES[name]
+        historical = pd.read_csv(path, dtype="string", keep_default_na=False)
+        historical.loc[2, ["lineage_mapping_status", "eligibility_reason"]] = [
+            "AMBIGUOUS",
+            "AMBIGUOUS_CANCER_LINEAGE",
+        ]
+        historical.to_csv(path, index=False)
+        publication.historical["derived_outputs"][name]["sha256"] = calculate_sha256(
+            path
+        )
+        write_json(publication.manifest_path, publication.historical)
+        handoff.read_bundle(
+            publication.meta,
+            publication.root,
+            publication.meta,
+            downstream.SCHEMAS,
+            set(LINEAGES),
+        )
+
     for name, table in publication.env["candidate_tables"].items():
         publication.env["candidate_tables"][name] = table.iloc[::-1]
     registry_hash = publication.env["input_fingerprints"]["artifact_registry"]["sha256"]
@@ -464,6 +505,24 @@ def test_publishes_verified_bundle_with_unchanged_membership(publication):
 
     publication.publish()
     manifest = json.loads(publication.manifest_path.read_bytes())
+    assert publication.env["output_schemas"] == downstream.SCHEMAS
+    cohort, receipt = downstream.cohort_113(
+        publication.root,
+        publication.registry["artifacts"][handoff.SHARED_GENE_ID],
+        lineage_counts={"TCGA-LUAD": 2},
+        attrition={"ACCEPTED": 2, "UNMAPPED": 1},
+    )
+    assert set(cohort["case_uuid"]) == set(publication.ledger["case_uuid"].iloc[:2])
+    assert receipt["readiness"] == handoff.READINESS
+    assert "unrelated" in publication.registry["artifacts"]
+    assert (
+        len(
+            artifact_registry.load_artifact_registry(publication.registry_path)[
+                "artifacts"
+            ]
+        )
+        == 3
+    )
     assert publication.env["manifest"] == manifest
     assert manifest["source_inputs"]["artifact_registry"]["sha256"] == registry_hash
     assert manifest["source_inputs"]["shared_gene_reference"][
@@ -492,7 +551,12 @@ def test_publishes_verified_bundle_with_unchanged_membership(publication):
 
 @pytest.mark.parametrize(
     "field",
-    [*handoff.MEMBERSHIP, "lineage_mapping_status", "external_cohort_eligibility"],
+    [
+        *handoff.IDENTITY,
+        "tcga_lineage",
+        "lineage_mapping_status",
+        "external_cohort_eligibility",
+    ],
 )
 def test_membership_changes_block_even_with_authorization(publication, field):
     before = publication.bundle_bytes()
@@ -516,44 +580,28 @@ def test_membership_changes_block_even_with_authorization(publication, field):
                     LINEAGES[1] if field == "tcga_lineage" else "changed"
                 )
     with pytest.raises(
-        ValueError, match="Separate scientific review required"
-    ) as error:
+        ValueError, match="Candidate identities differ|Candidate eligibility differs"
+    ):
         publication.publish()
-    assert "Candidate only" in str(error.value)
-    assert field in str(error.value)
     assert publication.bundle_bytes() == before
 
 
 @pytest.mark.parametrize(
-    "issue", ["missing", "json", "path", "shape", "hash", "schema", "lineages"]
+    "issue", ["excluded_case", "raw_count_rows", "cohort_metadata"]
 )
-def test_historical_bundle_must_authenticate(publication, issue):
-    name = "proposed_cohort"
-    path = publication.meta / handoff.OUTPUT_NAMES[name]
-    receipt = publication.historical["derived_outputs"][name]
-    if issue == "missing":
-        publication.manifest_path.unlink()
-    elif issue == "json":
-        publication.manifest_path.write_text("{", encoding="utf-8")
-    elif issue == "hash":
-        path.write_bytes(path.read_bytes() + b"\n")
-    else:
-        if issue == "path":
-            receipt["path"] = "wrong.csv"
-        elif issue == "shape":
-            receipt["rows"] += 1
-        elif issue == "lineages":
-            publication.historical["cohort"]["lineage_counts"] = {"TCGA-LUSC": 2}
-        else:
-            payload = path.read_bytes().replace(b"sample_uuid", b"sample_other")
-            path.write_bytes(payload)
-            receipt["sha256"] = calculate_sha256(path)
-        write_json(publication.manifest_path, publication.historical)
-
+def test_candidate_must_match_complete_current_results(publication, issue):
     before = publication.bundle_bytes()
-    with pytest.raises(
-        ValueError, match="Historical Notebook 113 bundle authentication failed"
-    ):
+    tables = publication.env["candidate_tables"]
+    if issue == "excluded_case":
+        tables["candidate_eligibility"] = tables["candidate_eligibility"].iloc[:2]
+        message = "Candidate identities differ"
+    elif issue == "raw_count_rows":
+        tables["raw_count_compatibility"].loc[0, "source_112_n_gene_rows"] = 999
+        message = "raw_count_compatibility differs"
+    else:
+        tables["proposed_cohort"].loc[0, "platform"] = "unexpected"
+        message = "proposed_cohort differs"
+    with pytest.raises(ValueError, match=message):
         publication.publish()
     assert publication.bundle_bytes() == before
 
@@ -568,13 +616,15 @@ def test_candidate_validation_failure_leaves_bundle_untouched(publication):
     assert publication.bundle_bytes() == before
 
 
-def test_inconsistent_candidate_disposition_still_reports_membership_difference(
+def test_inconsistent_candidate_disposition_is_rejected(
     publication,
 ):
     before = publication.bundle_bytes()
     ledger = publication.env["candidate_tables"]["candidate_eligibility"]
     ledger.loc[0, "external_cohort_eligibility"] = "NOT_ELIGIBLE"
-    with pytest.raises(ValueError, match="Separate scientific review required"):
+    with pytest.raises(
+        ValueError, match="Ledger eligibility dispositions are inconsistent"
+    ):
         publication.publish()
     assert publication.bundle_bytes() == before
 
@@ -646,9 +696,16 @@ def test_staged_manifest_readback_leaves_historical_bundle_untouched(
 
 
 @pytest.mark.parametrize("failure_point", ["replacement", "final_validation"])
+@pytest.mark.parametrize("prior", ["complete", "incomplete", "absent"])
 def test_controlled_publication_failure_restores_bundle(
-    publication, monkeypatch, failure_point
+    publication, monkeypatch, failure_point, prior
 ):
+    if prior == "incomplete":
+        publication.manifest_path.write_bytes(b"unverified manifest")
+        (publication.meta / handoff.OUTPUT_NAMES["proposed_cohort"]).unlink()
+    elif prior == "absent":
+        for name in publication.bundle_bytes():
+            (publication.meta / name).unlink()
     before = publication.bundle_bytes()
     replace = Path.replace
     read_bundle = handoff.read_bundle

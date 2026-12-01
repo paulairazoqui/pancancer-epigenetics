@@ -28,6 +28,28 @@ use in notebooks that check artifact identity.
 - **Primary outputs:** audited source inventory, frozen TCGA RNA-seq and methylation cohorts, download-validation records, RNAi handoffs, coverage summaries, and the frozen exact-sample TCGA/GDC somatic-mutation resource mapping used by notebook 450.
 - **Boundary / handoff:** mutation resources require one prespecified caller/workflow identity and explicit case/sample mapping; mutation calls from different pipelines must not be naively combined. Future CTRP, PRISM, LINCS, drug–target knowledgebase, or other resources require their own acquisition and audit work when needed.
 
+### Authorized reconstruction of Notebooks 110 and 113
+
+Run **400 → 113 → 401 → 110 → 402**. Notebook 113 uses the authenticated
+Notebook 400 shared-gene universe. Notebook 110 uses the authenticated
+Notebook 401 consensus catalog and weights.
+
+Publication is disabled by default. Set `AUTHORIZE_SOURCE_BUNDLE_PUBLICATION`
+in Notebook 113 or `AUTHORIZE_PROGRAM_REBUILD` in Notebook 110 when authorizing
+the respective replacement. Both notebooks can reconstruct their complete
+handoffs from current authenticated inputs when previous files are missing,
+stale or incomplete. Notebook 113 verifies the three local CSVs and publishes
+the manifest last. Notebook 110 verifies all seven registered outputs and
+publishes the refreshed artifact registry last.
+
+After a controlled failure, rerun after correcting the cause. After an
+interruption, verify the bundle before downstream use. If Notebook 113 leaves
+a `.113-publication` directory, confirm the publisher has stopped, inspect
+the temporary recovery copies, and clear the directory after recovery before
+rerunning the authorized reconstruction. For Notebook 110, rerun the
+authorized reconstruction to restore agreement between the seven outputs
+and the registry.
+
 ## Phase 2 — Independent Tumor Discovery
 
 **Status:** **CLOSED / FROZEN**.

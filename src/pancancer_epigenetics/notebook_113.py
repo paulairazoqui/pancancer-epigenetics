@@ -26,12 +26,6 @@ SHARED_GENE_PRODUCER = (
 PRODUCER = "113_cptac3_external_cohort_construction"
 
 IDENTITY = ["case_uuid", "file_id", "sample_uuid", "aliquot_uuid"]
-MEMBERSHIP = [*IDENTITY, "tcga_lineage"]
-DISPOSITION = [
-    "lineage_mapping_status",
-    "external_cohort_eligibility",
-    "eligibility_reason",
-]
 OUTPUT_NAMES = {
     "proposed_cohort": "113_proposed_external_source_cohort.csv",
     "candidate_eligibility": "113_primary_candidate_case_eligibility.csv",
@@ -371,26 +365,64 @@ def validate_tables(tables, n_genes, supported_lineages):
         )
 
 
-def compare_membership(historical, candidate):
-    differences = []
-    for name, fields in (
-        ("candidate_eligibility", [*MEMBERSHIP, *DISPOSITION]),
-        ("proposed_cohort", MEMBERSHIP),
+def validate_current_results(
+    candidate, schemas, ledger, technical_inventory, feature_coverage
+):
+    eligibility = candidate["candidate_eligibility"]
+    current = canonical_table(
+        ledger[schemas["candidate_eligibility"]],
+        schemas["candidate_eligibility"],
+        "Current ledger",
+    )
+    keys = IDENTITY[1:]
+    if not indexed_rows(eligibility, keys).equals(
+        indexed_rows(technical_inventory[IDENTITY].astype("string"), keys)
     ):
-        before, after = (
-            set(tables[name][fields].fillna("").itertuples(index=False, name=None))
-            for tables in (historical, candidate)
-        )
-        if before != after:
-            differences.append(
-                f"{name} {fields}:\n"
-                f"  Historical only: {sorted(before - after)}\n"
-                f"  Candidate only: {sorted(after - before)}"
-            )
-    if differences:
         raise ValueError(
-            "Membership or disposition changed. Separate scientific review required.\n"
-            + "\n".join(differences)
+            "Candidate identities differ from the authenticated Notebook 112 inventory"
+        )
+    if (
+        not eligibility.set_index("case_uuid")
+        .sort_index()
+        .equals(current.set_index("case_uuid").sort_index())
+    ):
+        raise ValueError(
+            "Candidate eligibility differs from the current eligibility ledger"
+        )
+
+    eligible = ledger.loc[ledger["external_cohort_eligibility"].eq("ELIGIBLE")]
+    for name in ("proposed_cohort", "raw_count_compatibility"):
+        fields = schemas[name]
+        expected = eligible
+        if name == "raw_count_compatibility":
+            expected = eligible.assign(
+                raw_count_compatibility_status=READINESS["raw_count_compatibility"]
+            )
+        expected = canonical_table(expected[fields], fields, f"Current {name}")
+        if (
+            not candidate[name]
+            .set_index("case_uuid")
+            .sort_index()
+            .equals(expected.set_index("case_uuid").sort_index())
+        ):
+            raise ValueError(
+                f"{name} differs from the current eligibility and compatibility results"
+            )
+
+    coverage_fields = list(feature_coverage.columns)
+    observed = canonical_table(
+        candidate["raw_count_compatibility"][coverage_fields],
+        coverage_fields,
+        "Candidate coverage",
+    )
+    expected = canonical_table(feature_coverage, coverage_fields, "Current coverage")
+    if (
+        not observed.set_index("file_id")
+        .sort_index()
+        .equals(expected.set_index("file_id").sort_index())
+    ):
+        raise ValueError(
+            "Candidate coverage differs from the current STAR feature assessment"
         )
 
 
@@ -495,6 +527,9 @@ def publish_bundle(
     n_genes,
     supported_lineages,
     *,
+    ledger,
+    technical_inventory,
+    feature_coverage,
     authorized,
 ):
     verify_inputs(root, fingerprints, registry, n_genes)
@@ -502,24 +537,10 @@ def publish_bundle(
         name: canonical_table(frame, schemas[name], name)
         for name, frame in frames.items()
     }
-    validation_error = None
-    try:
-        validate_tables(candidate, n_genes, supported_lineages)
-    except ValueError as error:
-        # Preserve the exact membership diagnostic even if the candidate is also invalid.
-        validation_error = error
-
-    try:
-        _, historical, original_manifest = read_bundle(
-            destination, root, destination, schemas, supported_lineages
-        )
-    except (OSError, ValueError, KeyError, TypeError) as error:
-        raise ValueError(
-            f"Historical Notebook 113 bundle authentication failed: {error}"
-        ) from error
-    compare_membership(historical, candidate)
-    if validation_error is not None:
-        raise validation_error
+    validate_tables(candidate, n_genes, supported_lineages)
+    validate_current_results(
+        candidate, schemas, ledger, technical_inventory, feature_coverage
+    )
     if authorized is not True:
         return None
 
@@ -577,12 +598,9 @@ def publish_bundle(
         filenames = [*OUTPUT_NAMES.values(), MANIFEST_NAME]
         backup.mkdir()
         for filename in filenames:
-            shutil.copyfile(destination / filename, backup / filename)
-        _, _, backup_manifest = read_bundle(
-            backup, root, destination, schemas, supported_lineages
-        )
-        if backup_manifest != original_manifest:
-            raise ValueError("Historical Notebook 113 bundle changed during staging")
+            path = destination / filename
+            if path.exists():
+                shutil.copyfile(path, backup / filename)
     except BaseException:
         shutil.rmtree(work)
         raise
@@ -602,16 +620,14 @@ def publish_bundle(
     except BaseException:
         try:
             for filename in replaced:
-                restore = work / filename
-                shutil.copyfile(backup / filename, restore)
-                restore.replace(destination / filename)
-            _, _, restored_manifest = read_bundle(
-                destination, root, destination, schemas, supported_lineages
-            )
-            if restored_manifest != original_manifest:
-                raise ValueError(
-                    "Restored Notebook 113 manifest differs from the original"
-                )
+                path = destination / filename
+                previous = backup / filename
+                if previous.exists():
+                    restore = work / filename
+                    shutil.copyfile(previous, restore)
+                    restore.replace(path)
+                else:
+                    path.unlink()
         except BaseException as error:
             raise RuntimeError(
                 f"Notebook 113 rollback failed. Recovery files are in {backup}"
