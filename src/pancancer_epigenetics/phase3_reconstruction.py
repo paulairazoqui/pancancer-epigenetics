@@ -225,30 +225,107 @@ def verify_pair_exclusions(exclusions):
         raise ValueError("The approved ACH-000837 / SIDM00117 exclusion is missing.")
 
 
+def _program_ids(table):
+    require_key(table, "program_id")
+    ids = table["program_id"]
+    if not ids.map(lambda value: isinstance(value, str) and bool(value.strip())).all():
+        raise ValueError("Missing or invalid ICA program identifiers.")
+    return ids
+
+
+def _recoverability(programs):
+    flags = programs["is_recoverable"]
+    if not pd.api.types.is_bool_dtype(flags) or flags.isna().any():
+        raise ValueError(
+            "ICA program recoverability flags must be nonmissing booleans."
+        )
+    return flags
+
+
+def _validate_association_statistics(associations, *, adjusted):
+    bounds = {"spearman_rho": (-1, 1), "p_value": (0, 1)}
+    if adjusted:
+        bounds["q_value"] = (0, 1)
+    invalid = {}
+    for column, (lower, upper) in bounds.items():
+        valid = associations[column].map(
+            lambda value: isinstance(value, (int, float, np.integer, np.floating))
+            and not isinstance(value, bool)
+            and lower <= value <= upper
+        )
+        if not valid.all():
+            invalid[column] = associations.loc[~valid, "program_id"].tolist()
+    if invalid:
+        raise ValueError(
+            f"Undefined or invalid association evidence for recoverable ICA programs: "
+            f"{invalid}"
+        )
+
+
+def validate_association_family(programs, associations):
+    """Require one valid Spearman result per recoverable program before BH."""
+    expected = set(_program_ids(programs)[_recoverability(programs)])
+    actual = set(_program_ids(associations))
+    if actual != expected:
+        raise ValueError(
+            "ICA association testing family disagrees with recoverability. "
+            f"Missing programs: {sorted(expected - actual)}. "
+            f"Unexpected programs: {sorted(actual - expected)}."
+        )
+    if not expected:
+        raise ValueError(
+            "Empty ICA association testing family: no recoverable programs."
+        )
+    _validate_association_statistics(associations, adjusted=False)
+
+
 def validate_discovery(scores, associations, metadata, *, fdr_threshold):
     """Check the program axis and candidate evidence shared by 310 and 311."""
+    association_ids = _program_ids(associations)
+    if not scores.columns.is_unique or "ModelID" not in scores:
+        raise ValueError("Missing or duplicate discovery score column identifiers.")
     program_ids = scores.columns.drop("ModelID").tolist()
     if (
         len(scores) != metadata["n_models"]
         or len(program_ids) != metadata["n_components"]
-        or set(program_ids) != set(associations["program_id"])
+        or set(program_ids) != set(association_ids)
     ):
         raise ValueError("Discovery scores, associations and metadata disagree.")
-    require_key(associations, "program_id")
     if not np.isfinite(scores[program_ids].to_numpy()).all():
         raise ValueError("Nonfinite ICA scores.")
+
+    recoverable = _recoverability(associations)
+    evaluated = associations.loc[recoverable]
+    n_recoverable = metadata["ica"]["n_recoverable"]
+    if type(n_recoverable) is not int or len(evaluated) != n_recoverable:
+        raise ValueError("Discovery recoverable program count disagrees with metadata.")
+    statistic_columns = ["spearman_rho", "p_value", "q_value"]
+    if "absolute_spearman_rho" in associations:
+        statistic_columns.append("absolute_spearman_rho")
+    unexpected = associations.loc[~recoverable, statistic_columns].notna().any(axis=1)
+    if unexpected.any():
+        unexpected_ids = association_ids.loc[~recoverable][unexpected].tolist()
+        raise ValueError(
+            f"Unexpected association evidence for nonrecoverable ICA programs: "
+            f"{unexpected_ids}"
+        )
+    if evaluated.empty:
+        raise ValueError(
+            "Empty ICA association testing family: no recoverable programs."
+        )
+    _validate_association_statistics(evaluated, adjusted=True)
+
     phenotype = metadata["phenotype_association"]
-    q_values = associations["q_value"]
+    n_candidates = phenotype["n_fdr_candidates"]
     reported_selection = associations["passes_phenotype_fdr"]
-    selected = q_values.lt(fdr_threshold)
+    selected = recoverable & associations["q_value"].lt(fdr_threshold)
     if (
         phenotype["fdr_threshold"] != fdr_threshold
         or not pd.api.types.is_bool_dtype(reported_selection)
         or reported_selection.isna().any()
         or not np.array_equal(selected, reported_selection)
-        or not q_values.dropna().between(0, 1).all()
-        or not associations.loc[selected, "is_recoverable"].eq(True).all()
-        or int(selected.sum()) != phenotype["n_fdr_candidates"]
+        or type(n_candidates) is not int
+        or int(selected.sum()) != n_candidates
     ):
         raise ValueError("Discovery candidates disagree with the FDR evidence.")
     return associations.loc[selected].copy()

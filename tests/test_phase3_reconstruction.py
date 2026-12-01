@@ -197,7 +197,7 @@ def workspace(tmp_path, monkeypatch):
     return tmp_path
 
 
-def supply_discovery_fit(namespace, *, n_candidates=2):
+def supply_discovery_fit(namespace, *, n_candidates=2, recoverability=(True, True)):
     # Supply oriented arrays and structural evidence. The notebook still performs
     # Spearman testing, BH adjustment, selection, metadata assembly and publication.
     phenotype = namespace["selected_phenotype"].to_numpy()
@@ -227,7 +227,7 @@ def supply_discovery_fit(namespace, *, n_candidates=2):
                 "minimum_loading_correlation": [0.8, 0.7],
                 "median_score_correlation": [0.9, 0.8],
                 "minimum_score_correlation": [0.8, np.nan],
-                "is_recoverable": [True, True],
+                "is_recoverable": list(recoverability),
             }
         ),
         cross_method_match_summary=pd.DataFrame(
@@ -236,7 +236,11 @@ def supply_discovery_fit(namespace, *, n_candidates=2):
                 "cross_method_convergent": [True, False],
             }
         ),
-        recoverable_ica_programs=["ICA_PROGRAM_01", "ICA_PROGRAM_02"],
+        recoverable_ica_programs=[
+            f"ICA_PROGRAM_{index:02d}"
+            for index, recoverable in enumerate(recoverability, start=1)
+            if recoverable
+        ],
     )
     run_cells("310", (17, 18, 36, 37, 38, 39, 40, 41), namespace)
 
@@ -348,6 +352,219 @@ def test_311_consumes_only_current_selected_candidates(workspace, n_candidates):
     assert metadata["analysis_scope"]["candidate_program_count"] == n_candidates
     assert metadata["analysis_scope"]["candidate_program_ids"] == candidate_ids
     assert sorted(metadata["program_categories"]) == candidate_ids
+
+
+@pytest.fixture
+def discovery_inputs():
+    scores = pd.DataFrame(
+        {"ModelID": ["TEST-000"], "ICA_PROGRAM_01": [0.1], "ICA_PROGRAM_02": [0.2]}
+    )
+    associations = pd.DataFrame(
+        {
+            "program_id": ["ICA_PROGRAM_01", "ICA_PROGRAM_02"],
+            "is_recoverable": [True, True],
+            "spearman_rho": [1.0, -1.0],
+            "p_value": [0.025, 1.0],
+            "q_value": [0.05, 1.0],
+            "passes_phenotype_fdr": [False, False],
+        }
+    )
+    metadata = {
+        "n_models": 1,
+        "n_components": 2,
+        "ica": {"n_recoverable": 2},
+        "phenotype_association": {"fdr_threshold": 0.05, "n_fdr_candidates": 0},
+    }
+    return scores, associations, metadata
+
+
+def test_discovery_accepts_complete_zero_candidate_evidence(discovery_inputs):
+    assert phase3.validate_discovery(*discovery_inputs, fdr_threshold=0.05).empty
+
+
+@pytest.mark.parametrize(
+    ("column", "value"),
+    [
+        ("spearman_rho", np.nan),
+        ("spearman_rho", -np.inf),
+        ("spearman_rho", 1.01),
+        ("p_value", np.nan),
+        ("p_value", np.inf),
+        ("p_value", -0.01),
+        ("q_value", np.nan),
+        ("q_value", np.inf),
+        ("q_value", 1.01),
+    ],
+)
+def test_discovery_rejects_invalid_recoverable_statistics(
+    discovery_inputs, column, value
+):
+    _, associations, _ = discovery_inputs
+    associations.loc[1, column] = value
+    with pytest.raises(ValueError, match=rf"{column}.*ICA_PROGRAM_02"):
+        phase3.validate_discovery(*discovery_inputs, fdr_threshold=0.05)
+
+
+@pytest.mark.parametrize(
+    ("defect", "message"),
+    [
+        ("missing_program_id", "Missing or duplicate identifiers"),
+        ("blank_program_id", "Missing or invalid ICA program identifiers"),
+        ("duplicate_program_id", "Missing or duplicate identifiers"),
+        ("missing_program_row", "scores, associations and metadata disagree"),
+        ("duplicate_score_id", "Missing or duplicate discovery score column"),
+        ("missing_recoverability", "nonmissing booleans"),
+        ("invalid_recoverability", "nonmissing booleans"),
+        ("nonrecoverable_evidence", "nonrecoverable ICA programs.*ICA_PROGRAM_02"),
+        ("recoverable_count", "recoverable program count disagrees"),
+        ("selection_flag", "candidates disagree"),
+        ("candidate_count", "candidates disagree"),
+        ("empty_family", "Empty ICA association testing family"),
+    ],
+)
+def test_discovery_rejects_incompatible_handoffs(discovery_inputs, defect, message):
+    scores, associations, metadata = discovery_inputs
+    if defect == "missing_program_id":
+        associations.loc[1, "program_id"] = None
+    elif defect == "blank_program_id":
+        associations.loc[1, "program_id"] = " "
+    elif defect == "duplicate_program_id":
+        associations.loc[1, "program_id"] = associations.loc[0, "program_id"]
+    elif defect == "missing_program_row":
+        associations.drop(index=1, inplace=True)
+    elif defect == "duplicate_score_id":
+        scores.columns = ["ModelID", "ICA_PROGRAM_01", "ICA_PROGRAM_01"]
+    elif defect == "missing_recoverability":
+        associations["is_recoverable"] = pd.array([True, pd.NA], dtype="boolean")
+    elif defect == "invalid_recoverability":
+        associations["is_recoverable"] = [True, 0]
+    elif defect == "nonrecoverable_evidence":
+        associations.loc[1, "is_recoverable"] = False
+        metadata["ica"]["n_recoverable"] = 1
+    elif defect == "recoverable_count":
+        metadata["ica"]["n_recoverable"] = 1
+    elif defect == "selection_flag":
+        associations.loc[0, "passes_phenotype_fdr"] = True
+    elif defect == "candidate_count":
+        metadata["phenotype_association"]["n_fdr_candidates"] = 1
+    elif defect == "empty_family":
+        associations["is_recoverable"] = False
+        associations[["spearman_rho", "p_value", "q_value"]] = np.nan
+        metadata["ica"]["n_recoverable"] = 0
+    with pytest.raises(ValueError, match=message):
+        phase3.validate_discovery(*discovery_inputs, fdr_threshold=0.05)
+
+
+@pytest.mark.parametrize(
+    ("family", "p_values", "message"),
+    [
+        ([True, True], [0.4, np.nan], r"p_value.*ICA_PROGRAM_02"),
+        ([True, True], [np.inf, 0.4], r"p_value.*ICA_PROGRAM_01"),
+        ([True, True], [0.4], r"Missing programs.*ICA_PROGRAM_02"),
+        ([True, False], [0.4, 0.4], r"Unexpected programs.*ICA_PROGRAM_02"),
+        ([True, True], [0.4, 0.4, 0.4], "Missing or duplicate identifiers"),
+        ([False, False], [], "Empty ICA association testing family"),
+    ],
+)
+def test_310_validates_testing_family_before_bh(
+    discovery_inputs, family, p_values, message
+):
+    scores, programs, _ = discovery_inputs
+    programs["is_recoverable"] = family
+    results = iter((0.2, p_value) for p_value in p_values)
+    namespace = {
+        "np": np,
+        "pd": pd,
+        "ica_program_metadata": programs,
+        "ica_program_scores": scores,
+        "selected_phenotype": [0.2],
+        "recoverable_ica_programs": [
+            "ICA_PROGRAM_01",
+            "ICA_PROGRAM_02",
+            "ICA_PROGRAM_02",
+        ][: len(p_values)],
+        "spearmanr": lambda *_: next(results),
+        "validate_association_family": phase3.validate_association_family,
+    }
+    with pytest.raises(ValueError, match=message):
+        run_cells("310", (37, 38, *STAGES["310"], CLOSURES["310"]), namespace)
+    assert "q_value" not in namespace["phenotype_associations"]
+
+
+@pytest.fixture
+def discovery_workspace(workspace):
+    for producer in list(STAGES)[:-2]:
+        run_producer(producer)
+    return workspace
+
+
+def test_310_rejects_undefined_association_before_publication(
+    discovery_workspace, monkeypatch
+):
+    namespace = {"display": lambda *args: None}
+    run_cells("310", SETUP["310"], namespace)
+    spearmanr = namespace["spearmanr"]
+
+    def undefined_p_value(scores, phenotype):
+        rho, p_value = spearmanr(scores, phenotype)
+        return rho, np.nan if scores.name == "ICA_PROGRAM_02" else p_value
+
+    monkeypatch.setitem(namespace, "spearmanr", undefined_p_value)
+    before = Paths.artifact_registry.read_bytes()
+    try:
+        with pytest.raises(ValueError, match=r"p_value.*ICA_PROGRAM_02"):
+            supply_discovery_fit(namespace, n_candidates=0)
+            run_cells("310", (*STAGES["310"], CLOSURES["310"]), namespace)
+        assert "q_values" not in namespace
+        assert namespace["publication"].outputs == {}
+        assert Paths.artifact_registry.read_bytes() == before
+        assert not Paths.cellline_programs.exists()
+    finally:
+        namespace["publication"].transaction.release_lock()
+
+
+def test_310_and_311_preserve_missing_nonrecoverable_statistics(discovery_workspace):
+    namespace = {"display": lambda *args: None}
+    run_cells("310", SETUP["310"], namespace)
+    try:
+        supply_discovery_fit(namespace, n_candidates=0, recoverability=(True, False))
+        run_cells("310", (*STAGES["310"], CLOSURES["310"]), namespace)
+    finally:
+        namespace["publication"].transaction.release_lock()
+    associations = namespace["program_discovery_summary"]
+    assert associations["is_recoverable"].tolist() == [True, False]
+    assert associations[["spearman_rho", "p_value", "q_value"]].isna().all(
+        axis=1
+    ).tolist() == [False, True]
+    assert run_producer("311")["candidate_program_ids"] == []
+
+
+@pytest.mark.parametrize(
+    ("column", "value"), [("p_value", np.nan), ("q_value", np.inf)]
+)
+def test_311_rejects_authenticated_undefined_handoff(
+    discovery_workspace, column, value
+):
+    run_producer("310", n_candidates=0)
+    registry = load_artifact_registry(Paths.artifact_registry)
+    record = registry["artifacts"]["phase3.310.program_phenotype_associations"]
+    path = discovery_workspace / record["path"]
+    associations = phase3.read_csv(path)
+    associations.loc[1, column] = value
+    associations.to_csv(path, index=False)
+    record.update(identity(path))
+    write_json(Paths.artifact_registry, registry)
+    before = Paths.artifact_registry.read_bytes()
+
+    namespace = {"display": lambda *args: None}
+    try:
+        with pytest.raises(ValueError, match=rf"{column}.*ICA_PROGRAM_02"):
+            run_cells("311", (*SETUP["311"], *STAGES["311"]), namespace)
+        assert "robustness_data" not in namespace
+        assert namespace["publication"].outputs == {}
+        assert Paths.artifact_registry.read_bytes() == before
+    finally:
+        namespace["publication"].transaction.release_lock()
 
 
 def test_input_corruption_rejected_by_notebook_load_cell(workspace):
