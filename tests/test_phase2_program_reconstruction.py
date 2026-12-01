@@ -402,14 +402,27 @@ def test_filtered_count_and_normalization_validation(workspace, tmp_path):
 
 def test_sequential_reconstruction(workspace, r_environment, tmp_path, monkeypatch):
     n205 = context()
+    gate = next(
+        i
+        for i, cell in enumerate(CELLS[205])
+        if "sex_review_evidence = decision_evidence(" in "".join(cell["source"])
+    )
+    initial_registry = Paths.artifact_registry.read_bytes()
     with pytest.raises(RuntimeError, match="Scientific review required"):
         run_cells(205, n205)
     assert not any(path.exists() for path in programs.artifact_paths(205).values())
+    assert Paths.artifact_registry.read_bytes() == initial_registry
+    rebuild = n205["rebuild"]
+    assert rebuild.release_lock.alive
+    assert not rebuild.journal.exists()
+    staged = {
+        final: programs.file_record(final, candidate=candidate)
+        for final, candidate in rebuild.candidates.items()
+    }
+    assert len(staged) == 8
+    assert not any(path.exists() for path in staged)
     packet = n205["sex_review_evidence"]
     decision_file = tmp_path / "approved.json"
-    approve(
-        packet, decision_file, monkeypatch, exclude_first=len(packet["candidates"]) > 1
-    )
     changed_summary = n205["pair_sex_sensitivity_summary"].copy()
     changed_summary["candidate_pair"] = [
         f"CROSS_OMIC_PAIR_{i + 90:02d}" for i in range(len(changed_summary))
@@ -433,12 +446,41 @@ def test_sequential_reconstruction(workspace, r_environment, tmp_path, monkeypat
     assert [row["pair_sha256"] for row in changed["candidates"]] == [
         row["pair_sha256"] for row in packet["candidates"]
     ]
+    approve(changed, decision_file, monkeypatch)
     with pytest.raises(ValueError, match="current evidence"):
-        programs.apply_sex_decision(changed_summary, changed)
+        run_cells(205, n205, first=gate, stop=gate + 1)
+    assert n205["sex_review_evidence"] == packet
+    assert rebuild.release_lock.alive
+    assert Paths.artifact_registry.read_bytes() == initial_registry
 
-    release(n205)
-    n205 = context()
-    run_cells(205, n205)
+    approve(
+        packet, decision_file, monkeypatch, exclude_first=len(packet["candidates"]) > 1
+    )
+    registry = json.loads(initial_registry)
+    registry["artifacts"]["phase2.204.confounder_covariates"]["sha256"] = "0" * 64
+    try:
+        Paths.artifact_registry.write_text(json.dumps(registry), encoding="utf-8")
+        with pytest.raises(ValueError, match="upstream registered snapshot changed"):
+            run_cells(205, n205, first=gate, stop=gate + 1)
+    finally:
+        Paths.artifact_registry.write_bytes(initial_registry)
+
+    def unexpected_rebuild(*_args, **_kwargs):
+        pytest.fail(
+            "Continuation reran normalization, M-value construction or a PCA/ICA fit."
+        )
+
+    with monkeypatch.context() as patch:
+        patch.setitem(n205, "run_normalization", unexpected_rebuild)
+        patch.setitem(n205, "write_m_value_receipt", unexpected_rebuild)
+        patch.setattr(n205["PCA"], "fit_transform", unexpected_rebuild)
+        patch.setattr(n205["FastICA"], "fit_transform", unexpected_rebuild)
+        run_cells(205, n205, first=gate, stop=gate + 1)
+        run_cells(205, n205, first=gate)
+    assert n205["rebuild"] is rebuild
+    assert not rebuild.release_lock.alive
+    assert n205["sex_review_evidence"] == packet
+    assert {path: programs.file_record(path) for path in staged} == staged
     assert n205["refreshed_output_count"] == 11
     assert len(n205["companion_identities"]) == 5
     for path, record in n205["companion_identities"].items():

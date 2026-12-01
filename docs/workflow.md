@@ -91,16 +91,41 @@ The sequential labels and descriptive results do not establish a criterion
 for the current run.
 
 The project owner must approve a disposition and rationale for each
-current pair. Set `PANCANCER_205_SEX_DECISION` to the approved JSON document
-and use **Restart Kernel and Run All**. Use `schema_version` (integer 1),
+current pair. In the approval JSON, use `schema_version` (integer 1),
 `evidence_sha256` (the displayed digest), `approved_by` (the owner), and
 `dispositions` (an object keyed by the displayed `pair_sha256` fingerprints).
 Each disposition has a nonempty `reason` and a `status` of
 `retained_after_sex_sensitivity` or `excluded_sex_at_birth_sensitive`.
-A changed result requires review of the new evidence. With an approved
-receipt, 205 completes targeted NMF and publishes eleven registered outputs
-plus the filtered count HDF5, TMM factors, actual R session, M-value NPY,
-and ordered M-value probe-axis CSV.
+
+1. Keep the Notebook 205 kernel active at the scientific-review stop. Its
+   fitted models, evidence and staged files remain available during review.
+2. In a temporary code cell immediately above **Apply the approved decision
+   to matched sex-sensitivity evidence**, set the approval path in the active
+   kernel. Use the absolute path to the owner-approved JSON document.
+
+   ```python
+   import os
+
+   os.environ["PANCANCER_205_SEX_DECISION"] = r"C:\path\to\approved-decision.json"
+   ```
+
+   Run only the temporary cell, then remove it.
+3. Select **Apply the approved decision to matched sex-sensitivity evidence**
+   and run that cell and all cells below it. The gate checks the exact
+   evidence and fingerprints from the active kernel and rechecks upstream
+   registry identities before targeted NMF. Publication rechecks the upstream
+   identities and authenticates the staged files. This continuation reuses
+   the staged TMM and M-values and the fitted PCA and ICA models.
+
+If the previous kernel is unavailable, set `PANCANCER_205_SEX_DECISION` in the
+new kernel's launch environment along with the rebuild and R settings, then
+use **Restart Kernel and Run All**. The gate rejects the approval if the
+reconstructed evidence or fingerprints differ. Submit the new evidence for
+review in that case.
+
+With a valid approval, 205 completes targeted NMF and publishes eleven
+registered outputs plus the filtered count HDF5, TMM factors, actual R
+session, M-value NPY, and ordered M-value probe-axis CSV.
 
 After 205 reports eleven verified registry entries, set
 `PANCANCER_REBUILD_206=1` for the 206 kernel and use **Restart Kernel and Run

@@ -685,8 +685,9 @@ def apply_sex_decision(summary, packet):
     if not path:
         raise RuntimeError(
             "Scientific review required before retained-candidate analysis. "
-            "Review the current matched sensitivity evidence and provide the "
-            "owner-approved decision through PANCANCER_205_SEX_DECISION."
+            "Keep this kernel active. Set PANCANCER_205_SEX_DECISION in this "
+            "kernel to the approved JSON path, then run this cell and all "
+            "cells below it. See docs/workflow.md for the continuation procedure."
         )
     decision = json.loads(Path(path).read_text(encoding="utf-8"))
     dispositions = decision["dispositions"]
