@@ -302,6 +302,29 @@ def test_scoped_notebooks_publish_complete_declared_output_sets():
             if producer not in counts:
                 continue
             closure = ast.parse("".join(cells[-1]["source"]))
+            if directory == "phase3_cell_line_discovery_layer":
+                staged = [
+                    ast.literal_eval(node.args[0])
+                    for node in ast.walk(ast.parse(source))
+                    if isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "stage_artifact"
+                ]
+                declared = [
+                    key
+                    for key, entry in registry["artifacts"].items()
+                    if entry["producer"].get("path") == producer
+                ]
+                assert Counter(staged) == Counter(declared)
+                calls = [
+                    node
+                    for node in ast.walk(closure)
+                    if isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "publish"
+                ]
+                assert len(calls) == 1
+                continue
             mapping = next(
                 node.value
                 for node in closure.body
