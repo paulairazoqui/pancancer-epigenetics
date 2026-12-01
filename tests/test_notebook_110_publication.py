@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pancancer_epigenetics.phase7_downstream import check_annotation
+from pancancer_epigenetics.phase7_execution import read_artifact
 from pancancer_epigenetics.utils import artifact_registry
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
 
@@ -156,7 +158,69 @@ class NotebookFiles:
 
     def prepare_publication(self):
         run_cells(self.env, 74, 75, 76, 77, 78)
-        for artifact_id in (*self.env["RETAINED_IDS"], *self.env["program_candidates"]):
+        sig_ids = [f"s{i}" for i in range(5)]
+        self.env.update(
+            gctx_signature_ids=["unused", *reversed(sig_ids)],
+            primary_analysis_signatures=pd.DataFrame(
+                {
+                    "sig_id": sig_ids,
+                    "pert_id": "p1",
+                    "cell_iname": [f"cell{i}" for i in range(5)],
+                    "cell_lineage": ["A", "B", "C", "D", "D"],
+                    "pert_dose": 1.0,
+                    "pert_dose_unit": "uM",
+                    "pert_time": 24.0,
+                    "pert_time_unit": "h",
+                    "nsample": 2,
+                    "cc_q75": 0.25,
+                    "ss_ngene": 42,
+                    "tas": 0.5,
+                    "is_hiq": 0,
+                    "qc_pass": 1,
+                    "build_name": np.nan,
+                    "project_code": "project",
+                    "cmap_name": "compound",
+                    "cell_type": "tumor",
+                    "context_category": "tumor_known_lineage",
+                }
+            ),
+            final_primary_coverage=pd.DataFrame(
+                [("p1", 5, 5, 4)],
+                columns=["pert_id", "n_signatures", "n_cell_lines", "n_lineages"],
+            ),
+            primary_compoundinfo=pd.DataFrame(
+                {
+                    "pert_id": ["p1", "p1"],
+                    "cmap_name": ["compound", "compound"],
+                    "target": ["NA", None],
+                    "moa": ["first", "second"],
+                    "canonical_smiles": ["restricted", None],
+                    "inchi_key": ["restricted", None],
+                    "compound_aliases": ["001", None],
+                }
+            ),
+            condition_metadata_columns=[
+                "pert_dose",
+                "pert_dose_unit",
+                "pert_time",
+                "pert_time_unit",
+            ],
+            PRIMARY_QC_PASS=1,
+            PRIMARY_MIN_CELL_LINES=5,
+            PRIMARY_MIN_LINEAGES=4,
+        )
+        for artifact_id in (
+            *(
+                PREFIX + name
+                for name in (
+                    "raw_input_inventory",
+                    "primary_signature_handoff",
+                    "primary_perturbagen_coverage",
+                    "primary_compound_annotation",
+                )
+            ),
+            *self.env["program_candidates"],
+        ):
             name = artifact_id.removeprefix(PREFIX)
             suffix = ".parquet" if name == "primary_signature_handoff" else ".csv"
             frame = (
@@ -182,6 +246,7 @@ class NotebookFiles:
                 self.paths.artifact_registry,
                 *self.files.values(),
             )
+            if path.exists()
         }
 
 
@@ -303,7 +368,7 @@ def test_undefined_full_arm_differs_from_zero_mapped_retention(files):
     frame = files.env["representation_fidelity"]
     staged = files.root / "fidelity.csv"
     frame.to_csv(staged, index=False)
-    assert files.env["verify_candidate_csv"](staged, frame) == frame.shape
+    assert files.env["verify_staged_candidate"](staged, frame) == frame.shape
 
 
 def test_ambiguous_lincs_symbol_blocks_handoff(files):
@@ -338,7 +403,9 @@ def test_empty_representation_remains_in_audit_but_blocks_publication(
     ]
     assert files.env["program_candidates"][PREFIX + artifact_id].empty
     with pytest.raises(ValueError, match=f"Non-evaluable .*{artifact_id} for Z"):
-        files.env["publish_program_handoffs"](files.env["program_candidates"])
+        files.env["publish_program_handoffs"](
+            files.env["program_candidates"], authorized=True
+        )
     assert files.snapshot() == before
 
 
@@ -369,23 +436,39 @@ def test_nonempty_zero_norm_representation_blocks_publication(files):
     assert len(files.env["phase7_landmark_gene_handoff"]) == len(ids)
     before = files.snapshot()
     with pytest.raises(ValueError, match="Non-evaluable .*landmark_gene_handoff"):
-        files.env["publish_program_handoffs"](files.env["program_candidates"])
+        files.env["publish_program_handoffs"](
+            files.env["program_candidates"], authorized=True
+        )
     assert files.snapshot() == before
 
 
-def test_complete_publication_preserves_retained_identities(files):
+@pytest.mark.parametrize("prior", ["absent", "stale", "incomplete"])
+def test_authorized_reconstruction_publishes_all_downstream_handoffs(files, prior):
     files.inputs(["Z", "A"])
     files.audit()
     files.prepare_publication()
+    outputs = {key: path for key, path in files.files.items() if key.startswith(PREFIX)}
+    for index, path in enumerate(outputs.values()):
+        if prior == "absent" or (prior == "incomplete" and index % 2):
+            path.unlink()
+        else:
+            path.write_bytes(b"stale output")
+
     before = files.snapshot()
     run_cells(files.env, 79)
+    assert (
+        files.env["publish_program_handoffs"](
+            files.env["program_candidates"], authorized=False
+        )
+        is None
+    )
     assert files.snapshot() == before
 
     files.env["AUTHORIZE_PROGRAM_REBUILD"] = True
     run_cells(files.env, 79)
     entries = artifact_registry.load_artifact_registry(files.paths.artifact_registry)
     published = files.env["published_entries"]
-    assert len(published) == 7
+    assert published.keys() == outputs.keys()
     assert not artifact_registry.verify_artifact_identity(
         {"artifacts": published}, root=files.root
     )
@@ -393,31 +476,67 @@ def test_complete_publication_preserves_retained_identities(files):
         files.paths.raw_data_registry.read_bytes()
         == before[files.paths.raw_data_registry]
     )
-    for key in files.env["RETAINED_IDS"]:
-        assert published[key] == files.registry["artifacts"][key]
-        assert files.files[key].read_bytes() == before[files.files[key]]
-    for key, candidate in files.env["program_candidates"].items():
-        assert CATALOG_DEPENDENCY in published[key]["inputs"]
-        assert published[key]["shape"] == list(candidate.shape)
+
+    restored = {}
+    for key, path in outputs.items():
         assert published[key] == entries["artifacts"][key]
-        assert files.files[key].read_bytes() != before[files.files[key]]
+        expected_inputs = files.registry["artifacts"][key]["inputs"]
+        if key in files.env["program_candidates"]:
+            expected_inputs = [*expected_inputs, CATALOG_DEPENDENCY]
+        assert published[key]["inputs"] == expected_inputs
+        restored[key.removeprefix(PREFIX)] = read_artifact(
+            path.read_bytes(), path, published[key]
+        )
+
+    inventory = restored["raw_input_inventory"]
+    pd.testing.assert_frame_equal(inventory, files.env["verified_lincs_inventory"])
+    signatures = restored["primary_signature_handoff"]
+    assert (
+        signatures.columns.tolist()
+        == (
+            "pert_dose pert_dose_unit pert_time pert_time_unit nsample cc_q75 ss_ngene "
+            "tas is_hiq qc_pass pert_id sig_id cell_iname build_name project_code "
+            "cmap_name cell_type cell_lineage context_category gctx_signature_index"
+        ).split()
+    )
+    assert signatures["gctx_signature_index"].dtype == np.dtype("int64")
+    assert signatures["gctx_signature_index"].tolist() == [5, 4, 3, 2, 1]
+    coverage = restored["primary_perturbagen_coverage"]
+    pd.testing.assert_frame_equal(coverage, files.env["final_primary_coverage"])
+    annotation = restored["primary_compound_annotation"]
+    check_annotation(annotation, coverage["pert_id"])
+    assert annotation["target"].tolist() == ["NA", ""]
+    assert annotation["canonical_smiles"].tolist() == ["restricted", ""]
+    assert annotation["compound_aliases"].tolist() == ["001", ""]
 
 
-def test_reject_changed_or_missing_retained_artifact(files):
-    files.inputs(["Z", "A"])
+@pytest.mark.parametrize(
+    ("artifact", "column", "value", "error", "message"),
+    [
+        ("primary_analysis_signatures", "sig_id", "missing", ValueError, "GCTX index"),
+        ("primary_analysis_signatures", "qc_pass", 0, ValueError, "Invalid QC"),
+        (
+            "primary_analysis_signatures",
+            "pert_time_unit",
+            None,
+            ValueError,
+            "condition",
+        ),
+        ("final_primary_coverage", "n_lineages", 5, AssertionError, "n_lineages"),
+        ("primary_compoundinfo", "pert_id", "other", ValueError, "Compound annotation"),
+    ],
+)
+def test_reject_invalid_primary_data(files, artifact, column, value, error, message):
+    files.inputs(["Z"])
     files.audit()
     files.prepare_publication()
-    path = files.files[PREFIX + "primary_perturbagen_coverage"]
-    path.write_bytes(b"x" + path.read_bytes()[1:])
-    for issue in ("sha256_mismatch", "missing"):
-        before = files.snapshot() if path.exists() else None
-        registry = files.paths.artifact_registry.read_bytes()
-        with pytest.raises(ValueError, match=f"primary_perturbagen_coverage.*{issue}"):
-            files.env["publish_program_handoffs"](files.env["program_candidates"])
-        assert files.paths.artifact_registry.read_bytes() == registry
-        if before:
-            assert files.snapshot() == before
-            path.unlink()
+    files.env[artifact].loc[0, column] = value
+    before = files.snapshot()
+    with pytest.raises(error, match=message):
+        files.env["publish_program_handoffs"](
+            files.env["program_candidates"], authorized=True
+        )
+    assert files.snapshot() == before
 
 
 def test_registered_raw_identity_mismatch_blocks_source_reads(files):
@@ -436,7 +555,9 @@ def test_raw_source_change_during_audit_blocks_publication(files):
     with pytest.raises(
         ValueError, match="Registered LINCS source changed during the audit"
     ):
-        files.env["publish_program_handoffs"](files.env["program_candidates"])
+        files.env["publish_program_handoffs"](
+            files.env["program_candidates"], authorized=True
+        )
     assert files.snapshot() == before
 
 
@@ -449,7 +570,7 @@ def test_reject_invalid_in_memory_candidate(files):
     key = PREFIX + "bing_gene_handoff"
     candidates[key] = candidates[key].assign(consensus_weight=1.0)
     with pytest.raises(AssertionError, match="consensus_weight"):
-        files.env["publish_program_handoffs"](candidates)
+        files.env["publish_program_handoffs"](candidates, authorized=True)
     assert files.snapshot() == before
 
 
@@ -467,7 +588,9 @@ def test_reject_failed_staged_roundtrip(files, monkeypatch):
 
     monkeypatch.setattr(pd.DataFrame, "to_csv", corrupt_bing_index)
     with pytest.raises(AssertionError, match="gctx_gene_index"):
-        files.env["publish_program_handoffs"](files.env["program_candidates"])
+        files.env["publish_program_handoffs"](
+            files.env["program_candidates"], authorized=True
+        )
     assert files.snapshot() == before
 
 
@@ -475,6 +598,10 @@ def test_declaration_failure_rolls_back_published_files(files):
     files.inputs(["Z", "A"])
     files.audit()
     files.prepare_publication()
+    files.files[PREFIX + "primary_signature_handoff"].unlink()
+    files.files[PREFIX + "primary_compound_annotation"].write_bytes(
+        b"stale compound data"
+    )
     before = files.snapshot()
 
     def fail_declaration(*args, **kwargs):
@@ -482,5 +609,7 @@ def test_declaration_failure_rolls_back_published_files(files):
 
     files.env["register_artifacts"] = fail_declaration
     with pytest.raises(RuntimeError, match="Synthetic declaration failure"):
-        files.env["publish_program_handoffs"](files.env["program_candidates"])
+        files.env["publish_program_handoffs"](
+            files.env["program_candidates"], authorized=True
+        )
     assert files.snapshot() == before
