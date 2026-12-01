@@ -7,19 +7,17 @@ import itertools
 import json
 import os
 import tempfile
-from shutil import copyfile, copytree, rmtree
+from shutil import copyfile
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from pancancer_epigenetics import phase7_execution as upstream
+from pancancer_epigenetics import phase7_publication as publication
 from pancancer_epigenetics.utils.artifact_registry import (
     _lock_artifact_registry,
     load_artifact_registry,
-    refresh_notebook_artifacts,
-    register_artifacts,
-    validate_artifact_registry,
 )
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
 from pancancer_epigenetics.utils.raw_data_registry import (
@@ -497,6 +495,7 @@ def verify_representation(query, strata, landmark, bing, spec):
 
 def load_handoff(root, registry_path, raw_registry_path):
     root = Path(root).resolve()
+    publication.require_clear(root, registry_path, 700)
     registry = load_artifact_registry(registry_path)
     locations = {
         **upstream.OUTPUT_LOCATIONS,
@@ -611,6 +610,7 @@ def load_handoff(root, registry_path, raw_registry_path):
         and set(producer["project_sources"])
         == {
             "src/pancancer_epigenetics/phase7_execution.py",
+            "src/pancancer_epigenetics/phase7_publication.py",
             "src/pancancer_epigenetics/analysis_parameters.py",
             "src/pancancer_epigenetics/utils/artifact_registry.py",
             "src/pancancer_epigenetics/utils/raw_data_registry.py",
@@ -697,6 +697,15 @@ def load_handoff(root, registry_path, raw_registry_path):
     require(
         raw_entries == spec["raw_sources"], "Consumed LINCS raw identities disagree"
     )
+    approved = upstream.prospective_declarations(entries, raw_entries)
+    require(
+        all(
+            sorted(map(upstream.canonical_json, entries[key]["inputs"]))
+            == sorted(map(upstream.canonical_json, approved[key]["inputs"]))
+            for key in upstream.OUTPUT_IDS
+        ),
+        "Notebook 700 output dependency declarations differ from the execution handoff",
+    )
     dataset = raw_registry["msigdb"]
     filename, entry = get_file_by_role(dataset, "hallmark_gene_set_annotation")
     validate_file_identity(entry, required=True)
@@ -715,6 +724,7 @@ def load_handoff(root, registry_path, raw_registry_path):
         "sha256": entry["sha256"],
         "registry_ref": f"/msigdb/files/{filename}",
     }
+    publication.require_clear(root, registry_path, 700)
     return (
         data,
         entries,
@@ -1053,6 +1063,69 @@ def _compatible_diagnostic_provenance(historical, previous, current, declaration
         return False
 
 
+def approved_output_inputs(raw_entries, input_entries):
+    """Declare the approved execution inputs for each Notebook 701 output."""
+    ref = publication.references
+    raw = lambda name: {
+        "type": "raw_registry",
+        "ref": raw_entries[name]["registry_ref"],
+    }
+    lineage, primary, sensitivity, diagnostics, metadata = OUTPUT_IDS
+    lineage_inputs = [
+        *ref(
+            upstream.QUERY_ID,
+            upstream.STRATA_ID,
+            upstream.METADATA_ID,
+            LINCS_IDS[0],
+            LINCS_IDS[1],
+            LINCS_IDS[4],
+        ),
+        raw("level5_trt_cp"),
+        raw("geneinfo"),
+    ]
+    return {
+        lineage: lineage_inputs,
+        primary: [*ref(lineage, upstream.BENCHMARK_ID, LINCS_IDS[2]), *lineage_inputs],
+        sensitivity: [*ref(primary, LINCS_IDS[3]), *lineage_inputs],
+        diagnostics: [
+            *ref(*LINCS_IDS[:3], upstream.STRATA_ID),
+            raw("hallmark"),
+            raw("geneinfo"),
+            raw("level5_trt_cp"),
+        ],
+        metadata: [*ref(*OUTPUT_IDS[:-1], *input_entries), *map(raw, raw_entries)],
+    }
+
+
+def legacy_output_inputs():
+    lineage, primary, sensitivity, diagnostics, metadata = OUTPUT_IDS
+    signatures = upstream.LINCS_PREFIX + "primary_signature_handoff"
+    previous_hallmark = "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"
+    ref = publication.references
+    return {
+        lineage: ref(upstream.QUERY_ID, signatures),
+        primary: ref(
+            lineage,
+            upstream.STRATA_ID,
+            upstream.BENCHMARK_ID,
+            upstream.METADATA_ID,
+            signatures,
+        ),
+        sensitivity: ref(
+            primary,
+            upstream.QUERY_ID,
+            upstream.STRATA_ID,
+            upstream.LINCS_PREFIX + "landmark_gene_handoff",
+            signatures,
+        ),
+        diagnostics: [
+            *ref(signatures, upstream.QUERY_ID),
+            {"type": "raw_registry", "ref": previous_hallmark},
+        ],
+        metadata: ref(*OUTPUT_IDS[:-1]),
+    }
+
+
 def publish_bundle(
     candidates,
     *,
@@ -1064,80 +1137,64 @@ def publish_bundle(
     validate_bundle,
     declarations,
 ):
-    """Stage and validate the complete producer bundle, with registry committed last."""
-    if not authorized:
+    """Publish the verified current Notebook 701 bundle."""
+    if authorized is not True:
         return None
     require(set(candidates) == set(OUTPUT_IDS), "Incomplete Notebook 701 output bundle")
+    diagnostic_key, metadata_key = OUTPUT_IDS[-2:]
+    execution = candidates[metadata_key]["execution"]
+    approved = approved_output_inputs(execution["raw_sources"], execution["inputs"])
+    require(
+        declarations == approved, "Unexpected prospective Notebook 701 dependencies"
+    )
     with _lock_artifact_registry(registry_path):
-        recovery = root / upstream.OUTPUT_DIR / ".701-publication-recovery"
-        require(
-            not recovery.exists(),
-            f"Notebook 701 publication recovery required: {recovery}",
+        publication.require_clear(root, registry_path, 701)
+        transaction = publication.Publication(
+            root, 701, registry_path, raw_registry_path, OUTPUT_LOCATIONS
         )
-        live_bytes = registry_path.read_bytes()
-        registry = load_artifact_registry(registry_path)
-        entries = registry["artifacts"]
-        paths = upstream.registered_paths(registry, OUTPUT_LOCATIONS, root)
-        require(
-            set(paths)
-            == {
-                key
-                for key, entry in entries.items()
-                if entry["producer"].get("path") == NOTEBOOK_PATH
-            },
-            "Unexpected Notebook 701 producer registration",
+        publication.check_declarations(
+            transaction.entries, transaction.paths, approved, legacy_output_inputs()
         )
-        historical = {key: entries[key] for key in paths}
-        previous_tables = {
-            key: upstream.read_artifact(
-                upstream.checked_bytes(path, historical[key], key),
-                path,
-                historical[key],
-            )
-            for key, path in paths.items()
-        }
-        verify_inputs(registry)
+
+        def verify():
+            verify_inputs(transaction.registry)
+
+        verify()
         validate_bundle(candidates)
-        diagnostic_key = OUTPUT_IDS[3]
-        metadata_key = OUTPUT_IDS[-1]
-        retain_diagnostics = candidates[diagnostic_key].equals(
-            previous_tables[diagnostic_key]
-        ) and _compatible_diagnostic_provenance(
-            historical[diagnostic_key],
-            previous_tables[metadata_key],
-            candidates[metadata_key],
-            declarations[diagnostic_key],
-        )
-        recovery.mkdir()
-        replaced = []
-        keep_recovery = False
-        try:
-            previous = recovery / "previous"
-            previous.mkdir()
-            (previous / "registry.json").write_bytes(live_bytes)
-            staged_registry = recovery / registry_path.name
-            staged_registry.write_bytes(live_bytes)
-            staging_root = recovery / "candidate"
-            staged, identities, persisted = {}, {}, {}
-            for key, file in paths.items():
-                backup = previous / file.name
-                copyfile(file, backup)
-                upstream.checked_bytes(backup, historical[key], key)
-                staged[key] = staging_root / historical[key]["path"]
-                staged[key].parent.mkdir(parents=True, exist_ok=True)
-                if key == diagnostic_key and retain_diagnostics:
-                    copyfile(backup, staged[key])
-                    persisted[key], identities[key] = (
-                        previous_tables[key],
-                        historical[key],
+        with transaction.stage():
+            retain = set()
+            diagnostic = transaction.authenticated_backup(diagnostic_key)
+            metadata = transaction.authenticated_backup(metadata_key)
+            if diagnostic is not None and metadata is not None:
+                historical = transaction.entries[diagnostic_key]
+                previous = publication.read_optional(
+                    upstream.read_artifact, metadata, transaction.entries[metadata_key]
+                )
+                if isinstance(previous, dict) and _compatible_diagnostic_provenance(
+                    historical,
+                    previous,
+                    candidates[metadata_key],
+                    approved[diagnostic_key],
+                ):
+                    table = publication.read_optional(
+                        upstream.read_artifact, diagnostic, historical
                     )
+                    if candidates[diagnostic_key].equals(table):
+                        retain.add(diagnostic_key)
+            persisted, identities = {}, {}
+            for key in OUTPUT_IDS[:-1]:
+                path = transaction.staged[key]
+                entry = transaction.entries[key]
+                if key in retain:
+                    copyfile(diagnostic, path)
+                    persisted[key], identities[key] = table, entry
                 else:
                     persisted[key], identities[key] = stage_table(
-                        key, candidates[key], staged[key], historical[key]
+                        key, candidates[key], path, entry
                     )
-                    identities[key]["inputs"] = declarations[key]
+                    identities[key]["inputs"] = approved[key]
             final_metadata = {
-                **candidates[OUTPUT_IDS[-1]],
+                **candidates[metadata_key],
                 "output_identities": {
                     key: {
                         field: identities[key][field]
@@ -1146,91 +1203,15 @@ def publish_bundle(
                     for key in OUTPUT_IDS[:-1]
                 },
             }
-            persisted[OUTPUT_IDS[-1]], identities[OUTPUT_IDS[-1]] = stage_table(
-                OUTPUT_IDS[-1],
+            persisted[metadata_key], identities[metadata_key] = stage_table(
+                metadata_key,
                 final_metadata,
-                staged[OUTPUT_IDS[-1]],
-                historical[OUTPUT_IDS[-1]],
+                transaction.staged[metadata_key],
+                transaction.entries[metadata_key],
             )
-            identities[OUTPUT_IDS[-1]]["inputs"] = declarations[OUTPUT_IDS[-1]]
+            identities[metadata_key]["inputs"] = approved[metadata_key]
             validate_bundle(persisted)
-            for key, file in staged.items():
-                upstream.checked_bytes(file, identities[key], key)
-            final = {**registry, "artifacts": {**entries, **identities}}
-            raw_registry = load_raw_data_registry(raw_registry_path)
-            validate_artifact_registry(final, raw_registry=raw_registry)
-            (recovery / "candidate-identities.json").write_bytes(
-                upstream.canonical_json(identities)
-            )
-            archive = (
-                recovery.parent
-                / "701_publication_history"
-                / hashlib.sha256(live_bytes).hexdigest()
-            )
-            if archive.exists():
-                require(
-                    (archive / "registry.json").read_bytes() == live_bytes,
-                    "Historical archive registry differs",
-                )
-                for key, file in paths.items():
-                    upstream.checked_bytes(archive / file.name, historical[key], key)
-            else:
-                archive_staging = recovery / "archive"
-                copytree(previous, archive_staging)
-                for key, file in paths.items():
-                    upstream.checked_bytes(
-                        archive_staging / file.name, historical[key], key
-                    )
-                archive.parent.mkdir(exist_ok=True)
-                archive_staging.rename(archive)
-            count = refresh_notebook_artifacts(
-                NOTEBOOK_PATH,
-                {staged[key]: entry["shape"] for key, entry in identities.items()},
-                registry_path=staged_registry,
-                root=staging_root,
-                require_unchanged=False,
-            )
-            register_artifacts(
-                identities, registry_path=staged_registry, allow_declaration_change=True
-            )
-            require(
-                count == len(paths)
-                and load_artifact_registry(staged_registry) == final,
-                "Staged registry differs from candidate identities",
-            )
-            for key, file in paths.items():
-                if historical[key]["sha256"] != identities[key]["sha256"] or (
-                    key == diagnostic_key and not retain_diagnostics
-                ):
-                    replaced.append(key)
-                    staged[key].replace(file)
-            upstream.require_identities(identities, root)
-            verify_inputs(registry)
-            require(
-                registry_path.read_bytes() == live_bytes,
-                "Live registry changed during publication",
-            )
-            staged_registry.replace(registry_path)
-        except BaseException:
-            try:
-                require(
-                    registry_path.read_bytes() == live_bytes,
-                    "Registry commit state changed",
-                )
-                for key in reversed(replaced):
-                    restore = recovery / (paths[key].name + ".restore")
-                    copyfile(previous / paths[key].name, restore)
-                    restore.replace(paths[key])
-                upstream.require_identities(historical, root)
-            except BaseException as error:
-                keep_recovery = True
-                raise RuntimeError(
-                    f"Publication interrupted; recover from {recovery}"
-                ) from error
-            raise
-        finally:
-            if not keep_recovery:
-                rmtree(recovery)
+            transaction.commit(identities, verify, retain=retain)
     return identities
 
 
@@ -1249,6 +1230,7 @@ def implementation_identity(root):
             for relative in (
                 "src/pancancer_epigenetics/phase7_connectivity.py",
                 "src/pancancer_epigenetics/phase7_execution.py",
+                "src/pancancer_epigenetics/phase7_publication.py",
                 "src/pancancer_epigenetics/utils/artifact_registry.py",
                 "src/pancancer_epigenetics/utils/raw_data_registry.py",
             )
