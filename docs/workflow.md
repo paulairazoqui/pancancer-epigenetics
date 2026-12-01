@@ -163,9 +163,40 @@ Peak memory and runtime depend on the actual run and library behavior.
 
 - **Objective:** independently discover latent transcriptomic programs in cancer cell models.
 - **Notebook series:** `300_cross_dataset_overlap_analysis`, `301_identifier_landscape_and_harmonization_strategy`, `302_integrated_modeling_cohort_construction`, `303_expression_matrix_integration`, `304_expression_quality_control_and_variability_assessment`, `305_global_transcriptomic_structure_analysis`, `306_gdsc_pharmacology_integration`, `307_pharmacological_phenotype_framework`, `308_model_level_transcriptome_phenotype_integration`, `309_phenotype_sensitivity_analysis`, `310_program_discovery`, and `311_program_robustness`.
-- **Primary inputs:** DepMap and GDSC data with provenance defined exclusively in `config/raw_data_registry.json`; the corrected cohort contains 712 models.
+- **Primary inputs:** DepMap and GDSC data with provenance defined in `config/raw_data_registry.json`. The previous corrected run yielded 712 models.
 - **Primary outputs:** independently discovered cell-line program representations, internal robustness results, and frozen candidate-program outputs under `data/processed/cellline_programs`.
 - **Boundary / handoff:** the sequence is transcriptomic representation discovery → representation freeze → pharmacogenomic phenotype association → internal robustness. Latent-program extraction in notebook 310 is phenotype-independent; the phenotype did not select the latent programs. The frozen cell-line candidates enter Phase 4 without being refit to tumor candidates.
+
+### Authorized Phase 3 reconstruction
+
+Set `PANCANCER_REBUILD_PHASE3=1` in the environment that launches the
+notebook kernels and use **Restart Kernel and Run All** for each producer.
+Run 300–311 in notebook order and wait for each producer's
+`Registered ... verified artifacts.` message before continuing.
+Notebooks 304 and 305 authenticate the current 302 and 303 handoffs.
+Notebook 304 writes two local QC diagnostics, and 305 displays its diagnostics
+in the notebook. Neither has a registry closure.
+
+The authorization covers only the Phase 3 registered producers
+(300–303 and 306–311). Use the audited local DepMap Public 24Q4 and
+GDSC2 source snapshots. If input authentication fails, resolve the input's
+provenance or rerun its authorized producer before continuing. Each producer
+stages and checks its complete candidate bundle, promotes it, and refreshes
+its own registry entries. Notebook 302 publishes its coverage and retention
+tables in the same bundle as the modeling cohort. Run Notebook 107 only
+after the 302 closure when its RNAi cohort audit is scheduled.
+
+Existing outputs may be absent, incomplete, or differ from their previous
+registry entries. Keep them in place. If publication is interrupted, stop
+downstream work and restart the affected producer with the same authorization.
+Its journal restores the previous files and registry entries if closure did
+not finish, or clears temporary recovery copies if closure finished. The
+restarted notebook then builds a fresh candidate bundle.
+
+Notebook 311 evaluates the candidates selected by the current Notebook 310
+run, including an empty result when no program passes the existing FDR
+criterion. Review correspondence to historical program interpretations before
+using the rebuilt handoffs downstream.
 
 ## Phase 4 — Cross-System Comparison and Consensus
 

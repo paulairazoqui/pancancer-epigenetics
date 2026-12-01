@@ -1,4 +1,4 @@
-"""Staging and recoverable publication for the TCGA integration notebooks."""
+"""Staging and recoverable publication for analytical notebook bundles."""
 
 import json
 import os
@@ -88,7 +88,7 @@ def write_verified_csv(path, table, **options):
 class Reconstruction:
     """Publish a validated bundle with a journal that survives kernel termination."""
 
-    def __init__(self, notebook, setting, registry_path, root):
+    def __init__(self, notebook, setting, registry_path, root, *, phase=2):
         if os.environ.get(setting) != "1":
             raise PermissionError(f"Set {setting}=1 before starting the kernel.")
         self.notebook = notebook
@@ -96,7 +96,7 @@ class Reconstruction:
         self.root = root
         self.journal = self.journal_path(registry_path, notebook)
         self.candidates = {}
-        self.candidate_prefix = f".phase2-{Path(notebook).stem[:3]}-candidate-"
+        self.candidate_prefix = f".phase{phase}-{Path(notebook).stem[:3]}-candidate-"
         self.staging_parents = set()
         lock = ExitStack()
         lock.enter_context(_lock_artifact_registry(self.journal))
