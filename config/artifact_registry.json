@@ -285,8 +285,8 @@
         14,
         30
       ],
-      "size_bytes": 8291,
-      "sha256": "4041b0d7b944be037d5296703f5bdd0d08caa9269700e28543a17b3caa19c920",
+      "size_bytes": 8912,
+      "sha256": "dade60c4325f0e1b42f1253b670cb55d9e57c42bb10f51050a3c7ac59e08391b",
       "inputs": [
         {
           "type": "artifact",
@@ -315,8 +315,8 @@
         9965,
         15
       ],
-      "size_bytes": 1857415,
-      "sha256": "b900ba3f56b8a1dc7ac6c5ef3ac182095d8d14647a4ae653409691607b16a690",
+      "size_bytes": 2779739,
+      "sha256": "2a45ee5365a4a64be0b8a9a91ece6a5a0d13915af80376689024d9cc0f1b61cf",
       "inputs": [
         {
           "type": "artifact",
@@ -341,8 +341,8 @@
         5000,
         21
       ],
-      "size_bytes": 1230313,
-      "sha256": "a4972520f753dd4dc8884e22078c2bb3e048a0007e2b8a9a52009aa46bd79f33",
+      "size_bytes": 1745117,
+      "sha256": "0a6a5b82f5786cdb5813ba1e9a24b3f54381ae066d4d0dd70b31d132c59a8d0d",
       "inputs": [
         {
           "type": "artifact",
@@ -367,8 +367,8 @@
         8345,
         17
       ],
-      "size_bytes": 1744715,
-      "sha256": "213777f212c3864b14cc3e48a63ad2c2ad39bcadc7ae200f2cb05f135cada422",
+      "size_bytes": 2672172,
+      "sha256": "b62e0023617063c3481e1656dab999d286f867144aec8c5173a4c90e818eb0cc",
       "inputs": [
         {
           "type": "artifact",
@@ -393,8 +393,8 @@
         10000,
         29
       ],
-      "size_bytes": 2953308,
-      "sha256": "7639024f548bceb9a1ffd009633ea2cbe2809c3fc98eb4e76bf20b3d7d5f99a8",
+      "size_bytes": 4135502,
+      "sha256": "e0fc2ad3494c53e32ac5935f948db0079898165abfdad89b91605ca427016a6a",
       "inputs": [
         {
           "type": "artifact",
@@ -419,8 +419,8 @@
         448,
         12
       ],
-      "size_bytes": 66695,
-      "sha256": "ede0cbd0e807f3e72c7b1c20a0df62d266e91cf4967e873f7d84ef71cf809976",
+      "size_bytes": 72695,
+      "sha256": "c4ef506997ad2acbc52ea63ce579d76052f43cda88df1979f791b187d145516d",
       "inputs": [
         {
           "type": "artifact",
@@ -445,8 +445,8 @@
         336,
         10
       ],
-      "size_bytes": 58508,
-      "sha256": "9873eee4074848559a76993053bd90ba8fad8127fb36a2a0a586557c826786d1",
+      "size_bytes": 60332,
+      "sha256": "3a754d30fb04af767322262c6c8c32285a1e19c59d1d76e492677fafcdf48447",
       "inputs": [
         {
           "type": "artifact",
@@ -468,8 +468,8 @@
         "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
       },
       "shape": null,
-      "size_bytes": 2663,
-      "sha256": "9d7787fecb530bd2d719043aaa7f07c96182cd4ebb111d50802c4ffc2cb9e1c6",
+      "size_bytes": 34351,
+      "sha256": "f0affb68ddbb1da2828928e4994bb2d71932ce01746ba2edd4fbc466b0848293",
       "inputs": [
         {
           "type": "artifact",
@@ -514,8 +514,8 @@
         13,
         19
       ],
-      "size_bytes": 3989,
-      "sha256": "752501dc176e0de6c2c213e484814870b0b819950c36ca51c0197c8461881a23",
+      "size_bytes": 4383,
+      "sha256": "e457957cc4d8a69205b932a2081a18087bc37a879014672dceac698164304132",
       "inputs": [
         {
           "type": "artifact",
@@ -545,8 +545,8 @@
         "path": "notebooks/phase2_tumor_discovery_layer/206_tcga_tumor_program_robustness.ipynb"
       },
       "shape": null,
-      "size_bytes": 2664,
-      "sha256": "bbfed3add1d01c47ba054e4df606b81742ddb37416fd5e209120f88c806001cc",
+      "size_bytes": 24735,
+      "sha256": "f7f4189eede53542287394085aaf7bdf7800ffacb740af08022712d4071534d2",
       "inputs": [
         {
           "type": "artifact",
