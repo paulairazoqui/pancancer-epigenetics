@@ -30,7 +30,7 @@ SETUP = {
     "300": (2, 4, 8, 19, 23, 25),
     "301": (1, 2, 3, 4),
     "302": (1, 3, 6, 14, 20, 35, 38, 41, 42),
-    "303": (1, 2, 3, 6, 9),
+    "303": (1, 2, 3, 6, 9, 22),
     "306": (2, 3, 7, 8, 9, 21),
     "307": (2, 3),
     "308": (1, 2, 3, 5, 8, 9, 10),
@@ -647,21 +647,81 @@ def test_raw_authentication_and_pair_exclusion_fail_closed(workspace):
         prepare("302")
 
 
-def test_candidate_values_axes_and_serialized_bytes_rejected(workspace):
+@pytest.fixture
+def expression_workspace(workspace):
     for producer in ("300", "301", "302"):
         run_producer(producer)
+    return workspace
+
+
+def test_303_publishes_rounded_float32_expression(expression_workspace):
+    namespace = run_producer("303")
+    source = namespace["expression"]
+    expected = source.loc[source["ModelID"].isin(namespace["cohort"]["ModelID"])]
+    expected_features = expected.drop(columns="ModelID").to_numpy()
+    rounded_features = expected_features.astype("float32")
+    assert expected_features.dtype == np.dtype("float64")
+    assert (expected_features != rounded_features.astype("float64")).any()
+
+    artifact_id = "phase3.303.harmonized_expression"
+    path = expression_workspace / phase3.OUTPUT_PATHS[artifact_id]
+    published = phase3.read_artifact(artifact_id, path)
+    pd.testing.assert_index_equal(published.columns, expected.columns)
+    pd.testing.assert_series_equal(
+        published["ModelID"], expected["ModelID"].reset_index(drop=True)
+    )
+    features = published.drop(columns="ModelID")
+    assert features.dtypes.eq(np.dtype("float32")).all()
+    np.testing.assert_array_equal(features.to_numpy(), rounded_features)
+
+
+@pytest.mark.parametrize(
+    ("defect", "error", "message"),
+    [
+        ("value", AssertionError, "values are different"),
+        ("dtype", AssertionError, "dtype"),
+        ("model_order", AssertionError, "values are different"),
+        ("model_membership", ValueError, "Different identifier sets"),
+        ("gene_order", AssertionError, "columns"),
+        ("missing_value", AssertionError, "values are different"),
+    ],
+)
+def test_303_rejects_invalid_expression(expression_workspace, defect, error, message):
     namespace = prepare("303")
     publication = namespace["publication"]
     before = Paths.artifact_registry.read_bytes()
-    original = namespace["expression_harmonized"]
     try:
-        namespace["expression_harmonized"] = original.iloc[::-1]
-        with pytest.raises(AssertionError):
+        expression = namespace["expression_harmonized"]
+        first_row = expression.index[0]
+        gene = "G1 (1)"
+        if defect == "value":
+            expression.at[first_row, gene] = np.nextafter(
+                expression.at[first_row, gene], np.float32(np.inf)
+            )
+        elif defect == "dtype":
+            expression[gene] = expression[gene].astype("float64")
+        elif defect == "model_order":
+            expression = expression.iloc[::-1]
+        elif defect == "model_membership":
+            expression = expression.iloc[1:]
+        elif defect == "gene_order":
+            expression = expression[["ModelID", "G2 (2)", gene, "G3 (3)"]]
+        else:
+            expression.at[first_row, gene] = np.nan
+        namespace["expression_harmonized"] = expression
+        with pytest.raises(error, match=message):
             run_cells("303", STAGES["303"], namespace)
-        namespace["expression_harmonized"] = original.assign(**{"G1 (1)": np.nan})
-        with pytest.raises(AssertionError):
-            run_cells("303", STAGES["303"], namespace)
-        namespace["expression_harmonized"] = original
+        assert not publication.transaction.candidates
+    finally:
+        publication.transaction.release_lock()
+    assert Paths.artifact_registry.read_bytes() == before
+
+
+def test_303_rejects_corrupted_staged_expression(expression_workspace):
+    namespace = prepare("303")
+    publication = namespace["publication"]
+    before = Paths.artifact_registry.read_bytes()
+    try:
         run_cells("303", STAGES["303"], namespace)
         candidate = next(iter(publication.transaction.candidates.values()))
         candidate.write_bytes(b"corrupt staged output")
