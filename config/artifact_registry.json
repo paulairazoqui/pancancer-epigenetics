@@ -4209,11 +4209,11 @@
         "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
       },
       "shape": [
-        3,
+        2,
         19
       ],
-      "size_bytes": 1603,
-      "sha256": "bb51a17c2990e3e3a28f7b971537f77373b432ca02afb8e06a1041c0209583bc",
+      "size_bytes": 1248,
+      "sha256": "3393d56194e24fe670cedd89c8ece971913365648b95fbfda44f43a96b6eb75e",
       "inputs": [
         {
           "type": "artifact",
@@ -4222,6 +4222,10 @@
         {
           "type": "raw_registry",
           "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
         }
       ]
     },
@@ -4235,11 +4239,11 @@
         "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
       },
       "shape": [
-        4485,
+        2988,
         14
       ],
-      "size_bytes": 635633,
-      "sha256": "d3e189fdb9cfea9d821ea6be5a0f8f2abec1d88a488d0d30c81ae1b37dc30796",
+      "size_bytes": 453782,
+      "sha256": "7ccbbc7dab57edfa63989d45aa093e13acda0482b9b6c616d567204e6bd4e313",
       "inputs": [
         {
           "type": "artifact",
@@ -4252,6 +4256,10 @@
         {
           "type": "raw_registry",
           "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
         }
       ]
     },
@@ -4265,11 +4273,11 @@
         "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
       },
       "shape": [
-        270,
+        180,
         14
       ],
-      "size_bytes": 36818,
-      "sha256": "cc27bc8e8a23fd85c9ff00076bfb180fad727f072a5808c24d819de052f85ef2",
+      "size_bytes": 26399,
+      "sha256": "6b71ce89be9081db6de15ef393ccfaf2c282cfdabb9ea18d3118a8c28f514429",
       "inputs": [
         {
           "type": "artifact",
@@ -4282,6 +4290,10 @@
         {
           "type": "raw_registry",
           "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
         }
       ]
     },
@@ -4351,7 +4363,7 @@
         7
       ],
       "size_bytes": 1559359,
-      "sha256": "4f939dcc7b80920a1aec29d47e061512fe60d6f3b6d0ffcedb6af0b33b7db155",
+      "sha256": "3d2ad6ccd1edf6b972a1deab4269f4b55d4037a7a2b1f516ad8a1e15bbb2b94d",
       "inputs": [
         {
           "type": "artifact",
