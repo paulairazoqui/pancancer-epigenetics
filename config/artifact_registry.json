@@ -678,7 +678,7 @@
         16
       ],
       "size_bytes": 100706,
-      "sha256": "d299b7d874af258ba3120cb6802b9ca8870823e4144eb0b3c98dfea384432a66",
+      "sha256": "f5fdeda785d473e69ec4c7d2142f317e97ac53ee2c14f5694df30254610dfc56",
       "inputs": [
         {
           "type": "artifact",
@@ -808,8 +808,8 @@
         8,
         33
       ],
-      "size_bytes": 4488,
-      "sha256": "0249838c911554316c0069206c6796ef4453067f66b295e549e6d1492e577997",
+      "size_bytes": 4496,
+      "sha256": "d8935fddff9f7710d74d3ad1cdf9f8b09767e112447e1c4e734bc95c94fab4d4",
       "inputs": [
         {
           "type": "artifact",
@@ -5171,7 +5171,7 @@
         6
       ],
       "size_bytes": 4800445,
-      "sha256": "27381d199f4d496b5b19b9f15e9d33cb4d8b9a1e252f0dc7bd9d71d0f06e71cf"
+      "sha256": "89030b23ebbd953d8d80c43fa23d6a98cfa132e5dbd1a110addc9f1065afa791"
     },
     "phase3.308.transcriptome_phenotype_dataset": {
       "path": "data/interim/pharmacology/308_transcriptome_phenotype_dataset.parquet",
