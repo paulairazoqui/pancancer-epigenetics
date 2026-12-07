@@ -858,11 +858,11 @@
         "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
       },
       "shape": [
-        2389,
+        2388,
         4
       ],
-      "size_bytes": 109857,
-      "sha256": "080fee1216c41f488414817f9265cb36e6162743391f7f28eb735c1253f0a84c",
+      "size_bytes": 109806,
+      "sha256": "490c2312d695d90791fc3a73306fbfc558268c7b317afa80207932236dd20115",
       "inputs": [
         {
           "type": "artifact",
@@ -884,11 +884,11 @@
         "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
       },
       "shape": [
-        100,
+        80,
         21
       ],
-      "size_bytes": 25239,
-      "sha256": "53b6a4bb60496619563f25b66a408b2e7097556c600d270f7d135ca81acee181",
+      "size_bytes": 20220,
+      "sha256": "b24d0e0f3b0e3927e942ea16af041df2040d9b1ed51163ce85b3c46e63c32576",
       "inputs": [
         {
           "type": "artifact",
@@ -921,8 +921,8 @@
         10,
         24
       ],
-      "size_bytes": 3809,
-      "sha256": "df9a7e640dcac334de66f176ccc6a9636c9b08830ec27315e76f010a08f2ce52",
+      "size_bytes": 3828,
+      "sha256": "a40a9e335e4f65a4ce44949df30a8eaf239e69d64d48b62277b6aeb8dedfbec1",
       "inputs": [
         {
           "type": "artifact",
@@ -955,8 +955,8 @@
         13,
         36
       ],
-      "size_bytes": 6738,
-      "sha256": "9b0848027f40bdf86721a54f0ecabae775045c409b1b296ce0199ddf0ce02872",
+      "size_bytes": 7136,
+      "sha256": "03f1d30b6cedcccfda2d841ac0fd0b769c8065289d7eb57cfb8eabb6924925df",
       "inputs": [
         {
           "type": "artifact",
@@ -978,8 +978,8 @@
         "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
       },
       "shape": null,
-      "size_bytes": 1826,
-      "sha256": "3991b2bcbd829df5a31329dfacc55bb74f31c7c350165cb21c4c60fd20696cbe",
+      "size_bytes": 1857,
+      "sha256": "cb4a6e7d8f4c6c48eae4c0f8b1887265b1b72f65d2276dc0aca429ba520a8a09",
       "inputs": [
         {
           "type": "artifact",
@@ -1012,8 +1012,8 @@
         2,
         21
       ],
-      "size_bytes": 1229,
-      "sha256": "75ff7cc71d294be063e9507cfe6a87710ecd0de095a9151184f7342bdc0d793d",
+      "size_bytes": 1231,
+      "sha256": "5b82055e731a5b1652be37c00a4642085b7abfdfd9078455fb8f2e3b8fe1a30b",
       "inputs": [
         {
           "type": "artifact",
@@ -1071,11 +1071,11 @@
         "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
       },
       "shape": [
-        7167,
+        4776,
         8
       ],
-      "size_bytes": 751474,
-      "sha256": "09b33db831e1d723915da8a62dce331ba493187c131506ab8fd172c5ab472b39",
+      "size_bytes": 535233,
+      "sha256": "422635c3f9c8c370b46cf61bed7df6f5ae106feb1c58e2abf53217bb68b85691",
       "inputs": [
         {
           "type": "artifact",
@@ -1106,10 +1106,10 @@
       },
       "shape": [
         9965,
-        8
+        7
       ],
-      "size_bytes": 498941,
-      "sha256": "038a5595b20c20e1ae6f176273c5478e3ba641df0b16458ef217e2cb11c1bbf8",
+      "size_bytes": 401108,
+      "sha256": "415820a0141028001cea0ec49fcb211413f472ca0ee39b26c413745d1342eefe",
       "inputs": [
         {
           "type": "artifact",
@@ -1147,11 +1147,11 @@
         "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
       },
       "shape": [
-        713,
-        4
+        712,
+        3
       ],
-      "size_bytes": 27416,
-      "sha256": "7fe35074405097df62c5fa61c2014a265ce37fcfa1e0f5eeab3072f651183a1b",
+      "size_bytes": 20126,
+      "sha256": "1e6d51f79537095376bab2744270bea37b6c50dd53a57ed548fa71635820bbf8",
       "inputs": [
         {
           "type": "artifact",
@@ -1184,8 +1184,8 @@
         2,
         25
       ],
-      "size_bytes": 1558,
-      "sha256": "c657b245c5775bf0274816d84e8dd5501eb45627987c875cf0ec8d1cb262c1f8",
+      "size_bytes": 1604,
+      "sha256": "7a22ae0f521152797a0c5af8823b922a61ef416d95f32cced36812261ecd370f",
       "inputs": [
         {
           "type": "artifact",
@@ -1211,8 +1211,8 @@
         "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
       },
       "shape": null,
-      "size_bytes": 4508,
-      "sha256": "b88ba5f000a93bdc2299dee7803c86a3b5c2b3a108b78b431f9cb54011c18b72",
+      "size_bytes": 4498,
+      "sha256": "148c6c61c3abac4d7b23309a4d455e6bf1cdbd78b283caac4eb72f52a7ea9961",
       "inputs": [
         {
           "type": "artifact",
