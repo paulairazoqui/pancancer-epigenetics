@@ -10,12 +10,13 @@ import json
 import os
 import re
 import sys
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from hashlib import sha256
 from importlib.metadata import version
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from time import time
+from time import perf_counter, time
 from uuid import uuid4
 
 import nbformat
@@ -102,8 +103,12 @@ class VenvKernelManager(KernelManager):
         return command
 
 
+class InteractiveGateChanged(ValueError):
+    """A displayed gate can no longer be approved in this session."""
+
+
 class Runner:
-    def __init__(self, root, plan, directory, run_id):
+    def __init__(self, root, plan, directory, run_id, *, progress=None):
         if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", run_id):
             raise ValueError(
                 "Use a lowercase run ID of up to 48 letters, digits, underscores or hyphens."
@@ -114,6 +119,9 @@ class Runner:
         self.directory = directory / run_id
         self.record = self.directory / "state.json"
         self.files = {}
+        self.progress = progress
+        self.cache_hits = 0
+        self.cache_misses = 0
         self.order = [str(number) for number in plan["sequence"]]
         if len(set(self.order)) != len(self.order) or not set(plan["reviews"]) <= set(
             plan["sequence"]
@@ -121,12 +129,16 @@ class Runner:
             raise ValueError(
                 "Execution configuration has duplicate notebooks or unknown review gates."
             )
-        self.paths = {}
+        self.paths = self.discover_notebooks()
+
+    def discover_notebooks(self):
+        sources = {}
         for number in self.order:
             paths = list(self.root.glob(f"notebooks/phase*/{number}_*.ipynb"))
             if len(paths) != 1:
                 raise ValueError(f"Expected one notebook source for {number}.")
-            self.paths[number] = paths[0].relative_to(self.root).as_posix()
+            sources[number] = paths[0].relative_to(self.root).as_posix()
+        return sources
 
     def spec(self, number):
         return self.plan["notebooks"].get(number, {})
@@ -158,6 +170,23 @@ class Runner:
 
     def save(self):
         write_json(self.record, self.state)
+
+    def report(self, message):
+        if self.progress is not None:
+            self.progress(message)
+
+    @contextmanager
+    def measure_verification(self, label):
+        started = perf_counter()
+        hits, misses = self.cache_hits, self.cache_misses
+        try:
+            yield
+        finally:
+            new_hashes = self.cache_misses - misses
+            self.report(
+                f"{label} took {perf_counter() - started:.1f}s "
+                f"({self.cache_hits - hits} cache hits, {new_hashes} misses / SHA-256 reads)."
+            )
 
     def registries(self):
         raw = validate_raw_data_registry(read_json(self.raw))
@@ -215,6 +244,7 @@ class Runner:
         key = (stamp.st_size, stamp.st_mtime_ns, stamp.st_ctime_ns, stamp.st_ino)
         cached = self.files.get(path)
         if not cached or cached[0] != key:
+            self.cache_misses += 1
             observed = calculate_sha256(path)
             end = path.stat()
             if key != (end.st_size, end.st_mtime_ns, end.st_ctime_ns, end.st_ino):
@@ -223,6 +253,8 @@ class Runner:
                 key,
                 {"size_bytes": stamp.st_size, "sha256": observed},
             )
+        else:
+            self.cache_hits += 1
         return cached[1]
 
     def registered(self, entry):
@@ -447,6 +479,13 @@ class Runner:
             "settings": self.settings(number),
         }
 
+    def prepare_next(self, number):
+        with self.measure_verification(f"Notebook {number} preparation"):
+            artifacts, raw = self.registries()
+            graph = self.graph(artifacts)
+            self.recovery(number)
+            return self.prepare(number, graph, artifacts, raw)
+
     def invalidate(self, number, row, error):
         row.update(state="STALE", blocker=str(error))
         row.pop("gate", None)
@@ -462,22 +501,34 @@ class Runner:
                 )
 
     def inspect_accepted(self):
-        artifacts, raw = self.registries()
-        graph = self.graph(artifacts)
-        for number, row in self.state["notebooks"].items():
-            if row["state"] not in ACCEPTED or "result" not in row:
-                continue
-            attempt = row["attempts"][-1]
-            try:
-                _, prepared = self.prepare(number, graph, artifacts, raw)
-                outputs = self.outputs(number, graph, attempt)
-                if prepared != attempt["accepted"] or outputs != row["result"]:
-                    raise ValueError(
-                        "Code, settings, inputs, or published identities changed."
-                    )
-            except (OSError, ValueError, KeyError) as error:
-                self.invalidate(number, row, error)
-        self.save()
+        accepted = [
+            (number, row)
+            for number, row in self.state["notebooks"].items()
+            if row["state"] in ACCEPTED and "result" in row
+        ]
+        invalidated = False
+        self.report(f"Verifying {len(accepted)} accepted notebooks.")
+        with self.measure_verification("Accepted notebook verification"):
+            artifacts, raw = self.registries()
+            graph = self.graph(artifacts)
+            for index, (number, row) in enumerate(accepted, 1):
+                self.report(
+                    f"Authenticating notebook {number} ({index}/{len(accepted)})."
+                )
+                attempt = row["attempts"][-1]
+                try:
+                    _, prepared = self.prepare(number, graph, artifacts, raw)
+                    outputs = self.outputs(number, graph, attempt)
+                    if prepared != attempt["accepted"] or outputs != row["result"]:
+                        raise ValueError(
+                            "Code, settings, inputs, or published identities changed."
+                        )
+                except (OSError, ValueError, KeyError) as error:
+                    self.invalidate(number, row, error)
+                    invalidated = True
+            if invalidated:
+                self.save()
+        return invalidated
 
     def wait_gate(self, number, row, label, signature, evidence=None):
         gate = f"{number}:{label}"
@@ -533,6 +584,9 @@ class Runner:
             or row.get("gate", {}).get("id") != gate
         ):
             raise ValueError(f"Gate {gate} is not awaiting approval.")
+        self.record_approval(gate, row, by, note)
+
+    def record_approval(self, gate, row, by, note):
         if not by.strip() or not note.strip():
             raise ValueError("Approval requires a reviewer and decision note.")
         self.state["approvals"][gate] = {
@@ -542,6 +596,43 @@ class Runner:
             "at": now(),
         }
         self.save()
+
+    def confirm_rebuild(self, number, row, prepared, approval_prompt):
+        presented = row["gate"].copy()
+        answer = approval_prompt(presented.copy(), prepared)
+        if answer is None:
+            return None
+        # The CLI lock protects state from other invocations. Notebook files
+        # and external publications can still change while the prompt is open.
+        try:
+            plan_identity = self.state["plan"]
+            unchanged = (
+                digest(read_json(self.record)) == digest(self.state)
+                and digest(read_json(self.root / "config/definitive_execution.json"))
+                == plan_identity
+                and digest(read_json(self.directory / "configuration.json")) == plan_identity
+                and self.discover_notebooks() == self.paths
+            )
+        except (OSError, ValueError) as error:
+            raise InteractiveGateChanged(
+                f"Cannot recheck the run records: {error}"
+            ) from error
+        if not unchanged:
+            raise InteractiveGateChanged(
+                "Run state, configuration, or notebook locations changed while awaiting approval."
+            )
+        if self.inspect_accepted():
+            self.report("Accepted evidence changed while awaiting approval.")
+            return None
+        doc, current = self.prepare_next(number)
+        if digest(current) != presented["signature"]:
+            raise InteractiveGateChanged(
+                f"{presented['id']} changed while awaiting approval. "
+                "Resume to inspect the new signature."
+            )
+        self.record_approval(presented["id"], row, *answer)
+        self.wait_gate(number, row, "rebuild", presented["signature"])
+        return doc, current
 
     def notebook_for_attempt(self, number, doc, attempt):
         spec = self.spec(number)
@@ -673,12 +764,16 @@ class Runner:
         self.finish_attempt(attempt, "VALIDATED")
         row.update(state="VALIDATED", result=current)
         row.pop("blocker", None)
-        if int(number) in self.plan["reviews"]:
-            self.wait_gate(number, row, "review", digest([attempt["id"], current]))
+        if int(number) in self.plan["reviews"] and self.wait_gate(
+            number, row, "review", digest([attempt["id"], current])
+        ):
+            return
         self.save()
 
-    def run(self):
-        self.inspect_accepted()
+    def run(self, *, approval_prompt=None):
+        invalidated = self.inspect_accepted()
+        if approval_prompt is not None and invalidated:
+            return
         if self.invalidate_operator_attempt():
             return
         for number in self.order:
@@ -696,18 +791,17 @@ class Runner:
                 return
             if row["state"] in ACCEPTED and "result" in row:
                 attempt = row["attempts"][-1]
+                previous_gate = row.get("gate")
                 if int(number) in self.plan["reviews"] and self.wait_gate(
                     number, row, "review", digest([attempt["id"], row["result"]])
                 ):
                     return
-                row["state"] = "VALIDATED"
-                self.save()
+                if row["state"] != "VALIDATED" or previous_gate != row.get("gate"):
+                    row["state"] = "VALIDATED"
+                    self.save()
                 continue
             try:
-                artifacts, raw = self.registries()
-                graph = self.graph(artifacts)
-                self.recovery(number)
-                doc, prepared = self.prepare(number, graph, artifacts, raw)
+                doc, prepared = self.prepare_next(number)
                 if row["state"] == "AWAITING_OPERATOR" and row.get("working_copy"):
                     attempt = row["attempts"][-1]
                     if prepared != attempt["prepared"]:
@@ -728,7 +822,10 @@ class Runner:
                         row["blocker"] = self.spec(number)["instructions"]
                         self.save()
                         return
-                    self.accept(number, row, doc, attempt)
+                    with self.measure_verification(f"Notebook {number} closure verification"):
+                        self.accept(number, row, doc, attempt)
+                    if approval_prompt is not None:
+                        return
                 else:
                     for gate in (
                         ()
@@ -736,8 +833,17 @@ class Runner:
                         else self.spec(number).get("gates", ())
                     ):
                         if self.wait_gate(number, row, gate, digest(prepared)):
-                            return
+                            if approval_prompt is None or gate != "rebuild":
+                                return
+                            confirmed = self.confirm_rebuild(
+                                number, row, prepared, approval_prompt
+                            )
+                            if confirmed is None:
+                                return
+                            doc, prepared = confirmed
                     self.execute(number, row, doc, prepared)
+            except InteractiveGateChanged:
+                raise
             except (OSError, ValueError, KeyError, RuntimeError) as error:
                 if row["state"] == "AWAITING_OPERATOR":
                     row["blocker"] = str(error)
@@ -851,11 +957,17 @@ class Runner:
                 allow_errors=False,
                 record_timing=True,
             )
+            self.report(f"Notebook {number} starting a fresh kernel.")
+            started = perf_counter()
             client.execute(env=env)
-            atomic_write(path, nbformat.writes(copy) + "\n")
-            self.accept(
-                number, row, read_notebook(self.root / self.paths[number]), attempt
+            self.report(
+                f"Notebook {number} kernel execution completed in {perf_counter() - started:.1f}s."
             )
+            atomic_write(path, nbformat.writes(copy) + "\n")
+            with self.measure_verification(f"Notebook {number} closure verification"):
+                self.accept(
+                    number, row, read_notebook(self.root / self.paths[number]), attempt
+                )
         except (KeyboardInterrupt, asyncio.CancelledError) as error:
             atomic_write(path, nbformat.writes(copy) + "\n")
             self.finish_attempt(attempt, "INTERRUPTED", error)
@@ -979,6 +1091,41 @@ def capture_closure(
     )
 
 
+def prompt_rebuild(gate, prepared):
+    gate_id = gate["id"]
+    print(
+        f"Reconstruction gate {gate_id} (SHA-256 {gate['signature']}).",
+        file=sys.stderr,
+    )
+    try:
+        while True:
+            print(
+                f"Type {gate_id} to approve, 'evidence' to inspect the basis, "
+                "or press Enter to pause.",
+                file=sys.stderr,
+                flush=True,
+            )
+            response = input().strip()
+            if response != "evidence":
+                break
+            print(json.dumps(prepared, indent=2), file=sys.stderr)
+        if response == gate_id:
+            print("Approver name:", file=sys.stderr, flush=True)
+            by = input().strip()
+            print(
+                "Authorization note (cite the evidence reviewed):",
+                file=sys.stderr,
+                flush=True,
+            )
+            note = input().strip()
+            if by and note:
+                return by, note
+    except (EOFError, KeyboardInterrupt):
+        pass
+    print(f"Paused at {gate_id}. No approval was recorded.", file=sys.stderr)
+    return None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("start", "status", "approve", "resume"))
@@ -988,6 +1135,11 @@ def main(argv=None):
     parser.add_argument("--note")
     parser.add_argument("--json", action="store_true")
     parser.add_argument(
+        "--interactive",
+        action="store_true",
+        help="Offer explicit reconstruction approvals while keeping the runner open.",
+    )
+    parser.add_argument(
         "--restart-operator",
         action="store_true",
         help="Confirm the current operator kernel has stopped and issue a fresh attempt.",
@@ -995,6 +1147,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.restart_operator and args.command != "resume":
         parser.error("--restart-operator is only available with resume")
+    if args.interactive and args.command != "resume":
+        parser.error("--interactive is only available with resume")
     root = Paths.root
     directory = root / "data/interim/definitive_runs"
     try:
@@ -1003,12 +1157,18 @@ def main(argv=None):
         directory.mkdir(parents=True, exist_ok=True)
         with _lock_artifact_registry(directory / "runner"):
             plan = read_json(root / "config/definitive_execution.json")
-            runner = Runner(root, plan, directory, args.run)
+            runner = Runner(
+                root,
+                plan,
+                directory,
+                args.run,
+                progress=lambda message: print(message, file=sys.stderr, flush=True),
+            )
             runner.open(start=args.command == "start")
             if args.restart_operator:
                 runner.restart_operator()
             if args.command in {"start", "resume"}:
-                runner.run()
+                runner.run(approval_prompt=prompt_rebuild if args.interactive else None)
             elif args.command == "approve":
                 if not all((args.gate, args.by, args.note)):
                     parser.error("approve requires --gate, --by and --note")
@@ -1031,6 +1191,9 @@ def main(argv=None):
                     for row in runner.state["notebooks"].values()
                 )
             )
+    except KeyboardInterrupt:
+        print("Runner interrupted.", file=sys.stderr)
+        return 130
     except (OSError, ValueError, KeyError, RuntimeError) as error:
         print(f"Runner blocked: {error}", file=sys.stderr)
         return 1

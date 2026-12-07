@@ -2,6 +2,8 @@
 
 import json
 import os
+import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import nbformat
@@ -119,6 +121,223 @@ def local_executor(monkeypatch):
         execute_cells(client.nb)
 
     monkeypatch.setattr(execution.NotebookClient, "execute", execute)
+
+
+def pending_rebuilds(project):
+    root, plan = project
+    plan["notebooks"]["101"]["gates"] = ["rebuild"]
+    plan["notebooks"]["102"] = {"gates": ["rebuild"], "depends": [101]}
+    execution.write_json(root / "config/definitive_execution.json", plan)
+    runner = run_project(project)
+    runner.run()
+    return runner
+
+
+def test_interactive_reuses_hashes_across_gates_and_preserves_accepted_identity(
+    project, local_executor, monkeypatch
+):
+    initial = pending_rebuilds(project)
+    accepted = initial.state["notebooks"]["100"]
+    runner = execution.Runner(
+        initial.root, initial.plan, initial.directory.parent, "synthetic"
+    )
+    runner.open()
+    count_hashes = {}
+    hash_file = execution.calculate_sha256
+
+    def count(path):
+        count_hashes[path] = count_hashes.get(path, 0) + 1
+        return hash_file(path)
+
+    monkeypatch.setattr(execution, "calculate_sha256", count)
+    gates = []
+
+    def approve(gate, prepared):
+        gates.append(gate)
+        assert prepared["inputs"]["dependencies"]
+        assert count_hashes[runner.root / "work/first.txt"] == len(gates)
+        return "owner", f"Reviewed dependency receipts for {gate['id']}"
+
+    runner.run(approval_prompt=approve)
+    assert states(runner) == ["VALIDATED"] * 3
+    assert runner.state["notebooks"]["100"] == accepted
+    assert [gate["id"] for gate in gates] == ["101:rebuild", "102:rebuild"]
+    for gate in gates:
+        assert runner.state["approvals"][gate["id"]]["signature"] == gate["signature"]
+    # The accepted prefix needs one hash in the parent and one in the 101
+    # closure verifier. Later parent checks reuse the unchanged fingerprint.
+    assert count_hashes[runner.root / "work/first.txt"] == 2
+
+
+@pytest.mark.parametrize(
+    "changes", ["pending_input", "pending_code", "producer_code", "published"]
+)
+def test_interactive_reauthenticates_after_the_prompt(project, local_executor, changes):
+    root, plan = project
+    helper = root / "src/pancancer_epigenetics/helper.py"
+    helper.parent.mkdir(parents=True)
+    helper.write_text("from pancancer_epigenetics.constants import VALUE\n", encoding="utf-8")
+    constants = helper.with_name("constants.py")
+    constants.write_text("VALUE = 1\n", encoding="utf-8")
+    extra = root / "work/fixed.txt"
+    extra.write_text("initial", encoding="utf-8")
+    plan["notebooks"]["101"]["inputs"] = ["work/fixed.txt"]
+    owner = "100" if changes == "producer_code" else "101"
+    path = next(root.glob(f"notebooks/phase*/{owner}_*.ipynb"))
+    doc = execution.read_notebook(path)
+    # Record the local import without requiring the synthetic package on sys.path.
+    doc.cells[0].source += "\nif False:\n    from pancancer_epigenetics.helper import VALUE"
+    nbformat.write(doc, path)
+    runner = pending_rebuilds(project)
+
+    def approve(_gate, _prepared):
+        changed = {
+            "pending_input": extra,
+            "pending_code": constants,
+            "producer_code": constants,
+            "published": root / "work/first.txt",
+        }[changes]
+        changed.write_text("VALUE = 22\n", encoding="utf-8")
+        return "owner", "Reviewed the displayed evidence"
+
+    if changes in {"pending_input", "pending_code"}:
+        with pytest.raises(execution.InteractiveGateChanged, match="101:rebuild changed"):
+            runner.run(approval_prompt=approve)
+    else:
+        runner.run(approval_prompt=approve)
+        assert runner.state["notebooks"]["100"]["state"] == "STALE"
+    saved = execution.read_json(runner.record)
+    assert "101:rebuild" not in saved["approvals"]
+    assert saved["notebooks"]["101"]["attempts"] == []
+
+
+@pytest.mark.parametrize("changed", ["configuration", "state", "recovery"])
+def test_interactive_checks_run_records_and_recovery(project, local_executor, changed):
+    root, plan = project
+    plan["notebooks"]["101"]["recovery"] = ["work/recovery.json"]
+    runner = pending_rebuilds(project)
+
+    def approve(_gate, _prepared):
+        if changed == "configuration":
+            execution.write_json(root / "config/definitive_execution.json", {})
+        elif changed == "state":
+            external = execution.read_json(runner.record)
+            external["notebooks"]["101"]["blocker"] = "External state change"
+            execution.write_json(runner.record, external)
+        else:
+            execution.write_json(root / "work/recovery.json", {})
+        return "owner", "Reviewed the displayed evidence"
+
+    if changed == "recovery":
+        runner.run(approval_prompt=approve)
+        assert "recovery is pending" in runner.state["notebooks"]["101"]["blocker"]
+    else:
+        with pytest.raises(execution.InteractiveGateChanged, match="state, configuration"):
+            runner.run(approval_prompt=approve)
+    saved = execution.read_json(runner.record)
+    if changed == "state":
+        assert saved["notebooks"]["101"]["blocker"] == "External state change"
+    assert "101:rebuild" not in saved["approvals"]
+    assert saved["notebooks"]["101"]["attempts"] == []
+
+
+@pytest.mark.parametrize("boundary", ["review", "operator", "non-rebuild"])
+def test_interactive_stops_at_other_boundaries(project, local_executor, boundary):
+    _, plan = project
+    if boundary == "review":
+        plan["reviews"] = [101]
+    elif boundary == "operator":
+        plan["notebooks"]["101"].update(operator=True, instructions="Run supervised.")
+    else:
+        plan["notebooks"]["101"]["gates"] = ["publication"]
+    plan["notebooks"]["100"]["gates"] = ["rebuild"]
+    execution.write_json(project[0] / "config/definitive_execution.json", plan)
+    runner = run_project(project)
+
+    def approve(gate, _prepared):
+        assert gate["id"] == "100:rebuild"
+        return "owner", "Reviewed the fixture inputs"
+
+    runner.run(approval_prompt=approve)
+    expected = "AWAITING_OPERATOR" if boundary == "operator" else "AWAITING_REVIEW"
+    assert states(runner) == ["VALIDATED", expected, "PENDING"]
+    if boundary == "operator":
+        assert runner.state["notebooks"]["101"]["working_copy"]
+        assert not (runner.root / "work/second.txt").exists()
+
+
+@pytest.mark.parametrize("response", ["", "wrong gate", EOFError, KeyboardInterrupt])
+def test_interactive_prompt_exit_keeps_gate(project, local_executor, monkeypatch, response):
+    runner = pending_rebuilds(project)
+    original = runner.record.read_bytes()
+
+    def enter():
+        if isinstance(response, type):
+            raise response
+        return response
+
+    monkeypatch.setattr("builtins.input", enter)
+    runner.run(approval_prompt=execution.prompt_rebuild)
+    assert runner.record.read_bytes() == original
+    reopened = execution.Runner(
+        runner.root, runner.plan, runner.directory.parent, "synthetic"
+    )
+    reopened.open()
+    assert reopened.state["notebooks"]["101"]["gate"]["id"] == "101:rebuild"
+    reopened.approve("101:rebuild", "owner", "Reviewed on resumption")
+    reopened.run()
+    assert states(reopened) == ["VALIDATED", "VALIDATED", "AWAITING_REVIEW"]
+
+
+def test_interactive_and_legacy_cli_json_and_lock(project, local_executor, monkeypatch, capsys):
+    root, plan = project
+    plan["notebooks"]["101"]["gates"] = ["rebuild"]
+    execution.write_json(root / "config/definitive_execution.json", plan)
+    monkeypatch.setattr(execution.Paths, "root", root)
+    monkeypatch.setattr(sys, "prefix", str(root / ".venv"))
+    locked = False
+
+    @contextmanager
+    def lock(path):
+        nonlocal locked
+        assert path == root / "data/interim/definitive_runs/runner"
+        assert not locked
+        locked = True
+        try:
+            yield
+        finally:
+            locked = False
+
+    monkeypatch.setattr(execution, "_lock_artifact_registry", lock)
+
+    def cli(command, *args, run="synthetic"):
+        assert execution.main([command, "--run", run, "--json", *args]) == 0
+        captured = capsys.readouterr()
+        assert not locked
+        return json.loads(captured.out), captured.err
+
+    state, _ = cli("start")
+    signature = state["notebooks"]["101"]["gate"]["signature"]
+    assert cli("status")[0] == state
+    responses = iter(["evidence", "101:rebuild", "owner", "Reviewed handoff hash"])
+
+    def enter():
+        assert locked
+        return next(responses)
+
+    monkeypatch.setattr("builtins.input", enter)
+    resumed, diagnostic = cli("resume", "--interactive")
+    assert signature in diagnostic
+    assert "cache hits" in diagnostic
+    assert "kernel execution completed" in diagnostic
+    assert resumed["approvals"]["101:rebuild"]["note"] == "Reviewed handoff hash"
+    assert resumed["notebooks"]["102"]["state"] == "VALIDATED"
+    cli("start", run="legacy")
+    cli(
+        "approve", "--gate", "101:rebuild", "--by", "owner", "--note", "Reviewed",
+        run="legacy",
+    )
+    assert cli("resume", run="legacy")[0]["notebooks"]["102"]["state"] == "VALIDATED"
 
 
 def test_nbclient_fresh_kernels_first_run_and_review(project):

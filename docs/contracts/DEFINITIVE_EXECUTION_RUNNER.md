@@ -23,8 +23,44 @@ The [versioned plan](../../config/definitive_execution.json) fixes the sequence
 and the reviews after 106, 203, 206, 302, 311, 401, 113, 451, 502, 603, 703,
 and 800. Review the results at each gate before recording the decision.
 An approval applies to the displayed gate and its recorded evidence. Use
-`resume` after approval. The runner process exits when it reaches a gate.
+`resume` after approval. By default, the runner process exits at each gate.
 Repository commits and pushes are manual.
+
+### Interactive reconstruction approvals
+
+```powershell
+& $python -m pancancer_epigenetics.execution_runner resume --run definitive-01 --interactive
+```
+
+Interactive resume authenticates the accepted prefix and keeps the runner
+and its in-memory file fingerprint cache open between reconstruction gates.
+At a `rebuild` gate, review the displayed signature and type `evidence` to
+inspect the prepared code, inputs, dependencies, and settings. To authorize
+that signature, type the exact gate ID and enter your name and a note citing
+the evidence you reviewed. Press Enter, send EOF, or use Ctrl+C at a prompt
+to leave the pending gate available for a later resume.
+
+After each confirmation, the runner rechecks accepted evidence, the run
+records, and the current gate before it writes the approval. Changed evidence
+can require another resume and review. The checkout-wide CLI lock remains
+held while the prompt is open. Use the interactive evidence display during
+that pause and exit the prompt before issuing another runner command.
+
+Interactive resume stops at scientific reviews, other approval gates, and
+supervised handoffs. Use the usual review and operator procedures at those
+boundaries. It also stops when verification or execution fails. Progress and
+prompts go to stderr, so `--json` still emits the run state on stdout.
+
+To compare performance with a revision before interactive mode, run the
+isolated fixture benchmark from the repository root.
+
+```powershell
+& $python tests/benchmark_execution_runner.py --baseline-ref 86c2ffce6e4f0ac5e28db499d4f59f5999fd022b
+```
+
+The fixture uses 14 accepted notebooks, three reconstruction gates, and a
+shared 8 MiB input. It excludes fixture setup and substitutes local execution
+for kernel startup, while retaining closure and state verification.
 
 ## Inputs, closure, and interruptions
 
