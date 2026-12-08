@@ -1607,8 +1607,8 @@
         538,
         4
       ],
-      "size_bytes": 33132,
-      "sha256": "3bd162cdc270e0a9db7d33ba1233e2a7688c2320190492f1417bbc6ae06fc921",
+      "size_bytes": 33171,
+      "sha256": "45e385377de4e6384f671eb26204af6524cf6fc2bebac75f1d46f5d86d332943",
       "inputs": [
         {
           "type": "artifact",
@@ -1663,8 +1663,8 @@
         34410,
         10
       ],
-      "size_bytes": 4611860,
-      "sha256": "7d6333f0e85874d08e0d86fd0a95f9ad26efd82a5d207ffdb88b77028e19ff62",
+      "size_bytes": 4611881,
+      "sha256": "6fa2f57df9d3d8823e0ff31a8f500547ced403e597ab54fcebeea40ebf9bca96",
       "inputs": [
         {
           "type": "artifact",
@@ -1693,8 +1693,8 @@
         7280,
         7
       ],
-      "size_bytes": 561428,
-      "sha256": "3f927a829740963c7cc87499263f3a151b64f86f51aa28f4b555e024f5ff9dc6",
+      "size_bytes": 561545,
+      "sha256": "13b4ba9940115ff4f1d52c313010abc5364b55612b16616876237ea3109418b4",
       "inputs": [
         {
           "type": "artifact",
@@ -1723,8 +1723,8 @@
         560,
         22
       ],
-      "size_bytes": 180440,
-      "sha256": "3c872b03c68514f44ad9a575a46edc376a9b09195d4389bc1930a3e8e159841b",
+      "size_bytes": 180367,
+      "sha256": "9ae7c3bed2731a6681162c90a73eac7cbbcdcbaab3dafbe0b6292540b3761119",
       "inputs": [
         {
           "type": "artifact",
@@ -1757,8 +1757,8 @@
         341,
         20
       ],
-      "size_bytes": 96902,
-      "sha256": "c21a7c0554bda12770abbcac726bb900f047dab0d4901975ffa5b7aeeab44f82",
+      "size_bytes": 96936,
+      "sha256": "224ec08fbb4aad80e9b07105c9cbeb93f6099c775bec490ac856f241598d7013",
       "inputs": [
         {
           "type": "artifact",
@@ -2169,8 +2169,8 @@
         442,
         5
       ],
-      "size_bytes": 32024,
-      "sha256": "ccd35d90a22b03ee67bd2d04e62a25a29f81c19b496742ff45c33832ee5ddfcb",
+      "size_bytes": 32039,
+      "sha256": "ef0ba9542eda676a8ef015b54a32ba1abd3dfb42a39b9c710bfeba7e7844f39d",
       "inputs": [
         {
           "type": "artifact",
@@ -2229,8 +2229,8 @@
         25196,
         17
       ],
-      "size_bytes": 6316321,
-      "sha256": "66c9b8b2c51db3781485c3cb50614aa820c4d4b231285582b3ebb2908fd831f0",
+      "size_bytes": 6316898,
+      "sha256": "3e780e2549006e5218fe11c28589ba64e061044eb6aa418b7fa37039e0b03eed",
       "inputs": [
         {
           "type": "artifact",
@@ -2259,8 +2259,8 @@
         25196,
         17
       ],
-      "size_bytes": 5114281,
-      "sha256": "64a8dd0f58c601590a4fb3bb0cd59c9abacd3eaa27ada4d4b716a42bdcce839d",
+      "size_bytes": 5114448,
+      "sha256": "bb30db1b46081e7fdc58c52133a10141aa1e4a9892a38ee4a088893793038cc4",
       "inputs": [
         {
           "type": "artifact",
@@ -2289,8 +2289,8 @@
         12186,
         19
       ],
-      "size_bytes": 3286339,
-      "sha256": "e1ca5403469c803d0bc35c27ad1472449d6a78125eba99ba8183840b74dbef20",
+      "size_bytes": 3287059,
+      "sha256": "781d10aaa251b56cd63291a1667e191dbdf666dc284c36ff38781b7ed95d7b80",
       "inputs": [
         {
           "type": "artifact",
@@ -2319,8 +2319,8 @@
         9938,
         14
       ],
-      "size_bytes": 1766652,
-      "sha256": "f923ac3e8738129cfc037da2b2fb795406fa2d721680ecc1fb90848004a57fae",
+      "size_bytes": 1766761,
+      "sha256": "cf0dd85df3b270eff524dcb2953a8b7e6fc29300e9eb98edc884c0bf2fff3072",
       "inputs": [
         {
           "type": "artifact",
@@ -2349,8 +2349,8 @@
         992,
         37
       ],
-      "size_bytes": 510963,
-      "sha256": "37bada9cc9895f36f3a04e3898ad39c4c0eac80b6a9823097191ae92b58daa2b",
+      "size_bytes": 511092,
+      "sha256": "5f3bd11817164ac18ca9d587e774930f94043c049fc0cb15a702b1b0a980b6cd",
       "inputs": [
         {
           "type": "artifact",
@@ -2391,8 +2391,8 @@
         505,
         37
       ],
-      "size_bytes": 262864,
-      "sha256": "ab20a0a1708514e9eed411cdcedb53ed07e897cfcaccd3cfb1d09cfe3105b8bd",
+      "size_bytes": 262888,
+      "sha256": "66224644b9d0384285666d85c23d39a0243d2709db6daa78d9674c6f376e285f",
       "inputs": [
         {
           "type": "artifact",
@@ -2507,7 +2507,7 @@
         51
       ],
       "size_bytes": 4418981,
-      "sha256": "df6db4d7166a4a54d597ed6ab6a37eaac9533567408e1bf19434832ed0630f48",
+      "sha256": "91e623b34c131cc21278a39549f3d98e7c3d452eade78acae190aa88ad17ec64",
       "inputs": [
         {
           "type": "artifact",
@@ -2574,8 +2574,8 @@
         20,
         51
       ],
-      "size_bytes": 15945,
-      "sha256": "a268761e26ee39f209bcd10da5dc5e28a720a662b3a17e0c293ba5b90ab357cf",
+      "size_bytes": 15955,
+      "sha256": "00c0872afb0b8efefc9c9c9d0e8a97a28d35be82b8ecaedfb7c346a68da2b1de",
       "inputs": [
         {
           "type": "artifact",
@@ -2593,8 +2593,8 @@
         "path": "notebooks/phase5_functional_vulnerabilities/502_integrated_vulnerability_mapping.ipynb"
       },
       "shape": null,
-      "size_bytes": 4747,
-      "sha256": "237bdab85335743def3010a91b17836a14aebb3115d2f26f260423d7a9879d7c",
+      "size_bytes": 4749,
+      "sha256": "0687f6caafc20133f469a10cc06f82c891fb3a88864ec7f1057fd96c71a92234",
       "inputs": [
         {
           "type": "artifact",
