@@ -3152,10 +3152,10 @@
       },
       "shape": [
         981,
-        6
+        5
       ],
-      "size_bytes": 38838,
-      "sha256": "1ce2cba61373d601dfad1a0c188550645ceda1c1a94dfa2ef3b5a480a47da1f8",
+      "size_bytes": 29131,
+      "sha256": "25c2b06a94780e259d9031f4581c647f68e4a196f92b837a00d70426339dcce2",
       "inputs": [
         {
           "type": "artifact",
@@ -3192,8 +3192,8 @@
         821,
         7
       ],
-      "size_bytes": 83078,
-      "sha256": "3e9530416fc9294af4e0ef52ab6cbcac384002e2013a39994d15e4909f8692b3",
+      "size_bytes": 83093,
+      "sha256": "5a3012bffcc0ed09e7043b37ce7877e38ff9001207ba4a2228a033df94bfa3fa",
       "inputs": [
         {
           "type": "artifact",
@@ -3223,7 +3223,7 @@
         16
       ],
       "size_bytes": 21746,
-      "sha256": "ab3b5f12893224f2d0273ef234b2bb8c5cc13143fe4fb23a1c983d9493158734",
+      "sha256": "43a4aacc75348737a44840c92dc68481373af4e2e89c5b11b6e660ea8730a2aa",
       "inputs": [
         {
           "type": "artifact",
@@ -3261,7 +3261,7 @@
         6
       ],
       "size_bytes": 47011,
-      "sha256": "a4fee84775de46c0d7ef5ae510972c167effe2cee072edf99b85e1bf355ff2ff",
+      "sha256": "762fb6d712bb65902461d121e5ee61594031bd0dbf211c467c7a4f3fd3c1ca2c",
       "inputs": [
         {
           "type": "artifact",
@@ -3299,11 +3299,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
       },
       "shape": [
-        136176,
+        135897,
         7
       ],
-      "size_bytes": 1430223,
-      "sha256": "00954d16b2082f3d660a9bf4f58947f5175aa3483667d1cb70162dd90749504b",
+      "size_bytes": 1431602,
+      "sha256": "45b19cb9ed0ec085c36e94de324f2a8739ce1dffe5d50a557ff62fe197323d5b",
       "inputs": [
         {
           "type": "artifact",
@@ -3409,11 +3409,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
       },
       "shape": [
-        843,
+        562,
         30
       ],
-      "size_bytes": 118162,
-      "sha256": "44bebf416698a02f07889a6c07a430eabba53f15e6887b77e4695301443a2524",
+      "size_bytes": 88216,
+      "sha256": "ce57ee057c855c56ef34d2f7e4305f12807ab37c7bc4697087f32eec7966691b",
       "inputs": [
         {
           "type": "artifact",
@@ -3439,8 +3439,8 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
       },
       "shape": null,
-      "size_bytes": 6223,
-      "sha256": "030bcf6000272aa6df44f2321c2a5c098cbb7a1bb4923f58deb3d0f5272aea94",
+      "size_bytes": 6215,
+      "sha256": "042be9b484aad0ae8784885247a47b6d47fc48740acb07b44b70774674c0e197",
       "inputs": [
         {
           "type": "artifact",
@@ -3486,11 +3486,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
       },
       "shape": [
-        680880,
+        679485,
         4
       ],
-      "size_bytes": 838062,
-      "sha256": "ccaf0aecae5b5a6b3e43b871ec9028a852038ab174677725f1db0f0d3aa5941d",
+      "size_bytes": 806761,
+      "sha256": "73bf0d1b80f4c9190561f23316b1d7633df89e6da6a9804a18efffe7ea58cd1b",
       "inputs": [
         {
           "type": "artifact",
@@ -3515,8 +3515,8 @@
         1405,
         9
       ],
-      "size_bytes": 201442,
-      "sha256": "37d0bb623fbdf8100e2ecdd56bf60d2d1de70e76ee80a9a6bfd1eb9345fcb4dd",
+      "size_bytes": 201595,
+      "sha256": "c90a1730c37cc221a61b85c0127894426eac0201960cb444d7d233cd0b73fe98",
       "inputs": [
         {
           "type": "artifact",
@@ -3537,8 +3537,8 @@
         2961,
         11
       ],
-      "size_bytes": 471594,
-      "sha256": "f8fd0f1d99d4b5b88c52845ede19a5c39e6b2eb8c084e23e234e7e1ea66c6f44",
+      "size_bytes": 471789,
+      "sha256": "dc3b1a14942480478b468e03f46538a1f708a6217f98725f7ffacedc777bca79",
       "inputs": [
         {
           "type": "artifact",
@@ -3563,8 +3563,8 @@
         281,
         24
       ],
-      "size_bytes": 100059,
-      "sha256": "1ee129347eef574519fe61e0bf19381da4d6c731f3934bb1c1406256005122f6",
+      "size_bytes": 100532,
+      "sha256": "a2b1619e3f035d6e06fb2670a82cdbdfbdc98c599d1af78b956e6f77059dd3ae",
       "inputs": [
         {
           "type": "artifact",
@@ -3586,8 +3586,8 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
       },
       "shape": null,
-      "size_bytes": 3330,
-      "sha256": "9377729df1423eee7f916273c4621935fb2d5fd6bc0055da322b406c03dfda2f",
+      "size_bytes": 3275,
+      "sha256": "def873deba336f04c3687843e6743c16ddb2d9942453c838b989e0aeb1f8ecb9",
       "inputs": [
         {
           "type": "artifact",
@@ -3629,11 +3629,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
       },
       "shape": [
-        680880,
-        11
+        679485,
+        10
       ],
-      "size_bytes": 12722683,
-      "sha256": "6e6e5a6138dfcc55d61ffe0791843c110425ef98f718ab457628494a31403556",
+      "size_bytes": 11788419,
+      "sha256": "b348dce23329ae8af683a29a34d6a70a016826f52a7edbd8688d66cfbbdfeeba",
       "inputs": [
         {
           "type": "artifact",
@@ -3660,10 +3660,10 @@
       },
       "shape": [
         7025,
-        15
+        13
       ],
-      "size_bytes": 437090,
-      "sha256": "d273bc2fc819e3521fe924c28d5106c3d85a186d088ea5e208872e2b5ff9c8cc",
+      "size_bytes": 340793,
+      "sha256": "e21f5830710e6df16ba9428d0847a17115a85defc630805f1ac36c2b614306c7",
       "inputs": [
         {
           "type": "artifact",
@@ -3692,8 +3692,8 @@
         74025,
         8
       ],
-      "size_bytes": 749643,
-      "sha256": "77850676d62e710693accf7262764bf877e36c157e49d886f3db340728fb81a4",
+      "size_bytes": 750243,
+      "sha256": "480e8b7637186e3b57c3b6fc2ab0253a051e9beb6eaf8595f686415c69027906",
       "inputs": [
         {
           "type": "artifact",
@@ -3719,11 +3719,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        298195,
-        11
+        238885,
+        10
       ],
-      "size_bytes": 11966988,
-      "sha256": "9a27139c6ff288309cdf0afb27b54516bee2c5271e06c38a6abd11bbbf0efb6c",
+      "size_bytes": 7626026,
+      "sha256": "e71b2b4f63b50c2539ebf097b374e3695d428ba7fc0aa43ab40f9a2a3f93b947",
       "inputs": [
         {
           "type": "artifact",
@@ -3753,11 +3753,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        1875,
+        1010,
         10
       ],
-      "size_bytes": 219782,
-      "sha256": "79a886bb4de1363175ad3d24704b1eeebdb7bfaeb89116fa4f146e083b038e69",
+      "size_bytes": 117699,
+      "sha256": "d777a90124edefee431c98c34300d85586ccc018428e0a4dc91d36a600c9a71b",
       "inputs": [
         {
           "type": "artifact",
@@ -3775,11 +3775,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        3918,
+        2100,
         5
       ],
-      "size_bytes": 210343,
-      "sha256": "68f03097901ccb145cca6d37232842933347648becba288e7c90aaa166b5c056",
+      "size_bytes": 112481,
+      "sha256": "bf98fd60426888852751c4e0c7141432aca2af3b616f0bff9ebf7d9287da8c9d",
       "inputs": [
         {
           "type": "artifact",
@@ -3797,11 +3797,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        375,
+        202,
         23
       ],
-      "size_bytes": 123095,
-      "sha256": "d942a5e6178365faee912c369b145e159bf32bb2504a18bcfcf1216598bb1e59",
+      "size_bytes": 66322,
+      "sha256": "6abba27eb2cfbff1e0837dddf97c970072edde64de2ebc816a8f11b9f5771b5b",
       "inputs": [
         {
           "type": "artifact",
@@ -3827,11 +3827,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        125,
+        101,
         6
       ],
-      "size_bytes": 9048,
-      "sha256": "63ed277d1a2339ff3af2f9ffdf3e59b833df9d658428e8d25c6026e2643ccaf8",
+      "size_bytes": 7325,
+      "sha256": "05515a58222524da9006ffcb9387a6eacbc5ead8fc25246a3e5ad6bf380dd120",
       "inputs": [
         {
           "type": "artifact",
@@ -3849,11 +3849,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        3,
+        2,
         38
       ],
-      "size_bytes": 2871,
-      "sha256": "835b65385098abceb43e41f36a9e3bfd58f71536b28f53029f7d065745f06fff",
+      "size_bytes": 2216,
+      "sha256": "7371de5de85f6407da5e2f0489dd4fce1eeb8d0f980d100ee77662534e7fee40",
       "inputs": [
         {
           "type": "artifact",
@@ -3899,8 +3899,8 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": null,
-      "size_bytes": 10411,
-      "sha256": "23c5d0cc138a893c91a50d3e0d3090ed6029acb265b501af608c99304895f6a9",
+      "size_bytes": 9969,
+      "sha256": "da7ff513d9221a89af0ccc2749cb0e2d187fbe85212cb848535a7de00940397b",
       "inputs": [
         {
           "type": "artifact",
@@ -3950,11 +3950,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        676,
+        650,
         39
       ],
-      "size_bytes": 52145,
-      "sha256": "53d8ed9c1ecbe711219c93393b15168f2b335c9d35856ba20301a40f0a83d7dd",
+      "size_bytes": 51227,
+      "sha256": "39330319868e2f0456072773340812a575e5d55d7bd468d95f16cf18afde5611",
       "inputs": [
         {
           "type": "artifact",
@@ -3992,11 +3992,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        444,
+        442,
         47
       ],
-      "size_bytes": 295077,
-      "sha256": "c5a9dc7e50097e764a72ae99c5895521fa0476ef27c78312a82cd17146edf29e",
+      "size_bytes": 287389,
+      "sha256": "19b9750ac9527794caf698d7b787e593254bab8c52a80860c96dd130794e18da",
       "inputs": [
         {
           "type": "artifact",
@@ -4030,11 +4030,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        177,
+        174,
         24
       ],
-      "size_bytes": 32761,
-      "sha256": "16695576f9613c8e60af68ebcbc0e0f5b44ec42c9a9b883788fea3d502097e85",
+      "size_bytes": 32294,
+      "sha256": "fc6e377bd41bcf4c8f9cb18f1d799d8672079f30894697b876e2e7963a14cd43",
       "inputs": [
         {
           "type": "artifact",
@@ -4064,11 +4064,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        76,
+        75,
         27
       ],
-      "size_bytes": 24296,
-      "sha256": "0680129342553f4101a3fc0dabc31847068ca9409fae1731297b9cc15dd0baef",
+      "size_bytes": 24177,
+      "sha256": "a9c85293e7a8d7a19c69aea2b59055f9751d6b8895c671876f6ef23a682da01a",
       "inputs": [
         {
           "type": "artifact",
@@ -4090,11 +4090,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        676,
+        650,
         55
       ],
-      "size_bytes": 76355,
-      "sha256": "4c3303d674883d6c2935f806497b265d8bc7102e2f91f8d84a4ff80587f2b5b5",
+      "size_bytes": 74130,
+      "sha256": "d2fdff8b4b933d37fb78e8230d6b5263d3240ebb2c173b6fc11bff0778a6fb67",
       "inputs": [
         {
           "type": "artifact",
@@ -4125,7 +4125,7 @@
       },
       "shape": null,
       "size_bytes": 3477,
-      "sha256": "5478bce827e50b6322842ff7875a158c844ffa707cd37cb16bcd48a438f826d4",
+      "sha256": "c1187b17180fad8b5b88aeb3f3b346fc7ee59ef6fe68e07017c043940e09c11b",
       "inputs": [
         {
           "type": "artifact",

@@ -440,6 +440,93 @@ def test_603_rejects_stale_ids_and_preserves_partial_screen_families(catalog):
     )
 
 
+@pytest.mark.parametrize(
+    "case", ["mixed", "all_missing", "altered_label", "moved_missing_value"]
+)
+def test_603_dual_external_status_parquet_round_trip(tmp_path, case):
+    column = "dual_external_status"
+    label = "REPLICATED_IN_BOTH_EXTERNAL_SCREENS"
+    replicated = "SCREEN_REPLICATED"
+    discordant = "TESTED_DIRECTION_DISCORDANT"
+    keys = ["gdsc_drug_id", "external_resource", "external_drug_id", "program"]
+    manifest = pd.DataFrame(
+        [
+            (11, "CTRP", "C11", "P2"),
+            (11, "PRISM", "B11", "P2"),
+            (22, "CTRP", "C22", "P2"),
+            (22, "PRISM", "B22", "P2"),
+            (33, "CTRP", "C33", "P2"),
+        ],
+        columns=keys,
+    ).assign(primary_evaluable=True, preanalysis_status="PRIMARY_EVALUABLE")
+    joint = case != "all_missing"
+    primary = manifest[keys].assign(
+        beta=0.5,
+        q_value=0.01,
+        external_direction="resistance_like",
+        replication_status=[
+            replicated,
+            replicated if joint else discordant,
+            replicated,
+            discordant,
+            replicated,
+        ],
+    )
+    summary_path = tmp_path / "603_replication_summary.parquet"
+    env = {
+        "pd": pd,
+        "np": np,
+        "display": lambda *_: None,
+        "primary_external_associations": primary,
+        "nonoverlap_external_associations": primary[keys].iloc[:0].assign(
+            nonoverlap_support_label=pd.Series(dtype=object)
+        ),
+        "replication_hypothesis_manifest": manifest,
+        "replication_summary_path": summary_path,
+        "catalog_order": lambda values: values,
+    }
+    run_cells(603, [44, 45], env)
+    dual = env["dual_screen_status"]
+    assert dual["gdsc_drug_id"].tolist() == [11, 22]
+    dtype = pd.StringDtype(storage="pyarrow")
+    assert dual[column].dtype == dtype
+
+    summary = env["replication_summary"]
+    assert summary[keys].equals(manifest[keys])
+    env["replication_summary_contextual"] = summary.assign(
+        median_repeat_mean_abs_shap=0.25
+    )
+    run_cells(603, [49], env)
+    expected = env["replication_summary_final"]
+    observed = pd.read_parquet(summary_path)
+    legacy_values = pd.Series(
+        [label if joint else pd.NA, label if joint else pd.NA, pd.NA, pd.NA, np.nan],
+        dtype=object,
+        name=column,
+    )
+    for frame in (expected, observed):
+        assert frame[column].dtype == dtype
+        pd.testing.assert_series_equal(
+            frame[column].isna(), legacy_values.isna(), check_exact=True
+        )
+        assert frame[column].dropna().tolist() == legacy_values.dropna().tolist()
+
+    env["expected_tables"] = {summary_path: expected}
+    run_cells(603, [57], env)
+    assert env["verified_outputs"] == {summary_path.resolve(): expected.shape}
+
+    if case == "altered_label":
+        observed.loc[0, column] = "ALTERED_LABEL"
+    elif case == "moved_missing_value":
+        observed.loc[0, column] = pd.NA
+        observed.loc[2, column] = label
+    else:
+        return
+    observed.to_parquet(summary_path, index=False)
+    with pytest.raises(AssertionError, match=column):
+        run_cells(603, [57], env)
+
+
 @pytest.mark.parametrize("number", [600, 601, 602, 603])
 @pytest.mark.parametrize(
     "defect",
