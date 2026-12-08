@@ -1246,11 +1246,11 @@
         "path": "notebooks/phase4_consensus_programs/402_cross_lineage_robustness.ipynb"
       },
       "shape": [
-        6,
+        4,
         24
       ],
-      "size_bytes": 2827,
-      "sha256": "867998e3c6cf7f57828d17c9727016a45375d668a376600402611a71db507497",
+      "size_bytes": 2036,
+      "sha256": "2b8fc9a12cbe649659554ffafc8b7c02bb4f7be9e9b9be79832d0d3d2089054d",
       "inputs": [
         {
           "type": "artifact",
@@ -1288,11 +1288,11 @@
         "path": "notebooks/phase4_consensus_programs/403_epigenetic_regulator_enrichment.ipynb"
       },
       "shape": [
-        237,
+        158,
         17
       ],
-      "size_bytes": 27598,
-      "sha256": "7fde2845e62e2ee6e76cab1a65004a6e83f7821b52e85ab943acfb13b00d05e2",
+      "size_bytes": 18558,
+      "sha256": "c2508303cfea598eac2481a0d0655512d0523a53c94062894fcd52ce3cdf3eef",
       "inputs": [
         {
           "type": "artifact",
@@ -1322,11 +1322,11 @@
         "path": "notebooks/phase4_consensus_programs/403_epigenetic_regulator_enrichment.ipynb"
       },
       "shape": [
-        96,
+        64,
         18
       ],
-      "size_bytes": 24590,
-      "sha256": "dbcfba01d65e59d74727784a98abb73e6f4cd4da8a6e2328d0ad55d6b8f9432e",
+      "size_bytes": 16983,
+      "sha256": "b32a60889b17d203f31ce8af81cd6324002c8013bdc17224ae88a05e217f3718",
       "inputs": [
         {
           "type": "artifact",
@@ -1356,11 +1356,11 @@
         "path": "notebooks/phase4_consensus_programs/404_program_annotation.ipynb"
       },
       "shape": [
-        7113,
+        4742,
         10
       ],
-      "size_bytes": 1104036,
-      "sha256": "92b50f8d1843562376e366dc8160d89f6931177aa81e48622293de39a089b328",
+      "size_bytes": 735723,
+      "sha256": "cb9402f6b62558bea86ef01ee2b0e355ae46dea042715e3d70c5ef3a3a828873",
       "inputs": [
         {
           "type": "artifact",
@@ -1562,11 +1562,11 @@
         "path": "notebooks/phase4b_secondary_molecular_characterization/450_secondary_genomic_context_characterization.ipynb"
       },
       "shape": [
-        13347,
+        8898,
         30
       ],
-      "size_bytes": 3143227,
-      "sha256": "1d499f07d88a0c5feb38749d7f21c4988fabe3a35ed9ae92502fbe948061ee72",
+      "size_bytes": 2209527,
+      "sha256": "8a053b80b65e0a431f84735b795b0c60d08d467e44c0a20e1840393790b9c71c",
       "inputs": [
         {
           "type": "artifact",
@@ -2787,8 +2787,8 @@
         242,
         33
       ],
-      "size_bytes": 199055,
-      "sha256": "d5bc246c2174acef8f02f0396effee4d11fd47c71575c0584013f171927f93a2",
+      "size_bytes": 201005,
+      "sha256": "7e6a4989259265a26111bafcbfb25ffddce43f80f4e37157d59683d9c4366c04",
       "inputs": [
         {
           "type": "raw_registry",
@@ -2837,8 +2837,8 @@
         222,
         47
       ],
-      "size_bytes": 222652,
-      "sha256": "a2846c97c08bb48f35baddb9f5450f8b8581d7676bff584d1a91377513b871f9",
+      "size_bytes": 224439,
+      "sha256": "5a938530652c96c9055380aa08a320fd2f9fba2bdb3eafdd67f972a436f57c3e",
       "inputs": [
         {
           "type": "artifact",
@@ -3013,8 +3013,8 @@
         222,
         56
       ],
-      "size_bytes": 232786,
-      "sha256": "6d2de01ae893ea6e265ca4ca1adb7a07d1fd3f902899c5fbea36dc8f2cfb2779",
+      "size_bytes": 234573,
+      "sha256": "b72c787a050e1aa0dc585f5ecbc204435c6e8a010cf441f05d3642cf1bd733d8",
       "inputs": [
         {
           "type": "artifact",
@@ -3056,8 +3056,8 @@
         "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
       },
       "shape": null,
-      "size_bytes": 7189,
-      "sha256": "547ea7e943f3c8e487afe6dbff3c82d18543ce7f21a2d811963c8082d9e80dca",
+      "size_bytes": 6920,
+      "sha256": "c3cf51cc2a330ab99a40a6697de0c2390a60114b84732d99e08087d307a68973",
       "inputs": [
         {
           "type": "artifact",
