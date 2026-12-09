@@ -120,6 +120,7 @@ def verify_benchmark(spec, report, ids, counts):
         and benchmark["outcome_blind"] is True
         and report["planned_cases"] == benchmark["cases"] == cases
         and all(engineering.get(key) == value for key, value in envelope.items())
+        and envelope["resource_limits"] == upstream.BENCHMARK_RESOURCE_LIMITS
         and envelope["namespace"] == upstream.RNG_NAMESPACES["outcome_blind_benchmark"],
         "Benchmark workload or resource envelope disagrees with execution specification",
     )
@@ -164,8 +165,6 @@ def verify_benchmark(spec, report, ids, counts):
         and batch["active_hypotheses_per_replicate"] == batch_plan["active_hypotheses"]
         and batch["signatures_scored_per_replicate"]
         == batch_plan["distinct_signatures_scored"]
-        and min(batch["elapsed_seconds"], batch["scalar_equivalent_elapsed_seconds"])
-        > 0
         and restart["validated"] is True
         and restart["replicate_boundary"] == envelope["checkpoint_interval_replicates"]
         and restart["identity"]
@@ -187,10 +186,17 @@ def verify_benchmark(spec, report, ids, counts):
         "Missing measured benchmark workloads",
     )
     family_size = len(spec["primary_family"]["ordered_keys"])
-    for key, measured in [
-        *report["measured_cases"].items(),
-        (full, report["scalar_full_reference"]),
-        *((row["case_label"], row) for row in sparse + terminal),
+    resources = report["current_run_resources"]
+    total = resources["elapsed_seconds"]
+    workloads = resources["workloads"]
+    for key, label, measured in [
+        *((key, key, row) for key, row in report["measured_cases"].items()),
+        (full, "scalar_full_reference", report["scalar_full_reference"]),
+        *(
+            (row["case_label"], f"{mode}/{row['case_label']}", row)
+            for mode, rows in (("active_sparse", sparse), ("terminal_only", terminal))
+            for row in rows
+        ),
     ]:
         planned = benchmark["cases"][key]
         counts = measured["hypothesis_counts"]
@@ -203,10 +209,18 @@ def verify_benchmark(spec, report, ids, counts):
             and measured["signatures_scored"] == planned["distinct_signatures_scored"],
             f"Measured benchmark case differs from plan: {key}",
         )
-    resources = report["current_run_resources"]
+        require(
+            label in workloads
+            and upstream.valid_elapsed_seconds(measured["elapsed_seconds"])
+            and measured["elapsed_seconds"] == workloads[label]["elapsed_seconds"],
+            f"Invalid benchmark timing evidence: {label}",
+        )
+    require(
+        upstream.valid_elapsed_seconds(total),
+        "Invalid benchmark resource evidence: elapsed_seconds",
+    )
     limits = envelope["resource_limits"]
     for actual, limit in (
-        ("elapsed_seconds", limits["maximum_total_benchmark_wall_clock_hours"] * 3600),
         ("peak_sampled_working_set_bytes", limits["maximum_ram_gib"] * 1024**3),
         (
             "peak_run_temporary_storage_bytes",
@@ -246,24 +260,49 @@ def verify_benchmark(spec, report, ids, counts):
         }
     )
     # Sparse cases are timed under their scoring modes.
-    workload_labels = set(resources["workloads"])
+    workload_labels = set(workloads)
     require(
         workload_labels == set(report["process_io_by_workload"])
         and workload_labels == expected
         and all(
             record["process_io_counter_deltas"]
             == report["process_io_by_workload"][label]
-            and np.isfinite(record["elapsed_seconds"])
-            and record["elapsed_seconds"] >= 0
+            and upstream.valid_elapsed_seconds(record["elapsed_seconds"])
+            and record["elapsed_seconds"] <= total
             and 0
             < record["peak_working_set_bytes"]
             <= resources["peak_sampled_working_set_bytes"]
             and 0
             <= record["temporary_storage_bytes"]
             <= resources["peak_run_temporary_storage_bytes"]
-            for label, record in resources["workloads"].items()
+            for label, record in workloads.items()
         ),
         "Incomplete benchmark workload evidence",
+    )
+    batched = batch["elapsed_seconds"]
+    scalar = batch["scalar_equivalent_elapsed_seconds"]
+    require(
+        upstream.valid_elapsed_seconds(batched)
+        and upstream.valid_elapsed_seconds(scalar)
+        and 0 < batched == workloads["batched_null_scoring"]["elapsed_seconds"]
+        and 0 < scalar == workloads["scalar_batch_reference"]["elapsed_seconds"]
+        and batch["seconds_per_replicate"] == batched / batch["replicates"]
+        and batch["scalar_seconds_per_replicate"] == scalar / batch["replicates"]
+        and upstream.valid_elapsed_seconds(batch["end_to_end_speedup"])
+        and batch["end_to_end_speedup"] == scalar / batched,
+        "Invalid matched benchmark timing evidence",
+    )
+    require(
+        all(
+            upstream.valid_elapsed_seconds(seconds)
+            and seconds <= workloads[label]["elapsed_seconds"]
+            for label, seconds in (
+                ("checkpoint_restart", restart["write_seconds"]),
+                ("checkpoint_restart", restart["read_seconds"]),
+                ("smoke_and_raw_probe", report["gctx_block_read_probe"]["elapsed_seconds"]),
+            )
+        ),
+        "Invalid benchmark checkpoint or raw probe timing evidence",
     )
 
 

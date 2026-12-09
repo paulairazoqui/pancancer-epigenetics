@@ -4385,11 +4385,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
       },
       "shape": [
-        4485,
+        2988,
         16
       ],
-      "size_bytes": 714179,
-      "sha256": "9ac087b48e0a6c62597671c1cccff5f72e5c21c13cb3b7321d5ae14b89091656",
+      "size_bytes": 487990,
+      "sha256": "196ce93214e2025a86407691469f471f65340032a8391b1f9bd6494304467899",
       "inputs": [
         {
           "type": "artifact",
@@ -4405,7 +4405,27 @@
         },
         {
           "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.program_representation_fidelity"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
         }
       ]
     },
@@ -4422,8 +4442,8 @@
         10174,
         11
       ],
-      "size_bytes": 882767,
-      "sha256": "355fb778cd6b24f7ce012d5ae59480fcd2b98b51d46ae7cdf3d87315954ed30a",
+      "size_bytes": 872590,
+      "sha256": "483bcafa9dd27106747b2d439355b05690e815fa3e2b8ad9a6b9d74c68055b35",
       "inputs": [
         {
           "type": "artifact",
@@ -4431,11 +4451,19 @@
         },
         {
           "type": "artifact",
-          "artifact_id": "phase1.110.primary_signature_handoff"
+          "artifact_id": "phase1.110.raw_input_inventory"
         },
         {
           "type": "artifact",
-          "artifact_id": "phase1.110.raw_input_inventory"
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
         }
       ]
     },
@@ -4449,8 +4477,8 @@
         "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
       },
       "shape": null,
-      "size_bytes": 13077,
-      "sha256": "be7930d5cc2f116babab12d60abf2d467655a05c0707c6e854dc34b229fe7967",
+      "size_bytes": 20462,
+      "sha256": "7ad9acf3c06b0b5925422f87d52369fecf901f7a8d6481efcd3d6b1278fe138d",
       "inputs": [
         {
           "type": "artifact",
@@ -4480,8 +4508,8 @@
         "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
       },
       "shape": null,
-      "size_bytes": 3616,
-      "sha256": "b2e1b59d56f495f97370a2dd769448cdf9bf525846b0793819b86d2973392cad",
+      "size_bytes": 916343,
+      "sha256": "f4c3a42c97a907ccf57e63124839fee83f7fd047c3fc61b1adc7a7f1d3946a8f",
       "inputs": [
         {
           "type": "artifact",
@@ -4494,6 +4522,50 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.700.benchmark_report"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.311.program_robustness_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.program_representation_fidelity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
         }
       ]
     },

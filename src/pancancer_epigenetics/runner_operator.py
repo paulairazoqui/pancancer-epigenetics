@@ -107,11 +107,12 @@ def basis(runner, number, attempt, stage):
     return {"preparation": prepared, "normalization_sha256": sha, "files": files}
 
 
-def require_approval(runner, number, attempt, stage):
+def require_approval(runner, number, attempt, stage, *, approvals=None):
     from pancancer_epigenetics.execution_runner import digest
 
     evidence = basis(runner, number, attempt, stage)
-    approval = runner.state["approvals"].get(f"{number}:{stage}")
+    records = runner.state["approvals"] if approvals is None else approvals
+    approval = records.get(f"{number}:{stage}")
     if not approval or approval["signature"] != digest(
         [attempt["id"], stage, evidence]
     ):
@@ -245,7 +246,7 @@ def record(runner, number, attempt, stage, session, native, kernel, directory=No
     )
 
 
-def verify_final(runner, number, attempt, kernel):
+def verify_final(runner, number, attempt, kernel, *, approvals=None):
     native = kernel["native_evidence"]
     session = kernel["session"]
     if number == "701":
@@ -273,7 +274,7 @@ def verify_final(runner, number, attempt, kernel):
                 "Notebook 800 closure used unapproved preparation or normalization evidence."
             )
     for stage in STAGES[number]:
-        require_approval(runner, number, attempt, stage)
+        require_approval(runner, number, attempt, stage, approvals=approvals)
     verify_stage_kernel(runner, number, attempt, last, session, kernel)
 
 

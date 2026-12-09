@@ -1,225 +1,29 @@
 # Phase 7 Analysis Contract
 
-The [prospective reconstruction amendment](#prospective-reconstruction-amendment-for-notebook-700)
-governs future Notebook 700 execution. Earlier workload-specific values and
-observations below record the historical run.
+## Scope and prerequisites
 
-## Lifecycle / execution status
+Notebook 110 provides the outcome-blind LINCS/CMap acquisition and audit
+handoff. It characterizes raw-resource integrity, GCTX and metadata
+concordance, lineage coverage, program representation, perturbagen coverage,
+replicate hierarchy, and chemical and annotation identities.
 
-This contract is established prospectively before Phase 7 perturbational
-connectivity results are inspected.
+Notebook 700 authenticates and prepares the Phase 7 inputs and completes the
+outcome-blind benchmark. Notebook 701 authenticates the four registered
+Notebook 700 handoffs and verifies its own outcome-blind calibration before
+observed connectivity. Notebook 702 reconciles chemical identity and produces
+compound-level summaries. Notebook 703 produces descriptive
+mechanism-of-action summaries.
 
-Notebook 110 — LINCS/CMap Acquisition and Audit — performed a restricted,
-outcome-blind prerequisite characterization stage before creation of this
-contract. That prerequisite stage was limited to:
-
-- raw-resource integrity and schema validation;
-- dimensional and identifier concordance between the Level 5 GCTX resource and
-  LINCS metadata;
-- tumor-cell-line and lineage annotation coverage;
-- frozen Phase 4 program representation fidelity in landmark, BING, and full
-  LINCS gene spaces;
-- outcome-blind primary perturbagen coverage;
-- replicate and condition hierarchy characterization;
-- perturbagen, structure, target, and mechanism-annotation identity audits; and
-- publication of stable frozen Phase 7 handoff artifacts.
-
-No program–perturbagen connectivity score, empirical-null p-value, multiplicity
-result, compound prioritization result, or mechanism-of-action aggregation
-result was inspected during notebook 110.
-
-Notebook 110 therefore serves as a prerequisite acquisition/audit and handoff
-stage. It must not be represented as a Phase 7 connectivity analysis or as
-having prospectively frozen decisions that were not yet made at that time.
-
-The scientific decisions in this contract were frozen after review of the
-outcome-blind notebook-110 handoff and before Phase 7 connectivity execution.
-
-A prospective operational-freeze addendum was established on 2026-09-28,
-before inspection of any Phase 7 connectivity result. That addendum freezes the
-query-null stratification, permutation coupling, competitive-null role,
-sequential Monte Carlo family and exceedance target, random-number generator,
-numerical policy, CMap-style sensitivity, perturbational diagnostics, artifact
-interfaces, and validation policy described below.
-
-A second prospective methodological amendment was established on 2026-09-28
-after an independent adversarial audit and before inspection of any Phase 7
-connectivity result. It clarifies the resistance-like orientation used for
-Phase 7 inference, the conditional-null assumption and interpretation,
-direction/evaluability handling, dependence-robust multiplicity control,
-sequential Monte Carlo boundary behavior, deterministic RNG consumption,
-chemical-identity edge cases, MoA deduplication, scientific result states, and
-benchmark requirements. Historical wording from the earlier addendum is
-retained for chronology where practical; the later amendment governs wherever
-the two differ.
-
-The final primary inferential simulation budget was resolved prospectively on
-2026-09-29 after the outcome-blind Notebook 700 benchmark and before inspection
-of any observed program–perturbagen connectivity, ranking, p-value, q-value, or
-compound result. The governing final value is `Bmax = 5,058,108`, selected by
-the statistical-resolution rule documented in the third amendment below.
-
-The original 24-hour projected-runtime ceiling and the historical
-`500000 -> 250000 -> 100000` candidate ladder are retained as audit history
-but no longer govern the final simulation budget.
-
-Once Phase 7 connectivity execution begins, primary program representation,
-connectivity definition, analytical hierarchy, empirical-null family,
-multiplicity family, sensitivity roles, chemical-identity rules, or
-interpretation thresholds must not be changed on the basis of whether they
-produce more favorable results.
-
-The authoritative executable records will be:
-
-- `700 — Program Signature Construction`;
-- `701 — Connectivity Analysis`;
-- `702 — Compound Prioritization`; and
-- `703 — Mechanism-of-Action Aggregation`.
-
----
-
-## Status
-
-Scientific design frozen prospectively.
-
-Phase 7 analytical execution has not begun.
-
-The 2026-09-28 operational package and post-audit methodological amendment are
-prospectively frozen. The 2026-09-29 outcome-blind computational amendment
-prospectively freezes the final primary Monte Carlo budget at
-`Bmax = 5,058,108` before inspection of observed connectivity. Notebook 701
-primary inferential execution becomes authorized only after Notebook 700 has
-persisted, registered, and passed QA for its four stable handoff artifacts.
-
-This contract defines the analytical decisions governing:
-
-- frozen consensus-program query representation;
-- primary signed connectivity;
-- lineage-aware aggregation;
-- empirical-null calibration;
-- multiplicity;
-- perturbational and representation sensitivities;
-- proliferation/stress contextual diagnostics;
-- perturbagen and chemical-structure handling;
-- compound-level prioritization boundaries; and
-- mechanism-of-action aggregation.
-
----
-
-## Operational freeze addendum — 2026-09-28
-
-This addendum was established before inspection of any Phase 7 connectivity
-result.
-
-It prospectively freezes the following operational decisions:
-
-1. gene-level perturbational dispersion is the unscaled median absolute
-   deviation (MAD) across the 362,036 frozen primary Level 5 signatures;
-2. null strata are defined as LINCS feature space
-   (`landmark` versus `best inferred`) × deterministic MAD decile;
-3. the primary conditional null has no arbitrary minimum query-gene count per
-   stratum;
-4. primary-null permutations are coupled across the three frozen consensus
-   programs by permuting each gene's complete three-program signed-weight vector
-   jointly within stratum;
-5. the competitive pseudo-program null is a descriptive robustness analysis
-   restricted prospectively to hypotheses with primary
-   `q_BY_global <= 0.05`; it uses 10,000 fixed pseudo-program draws and cannot
-   create or rescue primary support;
-6. primary Monte Carlo inference uses the truncated Besag–Clifford sequential
-   procedure with exceedance target `h = 20`;
-7. the historical candidate maximum-draw ladder was
-   `500000 -> 250000 -> 100000`; this operational rule is superseded by the
-   2026-09-29 prospective computational amendment, which fixes
-   `Bmax = 5,058,108` using a statistical-resolution criterion before observed
-   connectivity is inspected;
-8. randomization uses NumPy `PCG64DXSM` with
-   `SeedSequence(entropy=701, spawn_key=(namespace, replicate_id))`, where
-   namespace `1` is the primary conditional null and namespace `2` is the
-   competitive-null sensitivity; `replicate_id` is zero-based;
-9. source GCTX values may remain stored/read as `float32`, while dot products,
-   norms, cosine scores, WTCS calculations, medians, and inferential
-   aggregations are evaluated in `float64`;
-10. primary null extremeness is defined by
-    `null_score <= observed_score` for the one-sided negative tail;
-11. primary Monte Carlo outputs are termed
-    `conditional randomization p-values` and are interpreted only relative to
-    the prospectively specified conditional pseudo-program null;
-12. the CMap-style sensitivity uses fixed 150-gene up and 150-gene down sets
-    selected by frozen Phase 4 BING weights, then treats membership as
-    directional but unweighted and reports raw WTCS only;
-13. perturbational amplitude/reproducibility context uses the provider-defined
-    LINCS `tas`, `ss_ngene`, and `cc_q75` fields; no project-defined BING
-    RMS metric is added;
-14. proliferation/stress diagnostics use only the five prospectively frozen
-    Hallmark sets and a transparent mean signed Level 5 z-score over available
-    BING genes;
-15. stable Phase 7 artifact namespaces and roles are frozen below, while
-    transient null batches and matrix chunks are not registry artifacts; and
-16. structural identities are validated exactly, whereas floating-point
-    algorithms are validated against small independent `float64` reference
-    implementations using method-specific tolerances.
-
-This addendum does not change the scientific estimand or reopen any frozen
-upstream object.
-
-Specific clauses concerning multiplicity, RNG consumption, direction, and
-interpretation are superseded by the later post-audit amendment below.
-
----
-
-## Post-audit methodological amendment — 2026-09-28
-
-This amendment was established after an independent adversarial review of the
-frozen Phase 7 contract and before inspection of any Phase 7 perturbational
-connectivity result.
-
-It does not reopen the frozen Phase 4 program weights or the notebook-110
-perturbational universe. It prospectively resolves additional inferential and
-operational ambiguities identified during review.
-
-The governing changes are:
-
-1. Phase 7 preserves the frozen Phase 4 program orientation but separately
-   derives a fixed `resistance_like_orientation_multiplier` from frozen
-   upstream Phase 3/4 evidence before LINCS connectivity is inspected;
-2. primary inferential direction is defined on the resulting
-   resistance-like-oriented connectivity, not on the arbitrary positive pole of
-   the Phase 4 consensus representation;
-3. the conditional randomization test is explicitly interpreted under a
-   working within-stratum exchangeability assumption for gene-to-weight-vector
-   assignment; MAD matching does not prove that assumption;
-4. non-inverse and not-evaluable hypotheses remain in the complete 23,742-test
-   family with multiplicity input equal to 1;
-5. global Benjamini–Yekutieli adjustment at `q_BY <= 0.05` is the primary
-   inferential gate; global BH is retained as nominal exploratory context;
-6. the Besag–Clifford branch `p = h/L` applies whenever the twentieth
-   exceedance is reached, including exactly at `L = Bmax`; the
-   `(g + 1)/(Bmax + 1)` branch applies only when `g < h`;
-7. permutation draws are sampled with replacement from the allowed permutation
-   space; repeated and identity permutations are permitted;
-8. random streams are assigned at namespace × replicate × stratum level so that
-   batching, parallelism, or the current active-hypothesis set cannot alter a
-   pseudo-program replicate;
-9. chemical reconciliation cannot bridge incompatible full InChIKeys through a
-   fallback SMILES and unknown structures cannot collapse into one shared
-   chemical entity;
-10. MoA summaries receive one descriptive contribution per exact structure,
-    after preserving within-structure `pert_id` heterogeneity; and
-11. scientific statuses, inferential fields, benchmark outputs, and provenance
-    requirements are frozen before connectivity inspection.
-
-The amendment narrows interpretation where needed. It does not convert
-conditional randomization support into evidence of a universal biological null,
-causal mechanism, therapeutic efficacy, or therapeutic reversal.
-
----
+Freeze program representation, connectivity and aggregation, the empirical-null
+and multiplicity families, sensitivity roles, chemical-identity rules, and
+interpretation thresholds before observed connectivity. Each producer requires
+its own execution and publication authorization.
 
 ## Purpose
 
 Phase 7 evaluates whether perturbational signatures in the audited LINCS/CMap
 resource show computational opposition to the prospectively oriented
-resistance-like-associated poles of the three frozen Phase 4 cross-system
+resistance-like-associated poles of the frozen Phase 4 cross-system
 consensus transcriptomic programs.
 
 The phase is designed to generate conservative perturbational hypotheses while
@@ -288,11 +92,8 @@ selection, orientation, or eligibility.
 
 ## Frozen consensus transcriptomic programs
 
-The Phase 7 program universe is restricted to:
-
-- `CONSENSUS_TX_01`;
-- `CONSENSUS_TX_02`; and
-- `CONSENSUS_TX_03`.
+The authenticated Phase 4 consensus-program catalog defines Phase 7 program
+membership and order.
 
 Their frozen signed gene weights are inherited from:
 
@@ -345,10 +146,8 @@ Level 5 `trt_cp` universe satisfying all of the following:
 - at least 5 unique tumor cell lines per perturbagen; and
 - at least 4 unique annotated lineages per perturbagen.
 
-The authoritative frozen primary universe contains:
-
-- 362,036 Level 5 perturbational signatures; and
-- 7,914 perturbagens.
+The registered signature and perturbagen-coverage handoffs define the
+authoritative signature and perturbagen membership.
 
 No perturbagen may be added to or removed from this primary universe according
 to observed Phase 7 connectivity.
@@ -371,15 +170,9 @@ failed primary result.
 Notebook 110 established BING as the primary Phase 7 representation space using
 outcome-blind fidelity to the frozen Phase 4 program weights.
 
-For each frozen program:
-
-- 2,389 Phase 4 genes are present in the original frozen representation;
-- 1,769 have exact LINCS representation;
-- 1,495 are represented in BING; and
-- 90 are landmark genes.
-
-The 1,495-gene BING representation is the primary query representation. It
-contains 90 landmark genes and 1,405 best-inferred genes per frozen program.
+The authenticated BING handoff supplies each program's exact BING gene support,
+including landmark and best-inferred genes. Record support counts against the
+provider axes.
 
 Outcome-blind algebraic fidelity of this projection supports representation
 choice but does not biologically validate each inferred gene or eliminate
@@ -388,8 +181,8 @@ platform-specific limitations.
 The landmark-only representation is a prespecified sensitivity and must not
 replace or rescue the BING primary analysis.
 
-The lower negative-arm retention observed for `CONSENSUS_TX_03` in BING is a
-frozen representation limitation and must remain visible in interpretation.
+Carry program-specific representation limitations, including reduced retention
+of either signed arm, into interpretation.
 
 ---
 
@@ -398,7 +191,7 @@ frozen representation limitation and must remain visible in interpretation.
 The primary program query is continuous, signed, and weighted.
 
 For each program, the authoritative Phase 4 weights are restricted to its
-frozen 1,495-gene BING support.
+frozen BING support.
 
 Phase 7 must not:
 
@@ -436,20 +229,11 @@ The authoritative frozen source is
 `orientation_multiplier` used to align the cell-line program to the tumor RNA
 axis.
 
-The resulting multipliers are:
-
-| Consensus program | Phase 3 source | Phase 4 orientation multiplier | Frozen lineage-adjusted rho | Phase 3 robustness context | resistance-like multiplier |
-|---|---|---:|---:|---|---:|
-| `CONSENSUS_TX_01` | `ICA_PROGRAM_09` | +1 | -0.038606 | `CONTEXT_SENSITIVE_CANDIDATE` | -1 |
-| `CONSENSUS_TX_02` | `ICA_PROGRAM_29` | -1 | -0.097379 | `ROBUSTNESS_SUPPORTED_CANDIDATE` | +1 |
-| `CONSENSUS_TX_03` | `ICA_PROGRAM_13` | -1 | -0.136528 | `ROBUSTNESS_SUPPORTED_CANDIDATE` | +1 |
-
-These values orient Phase 7 inference only. They do not alter, overwrite, or
-re-publish the frozen Phase 4 gene weights.
-
-The TX01 resistance-like association is explicitly context-sensitive and
-attenuated after lineage adjustment. That limitation must propagate to any
-Phase 7 interpretation involving TX01.
+Record each derived multiplier with the source lineage-adjusted rho and
+robustness context. Propagate context sensitivity, attenuation after lineage
+adjustment, and other confounding evidence into interpretation of that program.
+Apply the multiplier to Phase 7 connectivity while preserving the published
+Phase 4 weights.
 
 The resistance-like orientation is derived from internal post-selection Phase 3
 association evidence. It is not independent validation and does not convert the
@@ -489,10 +273,9 @@ and perturbagen-level summaries.
 A more-negative `C_RL` indicates stronger computational opposition to the
 upstream resistance-like-associated pole.
 
-For `CONSENSUS_TX_01`, because its multiplier is -1, a positive raw cosine
-corresponds to negative resistance-like-oriented connectivity. For
-`CONSENSUS_TX_02` and `CONSENSUS_TX_03`, raw and resistance-like-oriented
-signs are the same.
+For a program with multiplier −1, positive raw connectivity becomes negative
+resistance-like-oriented connectivity. The directions agree when the
+multiplier is +1.
 
 Both `C_raw` and `C_RL` must be retained in stable outputs.
 
@@ -585,7 +368,7 @@ Primary empirical calibration uses a conditional pseudo-program null.
 
 For each frozen program, the primary null:
 
-- retains the exact 1,495-gene BING support;
+- retains the exact BING support;
 - retains the observed LINCS perturbational data for those genes;
 - retains the complete set of frozen signed program weights;
 - retains the number of positive and negative weights;
@@ -600,7 +383,7 @@ negative resistance-like-oriented connectivity than assignments allowed by the
 prospectively specified randomization mechanism.
 
 The working null assumption is within-stratum exchangeability of the assignment
-of complete three-program signed-weight vectors to genes.
+of complete signed-weight vectors across programs to genes.
 
 The `feature_space × MAD_decile` matching improves comparability but does not
 prove this exchangeability assumption and does not control every possible
@@ -632,7 +415,7 @@ At minimum the stratification must preserve:
 - a prospectively frozen measure of gene-level perturbational dispersion.
 
 Perturbational dispersion is defined for every BING gene as the unscaled
-median absolute deviation across the 362,036 frozen primary Level 5 signatures:
+median absolute deviation across all authenticated primary Level 5 signatures:
 
 ```text
 MAD[g] = median_s( abs(z[s,g] - median_s(z[s,g])) )
@@ -667,10 +450,9 @@ The primary conditional null imposes no arbitrary minimum number of query genes
 per stratum. If a stratum contains only one query gene, that gene's weight
 vector remains fixed for that stratum in that null replicate.
 
-The three frozen program weights associated with one gene are treated as one
-three-component signed-weight vector. Within each
-`feature_space × MAD_decile` stratum, the same permutation of gene rows is
-applied jointly to all three programs.
+Treat the frozen weights associated with one gene as one signed-weight
+vector in catalog order. Within each `feature_space × MAD_decile` stratum, apply
+the same permutation of gene rows jointly to all programs.
 
 Thus the primary null preserves:
 
@@ -714,7 +496,7 @@ The competitive sensitivity is restricted prospectively to
 `q_BY_global <= 0.05`.
 
 For each program, pseudo-program membership is sampled from the broader BING
-space after excluding the program's real 1,495-gene BING support.
+space after excluding the program's real BING support.
 
 Replacement genes must match the query requirement within the same:
 
@@ -790,7 +572,7 @@ If either coverage requirement is no longer satisfied:
 - `evaluability_status = NOT_EVALUABLE`;
 - the raw conditional p-value is absent;
 - `p_for_multiplicity = 1`; and
-- the hypothesis remains one of the 23,742 members of the global family.
+- the hypothesis remains a member of the global family.
 
 For an otherwise evaluable hypothesis with final
 `C_RL >= 0`, the observed direction does not support the prespecified inverse
@@ -861,15 +643,10 @@ batch must never replace that stopping position.
 No stopping criterion based on provisional BY values, BH values, rankings,
 compound identities, or result favorability is permitted.
 
-The final prospectively frozen simulation budget is:
-
-```text
-Bmax = 5,058,108
-```
-
-This value is governed by the 2026-09-29 computational-resolution amendment.
-The earlier `500000 -> 250000 -> 100000` ladder is retained only as historical
-benchmark context and no longer governs execution.
+For the complete primary family of size `m`, let `H_m = sum(1 / i)` for
+`i = 1, ..., m`. Set `Bmax = ceil(m H_m / q) - 1` at `q = 0.05`. Verify
+that `1 / (Bmax + 1)` reaches the global BY rank-1 threshold and that
+`1 / Bmax` exceeds it.
 
 Randomization uses NumPy `PCG64DXSM` with independent deterministic
 substreams:
@@ -894,7 +671,7 @@ Gene order, feature-space order, stratum order, program order, replicate order,
 and the deterministic mapping from each independently seeded NumPy generator to
 its within-stratum uniform permutation must be frozen in Notebook 700 metadata
 before observed connectivity is computed. The governing implementation uses
-NumPy `Generator.permutation` as prospectively amended on 2026-09-29.
+NumPy `Generator.permutation`.
 
 Random streams must not depend on:
 
@@ -922,11 +699,9 @@ rule after observed results are inspected.
 
 # Primary hypothesis family and multiplicity
 
-The primary hypothesis family contains:
-
-```text
-3 programs × 7,914 perturbagens = 23,742 hypotheses
-```
+The primary hypothesis family is the Cartesian product of the authenticated
+catalog and the perturbagens shared by the primary signature and coverage
+handoffs.
 
 Every frozen `program × pert_id` pair remains in this family regardless of
 direction or evaluability.
@@ -940,8 +715,8 @@ p_for_multiplicity =
 ```
 
 The primary inferential multiplicity procedure is global
-Benjamini–Yekutieli adjustment across all 23,742
-`p_for_multiplicity` values.
+Benjamini–Yekutieli adjustment across every `p_for_multiplicity` value in the
+complete primary family.
 
 The primary support criterion is:
 
@@ -949,7 +724,7 @@ The primary support criterion is:
 q_BY_global <= 0.05
 ```
 
-BY is used because the dependence structure among the 23,742 hypotheses is
+BY is used because the dependence structure among the primary hypotheses is
 complex and no independence or PRDS condition is claimed for these p-values.
 
 The dependence-robust FDR interpretation remains conditional on the marginal
@@ -1630,73 +1405,32 @@ because they were computed.
 
 ---
 
-# Remaining operational freeze before notebook 701 inference
+# Outcome-blind benchmark and resource evidence
 
-Notebook 700 is authorized to begin outcome-blind preparatory work.
+Before measuring any workload, Notebook 700 persists and verifies a run-scoped
+resource envelope bound to the execution specification. Record the host, CPU
+and core counts, GPU and usable VRAM if used, physical RAM, BLAS and threading
+configuration, exact software versions, resource limits, and checkpoint and
+restart policy. Enforce a 12 GiB process working-set limit and a 64 GiB
+run-owned temporary-storage limit. Check free space separately.
 
-Notebook 701 observed primary connectivity remains blocked until the final
-simulation budget is prospectively resolved.
+Use RNG namespace `3` without computing or exposing observed
+program–perturbagen connectivity. Exercise the complete active family, the
+prespecified reduced and sparse workload fractions, matched scalar and batched
+scoring, and checkpoint replacement and restart. Order workloads by descending
+signature burden, ascending perturbagen ID, and authoritative program order.
+Measure GCTX access and I/O, permutation generation, scoring and aggregation,
+synthetic exceedance counting and active-state updates, checkpoint I/O, and
+peak memory.
 
-Before any benchmark timing is measured, Notebook 700 must persist the
-benchmark resource envelope containing at minimum:
-
-- execution-host identifier;
-- CPU model and logical/physical core count;
-- GPU model and usable VRAM, if used;
-- physical RAM and maximum RAM allowed for the benchmark;
-- BLAS/threading configuration;
-- maximum benchmark/projection wall-clock budget;
-- temporary-storage allowance;
-- checkpoint/restart policy; and
-- exact software/environment versions.
-
-Those values may reflect the available execution host, but they must be written
-before timing results are produced.
-
-The benchmark must use namespace `3` and must not compute or expose observed
-program–perturbagen connectivity for the real frozen programs.
-
-It must measure or conservatively project the actual execution path, including:
-
-- GCTX access and I/O;
-- null permutation generation;
-- score calculation;
-- signature → condition → dose/time → cell-line → lineage → perturbagen
-  aggregation;
-- exceedance counting;
-- active-hypothesis bookkeeping;
-- checkpoint I/O; and
-- peak memory.
-
-At minimum, benchmark cases must include:
-
-1. a maximum-active-set case in which all 23,742 hypotheses remain active over
-   the measured benchmark block;
-2. prespecified reduced-active-set cases to verify expected scaling; and
-3. restart/checkpoint validation.
-
-The historical benchmark initially evaluated the frozen operational ladder
-`500000 -> 250000 -> 100000` against the pre-written resource envelope.
-Those projections remain part of the benchmark record.
-
-Before observed connectivity was inspected, the 2026-09-29 prospective
-computational-resolution amendment superseded the runtime-based selection rule.
-The governing final value is `Bmax = 5,058,108`, chosen by the BY rank-1
-Monte Carlo resolution criterion specified above.
-
-The original 24-hour ceiling is therefore retained as an operational planning
-target rather than an inferential eligibility gate. Computational
-implementation may be optimized, batched, checkpointed, resumed, or moved to a
-different execution host only if the frozen scientific procedure and
-deterministic RNG mapping remain unchanged.
-
-The benchmark report must retain the historical candidate-specific projected
-runtime, peak memory, I/O assumptions, and corresponding Monte Carlo resolution,
-together with the superseding final statistical-resolution decision.
-
-The finite resolution of `Bmax = 5,058,108`, including its relationship to
-the global BY rank-1 threshold, must be explicitly recorded before Notebook 701
-begins.
+Report measured elapsed time for each workload and the complete benchmark,
+along with the accounting assumptions for any runtime projections. Timing
+evidence must be finite, nonnegative, and internally consistent. Accepted
+evidence requires complete workloads, verified checkpoint and restart results,
+resource compliance, and matching scientific, numerical, provenance, and
+integrity checks. Execution duration does not determine acceptance or the
+Monte Carlo budget. Record the budget and its attainable Monte Carlo
+resolution before observed connectivity.
 
 ## Deterministic implementation validation
 
@@ -1761,7 +1495,7 @@ Phase 7 will be considered analytically complete when:
 7. the equal-lineage primary aggregation is applied exactly as specified;
 8. the conditional fixed-support empirical null is executed under frozen
    stratification and Monte Carlo rules;
-9. all 23,742 primary hypotheses are represented, including null and
+9. all hypotheses in the primary family are represented, including null and
    not-evaluable states where applicable;
 10. global BY FDR is applied as the primary inferential multiplicity procedure
     and global BH is retained only as nominal exploratory context;
@@ -1784,14 +1518,7 @@ compound, a recurrent mechanism, or a perturbational hypothesis suitable for
 experimental follow-up.
 
 
-## Prospective reconstruction amendment for Notebook 700
-
-This amendment governs future authorized Phase 7 reconstruction. The
-2026-09-28 operational and methodological amendments and the 2026-09-29
-statistical-resolution decision retain their scientific rules. Their observed
-workloads, program identities, support counts, and numerical budget describe
-the historical run. Neither this amendment nor a pending specification
-authorizes reconstruction, publication, or inference.
+## Notebook 700 execution specification
 
 - Authenticate the Notebook 401 catalog and gene weights, the Notebook 311
   robustness summary, and the six Notebook 110 artifacts used by Notebook 700.
@@ -1830,26 +1557,10 @@ authorizes reconstruction, publication, or inference.
   h = 20, the exact stopping replicate, positive p-values, and the h/L
   branch when the twentieth exceedance occurs at Bmax. Preserve all other
   inference, interpretation, eligibility, and sensitivity rules.
-- The historical three programs, their source and orientation table above,
-  4,485 query rows, 1,495 BING genes per program, 90 landmark genes per
-  program, 362,036 signatures, 7,914 perturbagens, and 23,742 hypotheses
-  describe the earlier inputs. The historical 5,058,108 budget is reproduced
-  by the governing rule at m = 23,742. These historical values are superseded
-  as operative literals. The 24-hour planning ceiling, candidate ladder,
-  resource envelope, active-set and sparse-tail manifests, benchmark
-  measurements, restart evidence, and statistical-amendment file remain
-  historical evidence.
-- Freeze the versioned execution specification before benchmark timing and
-  before any observed connectivity. Persist and verify the current resource
-  envelope in run-scoped storage before measuring any benchmark workload.
-  Derive active and sparse benchmark cases
-  by descending signature burden, ascending perturbagen ID, and authoritative
-  program order, using the existing workload fractions with integer ceilings.
-  Measure runtime, memory, I/O, and checkpoint and restart behavior for the
-  current workload. Record the current implementation and environment. Use
-  new run storage or authenticated specification-scoped state. Historical,
-  incomplete, or incompatible benchmark and checkpoint state cannot establish
-  current completion.
+- Bind the workload specification and reference validation to the current
+  implementation and environment. Use new run storage or authenticated
+  specification-scoped state. Current completion requires complete, compatible
+  benchmark and checkpoint evidence.
 - Candidate preparation and persistence are separate steps. Publication
   requires explicit authorization and successful current outcome-blind
   benchmark QA. Authenticate the four historical outputs, stage and reread

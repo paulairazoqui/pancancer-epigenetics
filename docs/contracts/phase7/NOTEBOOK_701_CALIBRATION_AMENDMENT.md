@@ -1,9 +1,8 @@
-# Prospective Notebook 701 execution-path calibration amendment
+# Notebook 701 execution-path calibration
 
-This clarification supplements the Phase 7 Analysis Contract for Notebook 701.
 The Notebook 700 schema-v2 handoff and its completed outcome-blind benchmark
-remain mandatory upstream prerequisites. The Notebook 700 contract and
-fingerprint remain the authority for the scientific procedure.
+are mandatory prerequisites. The Phase 7 Analysis Contract and authenticated
+Notebook 700 execution specification govern the scientific procedure.
 
 Before observed connectivity, Notebook 701 also requires a completed
 outcome-blind calibration of its own production execution path. Persist and
@@ -11,8 +10,9 @@ verify an isolated run envelope before measuring cache preparation or scoring.
 Bind the envelope and completion evidence to the authenticated Notebook 700
 execution and workload, the Notebook 701 implementation and inputs, the
 ordered axes, and the actual execution environment. Use the authority's
-resource limits, active and sparse workload definitions, batch coordinates,
-and namespace 3. Determine signature evaluability from authenticated values
+12 GiB process working-set and 64 GiB run-owned temporary-storage limits,
+active and sparse workload definitions, batch coordinates, and namespace 3.
+Determine signature evaluability from authenticated values
 on the required support before scoring any benchmark pseudo-program.
 
 Measure matched scalar and batched runs of the production cosine and masked
@@ -23,18 +23,19 @@ exact score and exceedance traces. The synthetic thresholds cycle through
 keeps its false comparison and takes a finite placeholder solely for timing
 active-state updates at the planned workload size. In the authority's batch
 case, interrupt at the halfway replicate boundary and resume using the
-production checkpoint reader and replacement path. Record elapsed time,
-sampled process working set, process I/O counters and run-owned storage.
-These measurements characterize the planned workload on the named host.
+production checkpoint reader and replacement path. Record total and
+per-workload elapsed time, sampled process working set, process I/O counters
+and run-owned storage. Timing measurements must be finite, nonnegative, and
+consistent with the total calibration duration. Execution duration does not
+determine acceptance.
 Sampling can miss short resource peaks, and cached I/O and real active-set
 trajectories can differ from the calibration workloads.
 
 Use separate authorization for calibration and observed scoring. An observed
-run may consume previously verified compatible calibration evidence. Missing,
-incomplete, incompatible or out-of-budget evidence blocks observed
-connectivity. Resource insufficiency leaves Bmax, h, the hypothesis family and
-the scientific procedure unchanged. This clarification authorizes no runs or
-publication.
+run may consume previously verified compatible calibration evidence.
+Observed connectivity requires complete, authenticated evidence, exact
+reference and restart agreement, and compliance with the memory and
+storage limits.
 
 Notebook 701 reads authorization from the runtime environment so authorizing a
 run does not alter the notebook-source fingerprint. Set

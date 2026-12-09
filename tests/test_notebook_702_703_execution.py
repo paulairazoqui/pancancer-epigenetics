@@ -2,11 +2,13 @@ import hashlib
 import json
 from pathlib import Path
 from shutil import copyfile
+from time import perf_counter
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from pancancer_epigenetics import phase7_calibration as calibration
 from pancancer_epigenetics import phase7_downstream as downstream
 from pancancer_epigenetics import phase7_downstream_publication as publication
 from pancancer_epigenetics import phase7_execution as upstream
@@ -229,7 +231,16 @@ def test_701_diagnostic_retention_requires_compatible_provenance(
 
 
 @pytest.mark.parametrize("ids", [("Z",), ("Z", "A"), ("Z", "M", "A")])
-def test_actual_701_702_703_publications(fixture_factory, ids):
+def test_actual_701_702_703_publications(fixture_factory, monkeypatch, ids):
+    elapsed = {1: 4 * 3600, 2: 86400, 3: 5 * 86400}[len(ids)]
+    offsets = iter([0])
+
+    class CalibrationClock:
+        @staticmethod
+        def perf_counter():
+            return perf_counter() + next(offsets, elapsed)
+
+    monkeypatch.setattr(calibration, "time", CalibrationClock())
     fixture, e701 = prepare(
         fixture_factory, ids, losses=len(ids) == 2, all_missing=len(ids) == 1
     )
@@ -242,6 +253,10 @@ def test_actual_701_702_703_publications(fixture_factory, ids):
         downstream.load_703(fixture.root, registry_path)
     e702 = execute(702, fixture, publish=True)
     e703 = execute(703, fixture, publish=True)
+    data, *_ = downstream.load_702(fixture.root, registry_path)
+    attestation = data[downstream.METADATA_701]["outcome_blind_calibration"]
+    assert attestation == e701["calibration_evidence"]
+    assert attestation["total_elapsed_seconds"] >= elapsed
     assert e702["PROGRAM_IDS"] == e703["PROGRAM_IDS"] == list(ids)
     assert set(e702["published_entries"]) == set(downstream.OUTPUT_IDS[702])
     assert set(e703["published_entries"]) == set(downstream.OUTPUT_IDS[703])

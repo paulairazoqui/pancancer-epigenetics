@@ -1,8 +1,7 @@
-## Prospective registered interfaces for Notebooks 702 and 703
+## Registered interfaces for Notebooks 702 and 703
 
-This interface clarifies implementation and closure under the Phase 7 Analysis
-Contract and the Notebook 701 calibration amendment. It authorizes no analysis
-or publication. The governing Phase 7 contract retains its approved fingerprint.
+The Phase 7 Analysis Contract and Notebook 701 calibration procedure govern
+the authenticated execution and closure evidence.
 
 Notebook 702 authenticates the registered Notebook 701 primary CSV, sensitivity
 and diagnostic Parquet files, analysis metadata, and Notebook 110 compound
@@ -10,9 +9,11 @@ annotation CSV. It checks Notebook 701's validated schema-v2 closure and
 execution fingerprint, including its program and perturbagen axes, ordered
 primary family, output identities, upstream declarations and completed
 calibration attestation. Notebook 701 authenticates its run-scoped calibration
-files. Its downstream consumers use the attestation in the authenticated
-analysis metadata. The registered lineage table's declaration and identity
-are checked through that metadata because Notebook 702 consumes no lineage
+files. Downstream consumers verify the attestation in the authenticated
+analysis metadata against the 12 GiB RAM and 64 GiB temporary-storage
+specification. They check that the reported timings are finite, nonnegative,
+and consistent with the total. They check the registered lineage table's
+declaration and identity through that metadata because Notebook 702 consumes no lineage
 table values. Notebook 401 program definitions are inherited through Notebook
 701. Notebook 702 uses round-trip CSV parsing with explicit identifier and
 empty-field handling.

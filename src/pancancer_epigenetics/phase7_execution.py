@@ -6,6 +6,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, localcontext
 from fractions import Fraction
@@ -36,7 +37,7 @@ NOTEBOOK_PATH = (
     "700_program_signature_construction.ipynb"
 )
 CONTRACT_PATH = "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md"
-AMENDMENT = "Prospective reconstruction amendment for Notebook 700"
+AMENDMENT = "Notebook 700 execution specification"
 CATALOG_ID = "phase4.401.consensus_transcriptomic_program_catalog"
 WEIGHTS_ID = "phase4.401.consensus_transcriptomic_gene_weights"
 ROBUSTNESS_ID = "phase3.311.program_robustness_summary"
@@ -103,6 +104,16 @@ RNG_NAMESPACES = {
 }
 PRIMARY_BY_Q = Decimal("0.05")
 SEQUENTIAL_EXCEEDANCE_TARGET = 20
+BENCHMARK_RESOURCE_LIMITS = {
+    "maximum_ram_gib": 12.0,
+    "maximum_temporary_storage_gib": 64.0,
+}
+
+
+def valid_elapsed_seconds(value):
+    return (type(value) is int or type(value) is float and math.isfinite(value)) and (
+        value >= 0
+    )
 
 
 def canonical_json(value):

@@ -2,15 +2,15 @@
 
 Run the four producers in order, 700 → 701 → 702 → 703. Each notebook
 requires its existing execution and publication approvals. Notebook 700
-requires the current outcome-blind benchmark. Notebook 701 uses its
+requires a complete and authenticated outcome-blind benchmark. Notebook 701 uses its
 separate calibration and inference controls and its authenticated run
 state. Resolve checkpoint compatibility separately from stable artifact
 publication.
 
-This procedure governs the operational handling of prior outputs for all
-four producers, including the historical-output step in the Notebook 700
-reconstruction amendment. The governing scientific contract and calibration
-amendment retain their approved fingerprints.
+Authenticate the scientific contract, execution specification, and applicable
+calibration evidence. Check timing evidence for measurement validity and
+consistency and verify compliance with the memory and storage limits.
+Execution duration does not determine publication eligibility.
 
 Each producer checks the registry declarations against its approved output
 set. Publication may advance a legacy dependency list to the corresponding

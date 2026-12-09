@@ -24,7 +24,7 @@ from jupyter_client import KernelManager
 from nbclient import NotebookClient
 from nbclient.exceptions import CellExecutionError
 
-from pancancer_epigenetics import runner_operator
+from pancancer_epigenetics import runner_operator, runner_publication, runner_recovery
 from pancancer_epigenetics.phase2_reconstruction import Reconstruction
 from pancancer_epigenetics.phase7_publication import require_clear
 from pancancer_epigenetics.utils.artifact_registry import (
@@ -94,6 +94,42 @@ def read_notebook(path):
         if isinstance(cell["source"], list):
             cell["source"] = "".join(cell["source"])
     return nbformat.from_dict(doc)
+
+
+def transfer_cell_ids(notebook_path, cells, executed):
+    """Retain original IDs, then fill gaps from the aligned execution."""
+
+    def valid(cell_id):
+        return isinstance(cell_id, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", cell_id)
+
+    used = set()
+    missing = []
+    for index, cell in enumerate(cells):
+        cell_id = cell.get("id")
+        if valid(cell_id) and cell_id not in used:
+            used.add(cell_id)
+        else:
+            missing.append(index)
+
+    unassigned = []
+    for index in missing:
+        cell_id = executed[index].get("id")
+        if valid(cell_id) and cell_id not in used:
+            cells[index]["id"] = cell_id
+            used.add(cell_id)
+        else:
+            unassigned.append(index)
+
+    for index in unassigned:
+        cell = cells[index]
+        seed = [notebook_path, index, cell["cell_type"], cell["source"]]
+        nonce = 0
+        cell_id = digest([seed, nonce])[:32]
+        while cell_id in used:
+            nonce += 1
+            cell_id = digest([seed, nonce])[:32]
+        cell["id"] = cell_id
+        used.add(cell_id)
 
 
 class VenvKernelManager(KernelManager):
@@ -446,7 +482,7 @@ class Runner:
             "session": session,
         }
 
-    def verify_kernel(self, number, attempt, kernel, *, closure=False):
+    def verify_kernel(self, number, attempt, kernel, *, closure=False, approvals=None):
         expected = attempt["prepared"]["settings"]
         for field in ("python", "versions", "environment"):
             if kernel[field] != expected[field]:
@@ -469,7 +505,9 @@ class Runner:
                     "Notebook 205 closure did not identify the native owner-approved decision."
                 )
         if closure and number in runner_operator.STAGES:
-            runner_operator.verify_final(self, number, attempt, kernel)
+            runner_operator.verify_final(
+                self, number, attempt, kernel, approvals=approvals
+            )
 
     def prepare(self, number, graph, artifacts, raw):
         doc = read_notebook(self.root / self.paths[number])
@@ -530,7 +568,7 @@ class Runner:
                 self.save()
         return invalidated
 
-    def wait_gate(self, number, row, label, signature, evidence=None):
+    def wait_gate(self, number, row, label, signature, evidence=None, *, persist=True):
         gate = f"{number}:{label}"
         if self.state["approvals"].get(gate, {}).get("signature") == signature:
             if row.get("gate", {}).get("id") == gate:
@@ -544,7 +582,8 @@ class Runner:
         )
         if evidence is not None:
             row["gate"]["evidence"] = evidence
-        self.save()
+        if persist:
+            self.save()
         return True
 
     def operator_pending(self, number, row, attempt):
@@ -686,7 +725,7 @@ class Runner:
         if error is not None:
             attempt["error"] = str(error)
 
-    def accept(self, number, row, doc, attempt):
+    def verified_execution(self, number, doc, attempt):
         executed = read_notebook(self.directory / attempt["notebook"])
         expected = self.notebook_for_attempt(number, doc, attempt).cells
         if len(expected) != len(executed.cells) or any(
@@ -711,38 +750,79 @@ class Runner:
                 )
             if cell.cell_type == "code" and cell.source.strip():
                 counts.append(cell.execution_count)
-        if counts != sorted(set(counts)):
+        if any(type(count) is not int or count < 1 for count in counts) or counts != sorted(
+            set(counts)
+        ):
             raise ValueError(
                 "Run the issued code cells in order before capturing closure."
             )
+        return executed
+
+    def verify_closure(self, number, graph, attempt, *, approvals=None):
         captured = read_json(self.directory / attempt["closure"])
         if captured["attempt"] != attempt["id"] or captured["number"] != number:
             raise ValueError(
                 "Closure receipt belongs to a different execution attempt."
             )
-        self.verify_kernel(number, attempt, captured["kernel"], closure=True)
-        artifacts, raw = self.registries()
-        graph = self.graph(artifacts)
-        attempt["extra_paths"] = captured["extra_paths"]
-        current = self.outputs(number, graph, attempt)
+        preparation_digest = digest(attempt["prepared"])
+        if captured.get("prepared_sha256", preparation_digest) != preparation_digest:
+            raise ValueError("Closure receipt identifies a different preparation.")
+        if not (
+            attempt["started_unix"] <= runner_recovery.timestamp(captured["at"]) <= time()
+        ):
+            raise ValueError("Closure receipt timestamp is outside the attempt.")
+        self.verify_kernel(
+            number, attempt, captured["kernel"], closure=True, approvals=approvals
+        )
+        self.verify_native_paths(number, attempt, captured["extra_paths"])
+        current = self.outputs(
+            number, graph, {**attempt, "extra_paths": captured["extra_paths"]}
+        )
         if captured["outputs"] != current:
             raise ValueError(
                 "Outputs changed after the execution closure was captured."
             )
-        _, prepared = self.prepare(number, graph, artifacts, raw)
-        baseline = attempt["prepared"]
+        return captured, current
+
+    def verify_native_paths(self, number, attempt, paths):
         if (
-            baseline["code"] != prepared["code"]
-            or baseline["settings"] != prepared["settings"]
+            not isinstance(paths, list)
+            or any(not isinstance(path, str) for path in paths)
+            or paths != sorted(set(paths))
         ):
-            raise ValueError("Code or runner settings changed during the attempt.")
-        for family in baseline["inputs"]:
-            if any(
-                prepared["inputs"][family].get(k) != v
-                for k, v in baseline["inputs"][family].items()
-            ):
-                raise ValueError("Input identities changed during the attempt.")
-        saved = read_notebook(self.root / self.paths[number])
+            raise ValueError("Closure receipt has invalid native evidence paths.")
+        if number in {"700", "703"} and paths:
+            raise ValueError("Unexpected extra native evidence in the closure receipt.")
+        if (
+            number == "701"
+            and self.spec(number).get("fresh_evidence")
+            and set(paths)
+            != set(runner_operator.read_receipt(self, attempt, "calibration")["files"])
+        ):
+            raise ValueError("Closure receipt differs from the authorized calibration files.")
+        if self.spec(number).get("fresh_evidence") and (
+            not paths
+            or any(
+                (self.root / path).stat().st_mtime < attempt["started_unix"]
+                for path in paths
+            )
+        ):
+            raise ValueError("The native evidence must be generated during this attempt.")
+
+    def validate_preparation(
+        self, number, attempt, artifacts, raw, graph, *, closure=None, approvals=None
+    ):
+        _, prepared = self.prepare(number, graph, artifacts, raw)
+        records = self.state["approvals"] if approvals is None else approvals
+        archive = runner_publication.validate(
+            self, number, attempt, prepared, artifacts, raw,
+            None if closure is None else closure["kernel"], records,
+        )
+        return prepared, archive
+
+    def transferred_outputs(self, number, executed):
+        relative = self.paths[number]
+        saved = read_json(self.root / relative)
         injected = {int(i) for i in self.spec(number).get("overrides", {})}
         # Each insertion is keyed to an original cell boundary.
         ordinary = list(executed.cells[:-1])
@@ -750,25 +830,53 @@ class Runner:
             (i + offset for offset, i in enumerate(sorted(injected))), reverse=True
         ):
             ordinary.pop(i)
-        for original, output in zip(saved.cells, ordinary):
-            if original.cell_type == "code":
-                original.outputs = output.outputs
-                original.execution_count = output.execution_count
-        atomic_write(self.root / self.paths[number], nbformat.writes(saved) + "\n")
-        attempt.update(
-            accepted=prepared,
-            kernel=captured["kernel"],
-            result=current,
-            validation="Verified current-run closure and output identities",
+        if (saved["nbformat"], saved["nbformat_minor"]) >= (4, 5):
+            transfer_cell_ids(relative, saved["cells"], ordinary)
+        for original, output in zip(saved["cells"], ordinary, strict=True):
+            if original["cell_type"] == "code":
+                original["outputs"] = output.outputs
+                original["execution_count"] = output.execution_count
+        # Use the JSON representation to retain source and metadata fields as
+        # stored and avoid nbformat's automatic cell-ID repairs.
+        return json.dumps(saved, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+
+    def acceptance_evidence(self, number, doc, attempt, *, approvals=None):
+        executed = self.verified_execution(number, doc, attempt)
+        artifacts, raw = self.registries()
+        graph = self.graph(artifacts)
+        captured, current = self.verify_closure(
+            number, graph, attempt, approvals=approvals
         )
-        self.finish_attempt(attempt, "VALIDATED")
+        prepared, archive = self.validate_preparation(
+            number, attempt, artifacts, raw, graph, closure=captured, approvals=approvals
+        )
+        evidence = {
+            "accepted": prepared,
+            "extra_paths": captured["extra_paths"],
+            "kernel": captured["kernel"],
+            "result": current,
+            "validation": "Verified current-run closure and output identities",
+        }
+        return self.transferred_outputs(number, executed), evidence, archive
+
+    def accept(self, number, row, doc, attempt):
+        with _lock_artifact_registry(self.artifacts):
+            content, evidence, _ = self.acceptance_evidence(number, doc, attempt)
+            atomic_write(self.root / self.paths[number], content)
+            attempt.update(evidence)
+            self.finish_attempt(attempt, "VALIDATED")
+            self.advance_accepted(number, row, attempt)
+
+    def advance_accepted(self, number, row, attempt, *, persist=True):
+        current = attempt["result"]
         row.update(state="VALIDATED", result=current)
         row.pop("blocker", None)
         if int(number) in self.plan["reviews"] and self.wait_gate(
-            number, row, "review", digest([attempt["id"], current])
+            number, row, "review", digest([attempt["id"], current]), persist=persist
         ):
             return
-        self.save()
+        if persist:
+            self.save()
 
     def run(self, *, approval_prompt=None):
         invalidated = self.inspect_accepted()
@@ -804,18 +912,6 @@ class Runner:
                 doc, prepared = self.prepare_next(number)
                 if row["state"] == "AWAITING_OPERATOR" and row.get("working_copy"):
                     attempt = row["attempts"][-1]
-                    if prepared != attempt["prepared"]:
-                        self.finish_attempt(
-                            attempt, "STALE", "Operator inputs changed."
-                        )
-                        self.invalidate(
-                            number,
-                            row,
-                            "Operator inputs changed. Stop the old kernel before restarting.",
-                        )
-                        row.pop("working_copy", None)
-                        self.save()
-                        return
                     if self.operator_pending(number, row, attempt):
                         return
                     if not (self.directory / attempt["closure"]).is_file():
@@ -859,22 +955,27 @@ class Runner:
             if row["state"] != "AWAITING_OPERATOR" or not row.get("working_copy"):
                 continue
             attempt = row["attempts"][-1]
-            try:
-                artifacts, raw = self.registries()
-                self.recovery(number)
-                _, prepared = self.prepare(
-                    number, self.graph(artifacts), artifacts, raw
-                )
-                if prepared != attempt["prepared"]:
-                    raise ValueError("Operator code, settings, or inputs changed.")
-            except (OSError, ValueError, KeyError) as error:
-                self.finish_attempt(attempt, "STALE", error)
-                self.invalidate(
-                    number, row, f"{error} Stop the old kernel before resuming."
-                )
-                row.pop("working_copy", None)
-                self.save()
-                return True
+            with _lock_artifact_registry(self.artifacts):
+                try:
+                    artifacts, raw = self.registries()
+                    graph = self.graph(artifacts)
+                    self.recovery(number)
+                    closure = None
+                    if number in runner_publication.SUPPORTED and (
+                        self.directory / attempt["closure"]
+                    ).exists():
+                        closure, _ = self.verify_closure(number, graph, attempt)
+                    self.validate_preparation(
+                        number, attempt, artifacts, raw, graph, closure=closure
+                    )
+                except (OSError, ValueError, KeyError, RuntimeError) as error:
+                    self.finish_attempt(attempt, "STALE", error)
+                    self.invalidate(
+                        number, row, f"{error} Stop the old kernel before resuming."
+                    )
+                    row.pop("working_copy", None)
+                    self.save()
+                    return True
         return False
 
     def restart_operator(self):
@@ -905,13 +1006,21 @@ class Runner:
         for number, row in self.state["notebooks"].items():
             attempt = row["attempts"][-1]
             lines.append(
-                f"| {number} | {attempt['ended']} | {attempt['id']} | "
+                f"| {number} | {attempt.get('recovered_at', attempt['ended'])} | {attempt['id']} | "
                 f"{len(row['result']['registered'])} |"
             )
         lines += ["", "## Approvals", ""]
         for gate, approval in self.state["approvals"].items():
             by, note = (" ".join(approval[k].split()) for k in ("by", "note"))
             lines.append(f"- **{gate}** approved by {by} at {approval['at']}. {note}")
+        if self.state.get("recovery_history"):
+            lines += ["", "## Completed-attempt recoveries", ""]
+            for record in self.state["recovery_history"]:
+                lines.append(
+                    f"- Notebook {record['notebook']} attempt `{record['attempt']}` "
+                    f"recovered at {record['at']} with evidence SHA-256 "
+                    f"`{record['evidence_digest']}`."
+                )
         lines += ["", "Detailed evidence is retained in the ignored run directory.", ""]
         atomic_write(target, "\n".join(lines))
 
@@ -1061,34 +1170,39 @@ def capture_closure(
     session=None,
 ):
     """Produce evidence in the same kernel as the notebook's native closure."""
-    runner, attempt = active_attempt(directory, root, number, attempt_id)
-    kernel = runner.kernel_settings(number, kernel_evidence, session)
-    runner.verify_kernel(number, attempt, kernel, closure=True)
-    paths = [Path(path).relative_to(runner.root).as_posix() for path in extra_paths]
-    attempt["extra_paths"] = sorted(set(paths))
-    if runner.spec(number).get("fresh_evidence") and (
-        not paths
-        or any(
-            (runner.root / path).stat().st_mtime < attempt["started_unix"]
-            for path in paths
+    root = Path(root).resolve()
+    with _lock_artifact_registry(root / "config/artifact_registry.json"):
+        runner, attempt = active_attempt(directory, root, number, attempt_id)
+        target = runner.directory / attempt["closure"]
+        kernel = runner.kernel_settings(number, kernel_evidence, session)
+        runner.verify_kernel(number, attempt, kernel, closure=True)
+        paths = sorted(
+            {Path(path).relative_to(runner.root).as_posix() for path in extra_paths}
         )
-    ):
-        raise ValueError("The native evidence must be generated during this attempt.")
-    artifacts, raw = runner.registries()
-    graph = runner.graph(artifacts)
-    runner.inputs(number, artifacts, raw, graph)
-    outputs = runner.outputs(number, graph, attempt)
-    write_json(
-        runner.directory / attempt["closure"],
-        {
-            "attempt": attempt_id,
-            "number": number,
-            "at": now(),
-            "outputs": outputs,
-            "kernel": kernel,
-            "extra_paths": attempt["extra_paths"],
-        },
-    )
+        runner.verify_native_paths(number, attempt, paths)
+        artifacts, raw = runner.registries()
+        graph = runner.graph(artifacts)
+        outputs = runner.outputs(number, graph, {**attempt, "extra_paths": paths})
+        runner.validate_preparation(
+            number, attempt, artifacts, raw, graph, closure={"kernel": kernel}
+        )
+        if target.exists():
+            captured, _ = runner.verify_closure(number, graph, attempt)
+            if captured["kernel"] != kernel or captured["extra_paths"] != paths:
+                raise ValueError("The existing closure receipt identifies different kernel evidence.")
+            return
+        write_json(
+            target,
+            {
+                "attempt": attempt_id,
+                "number": number,
+                "prepared_sha256": digest(attempt["prepared"]),
+                "at": now(),
+                "outputs": outputs,
+                "kernel": kernel,
+                "extra_paths": paths,
+            },
+        )
 
 
 def prompt_rebuild(gate, prepared):
@@ -1128,11 +1242,16 @@ def prompt_rebuild(gate, prepared):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("start", "status", "approve", "resume"))
+    parser.add_argument(
+        "command", choices=("start", "status", "approve", "resume", "inspect-recovery", "recover")
+    )
     parser.add_argument("--run", required=True)
     parser.add_argument("--gate")
     parser.add_argument("--by")
     parser.add_argument("--note")
+    parser.add_argument("--notebook")
+    parser.add_argument("--attempt")
+    parser.add_argument("--evidence-sha256")
     parser.add_argument("--json", action="store_true")
     parser.add_argument(
         "--interactive",
@@ -1145,6 +1264,11 @@ def main(argv=None):
         help="Confirm the current operator kernel has stopped and issue a fresh attempt.",
     )
     args = parser.parse_args(argv)
+    recovery_command = args.command in {"inspect-recovery", "recover"}
+    if recovery_command and not all((args.notebook, args.attempt)):
+        parser.error(f"{args.command} requires --notebook and --attempt")
+    if args.command == "recover" and not all((args.by, args.note, args.evidence_sha256)):
+        parser.error("recover requires --by, --note and --evidence-sha256")
     if args.restart_operator and args.command != "resume":
         parser.error("--restart-operator is only available with resume")
     if args.interactive and args.command != "resume":
@@ -1154,8 +1278,24 @@ def main(argv=None):
     try:
         if Path(sys.prefix).resolve() != (root / ".venv").resolve():
             raise ValueError("Launch the runner with the repository's .venv Python.")
+        if recovery_command:
+            plan = read_json(root / "config/definitive_execution.json")
+            runner = Runner(root, plan, directory, args.run)
+            authorization = (
+                {"by": args.by, "note": args.note, "digest": args.evidence_sha256}
+                if args.command == "recover" else None
+            )
+            result = runner_recovery.command(
+                runner, args.notebook, args.attempt, authorization=authorization
+            )
+            print(json.dumps(result, indent=2))
+            return 0
         directory.mkdir(parents=True, exist_ok=True)
         with _lock_artifact_registry(directory / "runner"):
+            if next(directory.glob(f"*/{runner_recovery.JOURNAL}"), None):
+                raise ValueError(
+                    "Completed-attempt recovery is pending. Repeat its exact authorization."
+                )
             plan = read_json(root / "config/definitive_execution.json")
             runner = Runner(
                 root,

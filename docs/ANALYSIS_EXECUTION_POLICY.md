@@ -20,6 +20,10 @@ not be selected merely as a precaution when a simpler option is adequate.
 Efficiency must never override scientific validity, reproducibility, or
 protection against methodological leakage.
 
+Measure and report execution time as a computational characteristic.
+Execution duration does not determine analytical or operational acceptance.
+Enforce applicable memory and storage constraints and all scientific,
+numerical, provenance, and integrity requirements.
 
 ## 1. Decision required before substantial new work
 

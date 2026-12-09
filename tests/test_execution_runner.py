@@ -300,6 +300,10 @@ def test_interactive_and_legacy_cli_json_and_lock(project, local_executor, monke
     @contextmanager
     def lock(path):
         nonlocal locked
+        if path == root / "config/artifact_registry.json":
+            assert locked
+            yield
+            return
         assert path == root / "data/interim/definitive_runs/runner"
         assert not locked
         locked = True

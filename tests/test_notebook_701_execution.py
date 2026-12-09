@@ -1,6 +1,7 @@
 import json
 import math
 from collections import defaultdict
+from copy import deepcopy
 from pathlib import Path
 from shutil import copyfile
 from statistics import median
@@ -13,7 +14,7 @@ from pancancer_epigenetics import phase7_calibration as calibration
 from pancancer_epigenetics import phase7_connectivity as connectivity
 from pancancer_epigenetics import phase7_execution as upstream
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
-from test_notebook_700_execution import NotebookFixture, ROOT
+from test_notebook_700_execution import NotebookFixture, ROOT, run_cell as run_700_cell
 
 CELLS = json.loads((ROOT / connectivity.NOTEBOOK_PATH).read_bytes())["cells"]
 
@@ -107,6 +108,48 @@ def authenticate(fixture):
     return connectivity.load_handoff(
         fixture.root, fixture.paths.artifact_registry, fixture.paths.raw_data_registry
     )
+
+
+@pytest.mark.parametrize("seconds", [7199, 7200, 7201, 14400, 86400, 5 * 86400])
+def test_long_benchmark_handoff_authenticates(fixture_factory, monkeypatch, seconds):
+    fixture = fixture_factory()
+    env = fixture.run(benchmark=True, authorize=True, stop=56)
+
+    class Clock:
+        @staticmethod
+        def perf_counter():
+            return seconds
+
+    with monkeypatch.context() as patch:
+        patch.setitem(env, "time", Clock())
+        patch.setitem(env, "benchmark_elapsed_start", 0)
+        for cell in range(57, 63):
+            run_700_cell(env, cell)
+    report = env["benchmark_report"]
+    assert report["current_run_resources"]["elapsed_seconds"] == seconds
+    assert report["resource_envelope"]["resource_limits"] == {
+        "maximum_ram_gib": 12.0,
+        "maximum_temporary_storage_gib": 64.0,
+    }
+    fixture.publish()
+    data, _, spec, ids, *_ = authenticate(fixture)
+    if seconds == 7200:
+        counts = data[connectivity.LINCS_IDS[1]].groupby("pert_id")["sig_id"].size()
+        for invalid in (-1, float("inf"), float("nan"), "invalid"):
+            malformed = deepcopy(report)
+            malformed["current_run_resources"]["elapsed_seconds"] = invalid
+            with pytest.raises(ValueError, match="elapsed_seconds"):
+                connectivity.verify_benchmark(spec, malformed, ids, counts)
+        malformed = deepcopy(report)
+        malformed["gctx_block_read_probe"]["elapsed_seconds"] = seconds + 1
+        with pytest.raises(ValueError, match="raw probe timing"):
+            connectivity.verify_benchmark(spec, malformed, ids, counts)
+        incompatible = deepcopy(report)
+        limits = incompatible["resource_envelope"]["resource_limits"]
+        limits["maximum_total_benchmark_wall_clock_hours"] = 2.0
+        spec["engineering"]["resource_limits"] = limits
+        with pytest.raises(ValueError, match="resource envelope disagrees"):
+            connectivity.verify_benchmark(spec, incompatible, ids, counts)
 
 
 @pytest.mark.parametrize("ids", [("Z",), ("Z", "A"), ("Z", "M", "A")])
@@ -670,12 +713,34 @@ def test_calibration_gate_reuses_only_complete_compatible_evidence(
     report_path.write_bytes(upstream.canonical_json(report) + b"\n")
     with pytest.raises(ValueError, match="calibration evidence"):
         run_cell(env, 14)
+    for field in ("peak_sampled_rss_bytes", "peak_sampled_run_storage_bytes"):
+        report = json.loads(original)
+        report["measurements"]["cache"][field] = 10**15
+        report_path.write_bytes(upstream.canonical_json(report) + b"\n")
+        with pytest.raises(ValueError, match="calibration evidence"):
+            run_cell(env, 14)
+    for seconds in (-1, float("inf"), float("nan"), "invalid"):
+        report = json.loads(original)
+        report["total_elapsed_seconds"] = seconds
+        # JSON permits non-finite literals by default, but canonical evidence does not.
+        if isinstance(seconds, float) and not math.isfinite(seconds):
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+        else:
+            report_path.write_bytes(upstream.canonical_json(report) + b"\n")
+        with pytest.raises(ValueError, match="calibration evidence"):
+            calibration.verify_evidence(directory, envelope)
     report = json.loads(original)
-    report["measurements"]["cache"]["peak_sampled_rss_bytes"] = 10**15
+    report["measurements"]["cache"]["seconds"] = report["total_elapsed_seconds"] + 1
     report_path.write_bytes(upstream.canonical_json(report) + b"\n")
     with pytest.raises(ValueError, match="calibration evidence"):
-        run_cell(env, 14)
-    report_path.write_bytes(original)
+        calibration.verify_evidence(directory, envelope)
+    for hours in (2, 4, 24, 120):
+        report = json.loads(original)
+        report["total_elapsed_seconds"] = hours * 3600
+        report["measurements"]["cache"]["seconds"] = hours * 3600 - 60
+        report_path.write_bytes(upstream.canonical_json(report) + b"\n")
+        evidence = calibration.verify_evidence(directory, envelope)
+        assert evidence["total_elapsed_seconds"] == hours * 3600
     run_cell(env, 14)
     env["calibration_envelope"] = {**envelope, "execution_identity": "stale"}
     with pytest.raises(ValueError, match="calibration evidence"):

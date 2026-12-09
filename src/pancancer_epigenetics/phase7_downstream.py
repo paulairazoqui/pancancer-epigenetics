@@ -345,7 +345,8 @@ def check_calibration(evidence, engineering):
         isinstance(evidence["run"], str)
         and re.fullmatch(r"run-[a-zA-Z0-9_-]+", evidence["run"])
         and all(digest(evidence[key]) for key in ("envelope_sha256", "report_sha256"))
-        and 0 < total <= limits["maximum_total_benchmark_wall_clock_hours"] * 3600
+        and limits == phase7.BENCHMARK_RESOURCE_LIMITS
+        and phase7.valid_elapsed_seconds(total)
         and measurements.keys()
         == {
             "cache",
@@ -358,7 +359,8 @@ def check_calibration(evidence, engineering):
             ),
         }
         and all(
-            0 < record["seconds"] <= total
+            phase7.valid_elapsed_seconds(record["seconds"])
+            and record["seconds"] <= total
             and 0
             < record["peak_sampled_rss_bytes"]
             <= limits["maximum_ram_gib"] * 1024**3
