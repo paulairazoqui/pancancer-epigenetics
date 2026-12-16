@@ -904,6 +904,95 @@ def validate_primary_state(boundary, arrays, eligible, h, bmax):
     )
 
 
+BY_DECISION_CERTIFIED_V1 = "BY_DECISION_CERTIFIED_V1"
+REFERENCE_FULL_SAMPLING = "REFERENCE_FULL_SAMPLING"
+# Prospective owner decision, 2026-12-16. See DECISION_AMENDMENT.
+PRIMARY_POLICY = BY_DECISION_CERTIFIED_V1
+COMPETITIVE_DRAWS = 10_000
+DECISION_AMENDMENT = "docs/contracts/phase7/NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md"
+BY_Q = float(upstream.PRIMARY_BY_Q)
+ADJUSTED_VALUES = "conservative upper endpoints, _lower gives lower bounds"
+
+
+def decision_policy(root):
+    require(
+        PRIMARY_POLICY in (REFERENCE_FULL_SAMPLING, BY_DECISION_CERTIFIED_V1),
+        "Unknown decision policy",
+    )
+    return {
+        "name": PRIMARY_POLICY,
+        "amendment": DECISION_AMENDMENT,
+        "sha256": calculate_sha256(root / DECISION_AMENDMENT),
+        "q": BY_Q,
+    }
+
+
+def adjust_bh(p_values):
+    """Preserve the reference notebook's float64 operation order."""
+    p = np.asarray(p_values, dtype=np.float64)
+    order = np.argsort(p, kind="mergesort")
+    ranked = p[order] * len(p) / np.arange(1, len(p) + 1, dtype=np.float64)
+    adjusted = np.empty_like(p)
+    adjusted[order] = np.minimum(np.minimum.accumulate(ranked[::-1])[::-1], 1.0)
+    return adjusted
+
+
+def adjust_by(p_values):
+    harmonic = np.sum(1.0 / np.arange(1, len(p_values) + 1, dtype=np.float64))
+    return np.minimum(adjust_bh(p_values) * harmonic, 1.0)
+
+
+def terminal_bounds(g, length, stop, active, h, bmax):
+    """Return full multiplicity vectors in authenticated program-major order."""
+    g, length, stop, active = (x.T.ravel() for x in (g, length, stop, active))
+    lower = np.ones(g.size)
+    hit = stop == 1
+    lower[hit] = h / length[hit].astype(float)
+    pending = active | (stop == 2)
+    lower[pending] = (g[pending] + 1.0) / (bmax + 1.0)
+    upper = lower.copy()
+    upper[active] = np.minimum(1.0, h / (length[active] + 1.0))
+    require(np.all((0 < lower) & (lower <= upper) & (upper <= 1)), "Invalid bounds")
+    return lower, upper
+
+
+def primary_certificate(
+    boundary, arrays, eligible, h, bmax, *, policy=BY_DECISION_CERTIFIED_V1
+):
+    """Evaluate a validated native prefix without sampling or changing its state."""
+    validate_primary_state(boundary, arrays, eligible, h, bmax)
+    require(
+        policy in (REFERENCE_FULL_SAMPLING, BY_DECISION_CERTIFIED_V1),
+        "Unknown decision policy",
+    )
+    active = arrays["active"].T.ravel()
+    lower, upper = terminal_bounds(
+        arrays["g"], arrays["L"], arrays["stop"], arrays["active"], h, bmax
+    )
+    possible = adjust_by(lower) <= BY_Q
+    guaranteed = adjust_by(upper) <= BY_Q
+    nominal_agreement = np.array_equal(possible, guaranteed)
+    complete = nominal_agreement
+    # Guard against an active endpoint rounding onto a step-up boundary.
+    # Never widen a completed value or relax the inclusive reference cutoff.
+    if complete and active.any():
+        lower[active] = np.nextafter(lower[active], 0.0)
+        upper[active] = np.nextafter(upper[active], 1.0)
+        complete = np.array_equal(adjust_by(lower) <= BY_Q, adjust_by(upper) <= BY_Q)
+    return {
+        "policy": policy,
+        "sampling_complete": not active.any(),
+        "nominal_masks_agree": nominal_agreement,
+        "decision_complete": complete,
+        "unfinished": int(active.sum()),
+        "guaranteed": int(guaranteed.sum()),
+        "possible": int(possible.sum()),
+        "unresolved": int(np.count_nonzero(guaranteed != possible)),
+        "guaranteed_mask": array_identity(guaranteed),
+        "possible_mask": array_identity(possible),
+    }
+
+
 def run_primary(
     score_batch,
     observed,
@@ -916,9 +1005,25 @@ def run_primary(
     path,
     checkpoint_id,
     interrupt_after=None,
+    decision_policy=None,
 ):
+    require(
+        decision_policy in (None, REFERENCE_FULL_SAMPLING, BY_DECISION_CERTIFIED_V1),
+        "Unknown decision policy",
+    )
+
+    def certified():
+        return (
+            decision_policy == BY_DECISION_CERTIFIED_V1
+            and (boundary % interval == 0 or not arrays["active"].any())
+            and primary_certificate(boundary, arrays, eligible, h, bmax)[
+                "decision_complete"
+            ]
+        )
+
     keys = {"g", "L", "active", "stop"}
-    if path.exists():
+    resumed = path.exists()
+    if resumed:
         boundary, arrays = read_state(path, checkpoint_id, keys)
     else:
         boundary = 0
@@ -930,6 +1035,8 @@ def run_primary(
         }
     validate_primary_state(boundary, arrays, eligible, h, bmax)
     g, length, active, stop = (arrays[key] for key in ("g", "L", "active", "stop"))
+    if resumed and certified():
+        return boundary, arrays
     end = bmax if interrupt_after is None else min(bmax, interrupt_after)
     while active.any() and boundary < end:
         checkpoint_boundary = (boundary // interval + 1) * interval
@@ -958,6 +1065,8 @@ def run_primary(
         if boundary in (bmax, end, checkpoint_boundary) or not active.any():
             validate_primary_state(boundary, arrays, eligible, h, bmax)
             write_state(path, checkpoint_id, boundary, arrays)
+            if certified():
+                break
     return boundary, arrays
 
 

@@ -529,7 +529,8 @@
       "code": [
         "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
         "docs/contracts/phase7/PHASE7_PUBLICATION.md",
-        "docs/contracts/phase7/NOTEBOOK_701_CALIBRATION_AMENDMENT.md"
+        "docs/contracts/phase7/NOTEBOOK_701_CALIBRATION_AMENDMENT.md",
+        "docs/contracts/phase7/NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md"
       ],
       "operator": true,
       "gates": [
@@ -550,7 +551,8 @@
       "code": [
         "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
         "docs/contracts/phase7/PHASE7_PUBLICATION.md",
-        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md"
+        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md",
+        "docs/contracts/phase7/NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md"
       ],
       "gates": [
         "execution",
@@ -568,7 +570,8 @@
       "code": [
         "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
         "docs/contracts/phase7/PHASE7_PUBLICATION.md",
-        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md"
+        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md",
+        "docs/contracts/phase7/NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md"
       ],
       "gates": [
         "execution",

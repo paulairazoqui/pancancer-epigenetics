@@ -702,6 +702,27 @@ def staged_project(tmp_path, number):
     )
 
 
+@pytest.mark.parametrize("number", ["701", "702", "703"])
+def test_certified_amendment_invalidates_preparation(tmp_path, number):
+    from pancancer_epigenetics.phase7_connectivity import DECISION_AMENDMENT
+
+    plan = execution.read_json(Paths.root / "config/definitive_execution.json")
+    runner = staged_project(tmp_path, number)
+    documents = plan["notebooks"][number]["code"]
+    runner.spec(number)["code"] = documents
+    for relative in documents:
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((Paths.root / relative).read_bytes())
+    artifacts, raw = runner.registries()
+    graph = runner.graph(artifacts)
+    _, prepared = runner.prepare(number, graph, artifacts, raw)
+    amendment = tmp_path / DECISION_AMENDMENT
+    amendment.write_bytes(amendment.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="Operator code"):
+        runner.validate_preparation(number, {"prepared": prepared}, artifacts, raw, graph)
+
+
 def gate(runner, number):
     return runner.state["notebooks"][number].get("gate", {})
 

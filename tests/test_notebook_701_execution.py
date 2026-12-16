@@ -95,6 +95,7 @@ def fixture_factory(tmp_path, monkeypatch):
             "src/pancancer_epigenetics/phase7_connectivity.py",
             calibration.SOURCE_PATH,
             calibration.CONTRACT_PATH,
+            connectivity.DECISION_AMENDMENT,
         ):
             copyfile(ROOT / relative, fixture.root / relative)
         return fixture
@@ -345,7 +346,7 @@ def add_competitive_background(fixture, *, positive=False):
     fixture.save_registry()
 
 
-def execute_synthetic(fixture, *, stop=76):
+def execute_synthetic(fixture, *, stop=76, competitive_draws=None):
     env = {"display": lambda value: None}
     run_cell(env, 2)
     env.update(
@@ -354,6 +355,8 @@ def execute_synthetic(fixture, *, stop=76):
         RUN_OBSERVED_CONNECTIVITY=True,
         RUN_RANDOMIZATION=True,
     )
+    if competitive_draws is not None:
+        env["COMPETITIVE_DRAWS"] = competitive_draws
     for number in range(3, stop + 1):
         if CELLS[number - 1]["cell_type"] == "code":
             run_cell(env, number)

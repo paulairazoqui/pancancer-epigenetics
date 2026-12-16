@@ -267,7 +267,10 @@ def check_701(root, registry, data, entries):
     _, registered_sources = authenticate(registry, source_locations, root, read=False)
     require(
         metadata["contract"] == execution["contract"] == contract(root)
+        and metadata["evaluability"]["minimum_cell_lines"] == 5
+        and metadata["evaluability"]["minimum_lineages"] == 4
         and execution["implementation"] == connectivity.implementation_identity(root)
+        and execution["decision_policy"] == connectivity.decision_policy(root)
         and metadata["execution_identity"]
         == connectivity.identity("execution", execution)
         and execution["axes"] == connectivity.identity("axes", axes)
@@ -395,6 +398,12 @@ PRIMARY_COLUMNS = {
     "evaluability_status",
     "directional_status",
     "p_conditional",
+    "p_lower",
+    "p_upper",
+    "q_BY_global_lower",
+    "q_BH_global_lower",
+    "q_BY_program_descriptive_lower",
+    "q_BH_program_descriptive_lower",
     "p_for_multiplicity",
     "mc_L",
     "mc_g",
@@ -408,12 +417,151 @@ PRIMARY_COLUMNS = {
 }
 
 
+def primary_reporting(data, *, catalog=None):
+    metadata = data[METADATA_701]
+    primary = data[PRIMARY] if catalog is None else catalog
+    return {
+        "primary_identity": phase7.frame_fingerprint(
+            "inherited-primary", primary[sorted(PRIMARY_COLUMNS)]
+        ),
+        "policy": metadata["execution"]["decision_policy"],
+        "decision": metadata["primary_randomization"]["decision"],
+        "adjusted_values": connectivity.ADJUSTED_VALUES,
+        "display_order": "may differ from reference completion",
+    }
+
+
+def validate_primary_evidence(primary, metadata, programs, perturbagens):
+    """Rebuild native arrays and endpoint inference from ordered persisted fields."""
+    evidence = metadata["primary_randomization"]
+    execution = metadata["execution"]
+    budget = phase7.by_rank1_budget(len(primary))
+    h, bmax = phase7.SEQUENTIAL_EXCEEDANCE_TARGET, budget["final_bmax"]
+    boundary = evidence["committed_boundary"]
+    require(
+        type(boundary) is int
+        and execution["engineering"]["checkpoint_interval_replicates"] == 1000
+        and execution["decision_policy"]["name"]
+        in (connectivity.REFERENCE_FULL_SAMPLING, connectivity.BY_DECISION_CERTIFIED_V1)
+        and execution["decision_policy"]["q"] == budget["q"]
+        and evidence["final_bmax"] == bmax
+        and evidence["exceedance_target_h"] == h
+        and all(evidence[k] == v for k, v in execution["stopping"].items())
+        and all(metadata["multiplicity"][k] == v for k, v in budget.items())
+        and metadata["multiplicity"]["adjusted_values"] == connectivity.ADJUSTED_VALUES
+        and evidence["checkpoint_identity"]
+        == connectivity.identity(
+            "primary-checkpoint",
+            [metadata["execution_identity"], metadata["observed_identity"]],
+        )
+        and primary["Bmax"].eq(bmax).all()
+        and all(
+            pd.api.types.is_integer_dtype(primary[k])
+            and primary[k].between(0, bmax).all()
+            for k in ("mc_g", "mc_L")
+        ),
+        "Incompatible primary sampling evidence",
+    )
+    covered = (
+        primary["n_evaluable_cell_lines"].ge(
+            metadata["evaluability"]["minimum_cell_lines"]
+        )
+        & primary["n_evaluable_lineages"].ge(
+            metadata["evaluability"]["minimum_lineages"]
+        )
+    ).to_numpy()
+    inverse = covered & primary["C_RL"].lt(0).to_numpy()
+    reason = primary["mc_stop_reason"]
+    active = reason.eq("BY_DECISION_CERTIFIED").to_numpy()
+    require(
+        np.isfinite(primary.loc[covered, "C_RL"]).all()
+        and np.array_equal(
+            primary["evaluability_status"],
+            np.where(covered, "EVALUABLE", "NOT_EVALUABLE"),
+        )
+        and np.array_equal(
+            primary["directional_status"],
+            np.where(
+                inverse, "INVERSE", np.where(covered, "NON_INVERSE", "NOT_EVALUABLE")
+            ),
+        )
+        and reason.isin(
+            ["BY_DECISION_CERTIFIED", "H_EXCEEDANCES", "BMAX_G_LT_H", "NOT_SAMPLED"]
+        ).all()
+        and (not active.any() or (boundary > 0 and boundary % 1000 == 0)),
+        "Invalid primary eligibility or sampling status",
+    )
+
+    def matrix(values):
+        return np.asarray(values).reshape(len(programs), len(perturbagens)).T
+
+    arrays = {
+        "g": matrix(primary["mc_g"].to_numpy(np.int32)),
+        "L": matrix(primary["mc_L"].to_numpy(np.int32)),
+        "active": matrix(active),
+        "stop": matrix(
+            np.select(
+                [reason.eq("H_EXCEEDANCES"), reason.eq("BMAX_G_LT_H")],
+                [1, 2],
+                default=0,
+            ).astype(np.int8)
+        ),
+    }
+    decision = connectivity.primary_certificate(
+        boundary,
+        arrays,
+        matrix(inverse),
+        h,
+        bmax,
+        policy=execution["decision_policy"]["name"],
+    )
+    require(
+        decision["decision_complete"]
+        and (
+            decision["sampling_complete"]
+            or decision["policy"] == connectivity.BY_DECISION_CERTIFIED_V1
+        )
+        and decision == evidence["decision"]
+        and evidence["arrays"]
+        == {k: connectivity.array_identity(v) for k, v in arrays.items()}
+        and evidence["native_stop_counts"]
+        == {str(i): int((arrays["stop"] == i).sum()) for i in range(3)},
+        "Primary certificate or native state differs",
+    )
+    lower, upper = connectivity.terminal_bounds(
+        arrays["g"], arrays["L"], arrays["stop"], arrays["active"], h, bmax
+    )
+    expected = {
+        "p_conditional": np.where(active | ~covered, np.nan, upper),
+        "p_lower": lower,
+        "p_upper": upper,
+        "p_for_multiplicity": upper,
+    }
+    for method, adjust in (
+        ("BY", connectivity.adjust_by),
+        ("BH", connectivity.adjust_bh),
+    ):
+        for suffix, values in (("", upper), ("_lower", lower)):
+            expected[f"q_{method}_global{suffix}"] = adjust(values)
+            expected[f"q_{method}_program_descriptive{suffix}"] = np.concatenate(
+                [adjust(block) for block in matrix(values).T]
+            )
+    expected["primary_support_status"] = np.select(
+        [~covered, ~inverse, expected["q_BY_global"] <= budget["q"]],
+        ["NOT_EVALUABLE", "NON_INVERSE", "PRIMARY_BY_SUPPORTED"],
+        default="INVERSE_NOT_BY_SUPPORTED",
+    )
+    for key, values in expected.items():
+        np.testing.assert_array_equal(primary[key], values, err_msg=key)
+
+
 def validate_701_tables(data, programs, perturbagens, keys):
     primary = data[PRIMARY]
     require(PRIMARY_COLUMNS <= set(primary), "Incomplete Notebook 701 primary schema")
     exact_keys(primary, KEYS, keys, "primary", ordered=True)
     check_program_index(primary, programs)
     metadata = data[METADATA_701]
+    validate_primary_evidence(primary, metadata, programs, perturbagens)
     orientation = {
         item["program_id"]: item["resistance_like_orientation_multiplier"]
         for item in metadata["programs"]
@@ -457,6 +605,38 @@ def validate_701_tables(data, programs, perturbagens, keys):
         (COMPETITIVE, *key) for key in supported
     ]
     exact_keys(data[SENSITIVITY], ["sensitivity_type", *KEYS], expected, "sensitivity")
+    competitive = metadata["sensitivities"]["competitive"]
+    plan = competitive["plan"]
+    draws = connectivity.COMPETITIVE_DRAWS
+    mask = primary["primary_support_status"].eq("PRIMARY_BY_SUPPORTED").to_numpy()
+    require(
+        plan["draws"] == draws
+        and plan["namespace"] == phase7.RNG_NAMESPACES["competitive_null_sensitivity"]
+        and plan["execution_fingerprint"]
+        == metadata["execution"]["authority"]["execution_fingerprint"]
+        and competitive["committed_draws"] == (draws if supported else 0)
+        and competitive["plan_identity"]
+        == metadata["execution"]["matching_plan"]
+        == connectivity.identity("matching-plan", plan)
+        and competitive["checkpoint_identity"]
+        == connectivity.identity(
+            "competitive-checkpoint",
+            {
+                "execution": metadata["execution_identity"],
+                "observed": metadata["observed_identity"],
+                "supported": connectivity.array_identity(
+                    mask.reshape(len(programs), -1).T
+                ),
+                "matching_plan": competitive["plan_identity"],
+                "draws": draws,
+                "namespace": plan["namespace"],
+            },
+        ),
+        "Incompatible competitive plan, checkpoint or draw count",
+    )
+    validate_competitive(
+        data[SENSITIVITY], data[SENSITIVITY]["sensitivity_type"].eq(COMPETITIVE)
+    )
     diagnostics = data[METADATA_701]["diagnostics"]
     require(
         diagnostics["provider_fields"] == list(PROVIDER)
@@ -478,6 +658,22 @@ def validate_701_tables(data, programs, perturbagens, keys):
             for pert in perturbagens
         ],
         "diagnostic",
+    )
+
+
+def validate_competitive(frame, supported):
+    draws = connectivity.COMPETITIVE_DRAWS
+    fields = ["competitive_draws", "competitive_g", "competitive_null_tail_fraction"]
+    matched = frame.loc[supported, fields]
+    g = matched["competitive_g"]
+    require(
+        frame.loc[~supported, fields].isna().all().all()
+        and matched.notna().all().all()
+        and matched["competitive_draws"].eq(draws).all()
+        and g.between(0, draws).all()
+        and g.eq(g.round()).all()
+        and matched["competitive_null_tail_fraction"].eq((g + 1) / (draws + 1)).all(),
+        "Incompatible competitive membership, counts or tail fractions",
     )
 
 
@@ -654,6 +850,16 @@ def validate_702_tables(data, programs, perturbagens, keys, *, primary=None):
     check_program_index(structures, programs)
     exact_keys(catalog, KEYS, keys, "primary catalog")
     check_program_index(catalog, programs)
+    supported = catalog["primary_support_status"].eq("PRIMARY_BY_SUPPORTED")
+    validate_competitive(catalog, supported)
+    require(
+        np.array_equal(catalog["competitive_null_evaluated"], supported)
+        and catalog.loc[~supported, "competitive_sensitivity_evaluable"].isna().all()
+        and catalog.loc[supported, "competitive_sensitivity_evaluable"]
+        .fillna(False)
+        .all(),
+        "Competitive evaluation flags differ from primary support",
+    )
     if primary is not None:
         compare_keyed(catalog[primary.columns], primary, KEYS)
     expected_structures = catalog["pert_id"].map(
@@ -734,7 +940,7 @@ def load_703(root, registry_path, *, registry=None):
         m.get("schema_version") == 2
         and m.get("notebook") == NOTEBOOK_PATHS[702]
         and m.get("closure") == {"status": "validated"}
-        and m.get("analysis", {}).get("primary_inference_exact") is True,
+        and m.get("analysis", {}).get("primary_fields_preserved") is True,
         "Notebook 703 requires the validated Notebook 702 schema-v2 bundle",
     )
     check_output_links(m, OUTPUT_IDS[702][:-1], entries)
@@ -782,6 +988,13 @@ def load_703(root, registry_path, *, registry=None):
     )
     check_annotation(data[ANNOTATION], perturbagens)
     validate_702_tables(data, programs, perturbagens, keys)
+    ordered = data[CATALOG].set_index(KEYS).loc[keys].reset_index()
+    require(
+        primary_reporting(authority, catalog=ordered)
+        == m["analysis"]["primary_reporting"],
+        "Notebook 702 inherited primary fields or reporting differ",
+    )
+    validate_primary_evidence(ordered, authority[METADATA_701], programs, perturbagens)
     publication.require_clear(root, registry_path, 700)
     publication.require_clear(root, registry_path, 702)
     publication.require_clear(root, registry_path, 701)

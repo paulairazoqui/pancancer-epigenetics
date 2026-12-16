@@ -95,3 +95,26 @@ consumed inputs and its three table outputs. Notebook 703 adds the Notebook
 702 metadata dependency to the mechanism summary. Its metadata declares all
 consumed inputs, including the compact Notebook 701 metadata, and its two
 table outputs. The map dependencies are retained.
+
+### Certified decision reporting V1
+
+The [Notebook 701 decision amendment](NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md)
+extends schema v2 for both policies. The next run uses
+`BY_DECISION_CERTIFIED_V1` under the 2026-12-16 owner decision.
+`REFERENCE_FULL_SAMPLING` remains available. Require the current source selection
+and hashed amendment in the execution payload. Reference sampling requires
+zero active trajectories. Certified stopping requires complete BY decisions. Rebuild
+native state, checkpoint linkage, endpoint masks, p and adjusted columns, and
+support from the ordered primary CSV. Refuse missing or inconsistent evidence.
+Notebook 702 records primary_fields_preserved for exact keyed transfer and
+primary_reporting for policy, decision evidence and conservative semantics.
+The inherited q_BY_global display key uses upper values and can reorder rows
+relative to full sampling. Keep existing secondary keys. Notebook 703 restores
+authenticated key order for verification and aggregates structure summaries
+independently of catalog display order. Bind the canonical ordered primary
+fields to the 702 execution via a frame fingerprint. Verify it against the
+catalog at 703 and propagate primary_reporting into the 703 identity.
+Check competitive membership against primary support, the 10,000-draw plan,
+checkpoint identity and descriptive tail fractions. Empty support requires
+zero committed competitive draws. Neither structures nor mechanisms receive
+new tests. Global BH stays exploratory and program adjustments descriptive.
