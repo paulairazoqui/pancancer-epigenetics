@@ -4579,11 +4579,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
       },
       "shape": [
-        167481,
+        111654,
         8
       ],
-      "size_bytes": 4173358,
-      "sha256": "c9e85a997bc44f286b554f16a2772ff57bd724994a7eac6e7cb1b55c9548e733",
+      "size_bytes": 2971231,
+      "sha256": "8d0f1c0d79bbf93bb5ea092205d36d8bc4245578295b7d879b562b0e9efe8b3f",
       "inputs": [
         {
           "type": "artifact",
@@ -4591,7 +4591,31 @@
         },
         {
           "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
         }
       ]
     },
@@ -4605,11 +4629,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
       },
       "shape": [
-        23742,
-        29
+        15828,
+        35
       ],
-      "size_bytes": 7068897,
-      "sha256": "aeb9567419eb13cbc3858a182f9d54a58aaa66961492c384687e6232479bdd47",
+      "size_bytes": 5668020,
+      "sha256": "8bd1a5f8c36d393253a4c05f850f2398ee40a34e9b978175dafed8ad0a6495b5",
       "inputs": [
         {
           "type": "artifact",
@@ -4617,11 +4641,19 @@
         },
         {
           "type": "artifact",
-          "artifact_id": "phase7.700.null_stratification_manifest"
+          "artifact_id": "phase7.700.benchmark_report"
         },
         {
           "type": "artifact",
-          "artifact_id": "phase7.700.benchmark_report"
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
         },
         {
           "type": "artifact",
@@ -4629,7 +4661,23 @@
         },
         {
           "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
         }
       ]
     },
@@ -4643,15 +4691,19 @@
         "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
       },
       "shape": [
-        98229,
+        65707,
         18
       ],
-      "size_bytes": 1671820,
-      "sha256": "eeb0b5f2c8762a8c4feafc04696eaef2e0ad62a2f5688be585eb4c79944c6421",
+      "size_bytes": 1153581,
+      "sha256": "6c8050f55b4cbb9e23eb036c74112746617ebcf9168dc3bac07e33110dd9e3a1",
       "inputs": [
         {
           "type": "artifact",
           "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
         },
         {
           "type": "artifact",
@@ -4663,11 +4715,27 @@
         },
         {
           "type": "artifact",
-          "artifact_id": "phase1.110.landmark_gene_handoff"
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
         },
         {
           "type": "artifact",
           "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
         }
       ]
     },
@@ -4689,15 +4757,31 @@
       "inputs": [
         {
           "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase1.110.primary_signature_handoff"
         },
         {
           "type": "artifact",
-          "artifact_id": "phase7.700.program_query_definitions"
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
         },
         {
           "type": "raw_registry",
           "ref": "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
         }
       ]
     },
@@ -4711,8 +4795,8 @@
         "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
       },
       "shape": null,
-      "size_bytes": 7975,
-      "sha256": "83474abc0f23a96c0b1bf8061ab0fc52d5fc555e88214b4713f37761676656df",
+      "size_bytes": 27454805,
+      "sha256": "aaa69755e49ef24116c99b70f8c31927da0c5a4da759a78c925dce1bb23623ca",
       "inputs": [
         {
           "type": "artifact",
@@ -4729,6 +4813,54 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.701.perturbational_context_diagnostics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.benchmark_report"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"
         }
       ]
     },
@@ -4745,8 +4877,8 @@
         7914,
         15
       ],
-      "size_bytes": 1885376,
-      "sha256": "66377c8b37c2fd09bdd9de3edc9045153af65c7882770d8fee15927636ef9ffd",
+      "size_bytes": 1877461,
+      "sha256": "d0c5132d12b7bb51b34ea6e7c181a3ecb000d75f1c75256a8ae0a26f19887735",
       "inputs": [
         {
           "type": "artifact",
@@ -4768,11 +4900,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
       },
       "shape": [
-        23631,
-        23
+        15754,
+        24
       ],
-      "size_bytes": 8684641,
-      "sha256": "ef41354bd158f7613535c5e8ebec73abe2b965ef9047dbf3a7863199f0463708",
+      "size_bytes": 5874687,
+      "sha256": "57bf295797f502809a56152dad977cf120dd8cd728dd90905b7601a32ea0492e",
       "inputs": [
         {
           "type": "artifact",
@@ -4781,6 +4913,10 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
         }
       ]
     },
@@ -4794,11 +4930,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
       },
       "shape": [
-        23742,
-        72
+        15828,
+        84
       ],
-      "size_bytes": 5224473,
-      "sha256": "a17595f9cc634838da6a367012293bfc0576a2a99286dfd15d20be7933a79cb8",
+      "size_bytes": 4541864,
+      "sha256": "5b1ade21cd22df239776e506e88db300b1f56dbb4e8d41397eb59cf38b59e1ea",
       "inputs": [
         {
           "type": "artifact",
@@ -4819,6 +4955,10 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.702.structure_connectivity_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
         }
       ]
     },
@@ -4832,12 +4972,28 @@
         "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
       },
       "shape": null,
-      "size_bytes": 5311,
-      "sha256": "6c06134cb6d57a4ec5ae015b62faa78e380e5acec4433bb5a74f73567f063364",
+      "size_bytes": 910007,
+      "sha256": "aa60912e661ef8e013e90f7b5c9617befebd7adf58b249fd17b08870aebd0fef",
       "inputs": [
         {
           "type": "artifact",
+          "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.sensitivity_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.perturbational_context_diagnostics"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase7.701.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
         },
         {
           "type": "artifact",
@@ -4866,8 +5022,8 @@
         18780,
         8
       ],
-      "size_bytes": 4891047,
-      "sha256": "642694577d5a7d694530a260a8c6b941d035c7915c096f7a9859f1664120aebc",
+      "size_bytes": 4872266,
+      "sha256": "e69bb610559bb6eae145a7b2db5ecd2b942cc57f50f1f039087b488dd8777cbf",
       "inputs": [
         {
           "type": "artifact",
@@ -4889,42 +5045,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
       },
       "shape": [
-        1815,
+        1210,
         18
       ],
-      "size_bytes": 632611,
-      "sha256": "f70cfa5586ed71a6860669527ac4d92d8715522a9886709e2fab52a005b18ca8",
-      "inputs": [
-        {
-          "type": "artifact",
-          "artifact_id": "phase1.110.primary_compound_annotation"
-        },
-        {
-          "type": "artifact",
-          "artifact_id": "phase7.702.perturbagen_structure_map"
-        },
-        {
-          "type": "artifact",
-          "artifact_id": "phase7.702.structure_connectivity_summary"
-        },
-        {
-          "type": "artifact",
-          "artifact_id": "phase7.702.perturbational_hypothesis_catalog"
-        }
-      ]
-    },
-    "phase7.703.analysis_metadata": {
-      "path": "data/processed/perturbational_hypotheses/703_analysis_metadata.json",
-      "phase": 7,
-      "status": "frozen",
-      "artifact_role": "metadata",
-      "producer": {
-        "type": "notebook",
-        "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
-      },
-      "shape": null,
-      "size_bytes": 2615,
-      "sha256": "2eae3c5299bb1d8defcb6820e95979b930d81aa3de49ee12b4d23ee2b620739a",
+      "size_bytes": 500638,
+      "sha256": "0dc5760d1ac039410f83407f5866919823f41b65a0da3e07d4cca3776fa294ed",
       "inputs": [
         {
           "type": "artifact",
@@ -4945,6 +5070,53 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.702.analysis_metadata"
+        }
+      ]
+    },
+    "phase7.703.analysis_metadata": {
+      "path": "data/processed/perturbational_hypotheses/703_analysis_metadata.json",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
+      },
+      "shape": null,
+      "size_bytes": 831669,
+      "sha256": "a247b520b8130068312e51d0b4d89c8005da44fe938b9a971ebfbad50df73483",
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbagen_structure_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.structure_connectivity_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbational_hypothesis_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.703.mechanism_annotation_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.703.mechanism_summary"
         }
       ]
     },
