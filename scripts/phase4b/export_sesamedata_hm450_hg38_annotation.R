@@ -1,3 +1,9 @@
+runtime_script <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+if (length(runtime_script) != 1L) stop("Use an authenticated Rscript invocation")
+runtime_root <- dirname(dirname(dirname(normalizePath(sub("^--file=", "", runtime_script)))))
+source(file.path(runtime_root, "scripts", "r", "runtime_identity.R"))
+runtime_receipt <- verify_stage_runtime("451", runtime_root)
+
 # =============================================================================
 # Export SeSAMe HM450 hg38 annotation for notebook 451
 # =============================================================================
@@ -178,27 +184,30 @@ if (!all(observed_sesame_resources$IN_USE)) {
 }
 
 # =============================================================================
-# Cache frozen sesameData annotation resources non-interactively
-# =============================================================================
-
-ExperimentHub::setExperimentHubOption(
-  "ASK",
-  FALSE
-)
-
-cat(
-  "ExperimentHub cache:",
-  ExperimentHub::getExperimentHubOption("CACHE"),
-  "\n"
-)
-
-sesameDataCache(
-  frozen_sesame_resources$Title
-)
-
-cat(
-  "Frozen sesameData resources cached successfully.\n\n"
-)
+# Bind provider reads to the two authenticated offline resources.
+# The provider functions retain their own code and namespace. Only their
+# retrieval function is scoped locally to avoid any Hub update or download.
+resources <- hub_files()
+offline_get <- function(title) {
+  id <- switch(title, "HM450.address" = "EH7317", "genomeInfo.hg38" = "EH8558",
+               stop("Unexpected provider request"))
+  resource <- resources[[id]]
+  bytes <- readBin(resource$path, "raw", n = resource$bytes + 1L)
+  if (length(bytes) != resource$bytes ||
+      !identical(digest::digest(bytes, algo = "sha256", serialize = FALSE), resource$sha256))
+    stop("Changed provider content")
+  connection <- gzcon(rawConnection(bytes))
+  on.exit(close(connection))
+  # These two pinned Hub resources are single-object R workspaces (RDX3).
+  target <- new.env(parent = emptyenv())
+  loaded <- load(connection, envir = target)
+  if (!identical(loaded, title)) stop("Unexpected resource object identity")
+  # ExperimentHub updates legacy Bioconductor class metadata on retrieval.
+  BiocGenerics::updateObject(get(title, envir = target, inherits = FALSE))
+}
+offline_manifest <- sesameData_getManifestGRanges
+environment(offline_manifest) <- list2env(list(sesameDataGet = offline_get),
+                                          parent = environment(offline_manifest))
 
 print(
   as.data.frame(observed_sesame_resources),
@@ -212,7 +221,7 @@ print(
 # Build and validate frozen HM450 hg38 manifest
 # =============================================================================
 
-hm450_hg38_manifest <- sesameData_getManifestGRanges(
+hm450_hg38_manifest <- offline_manifest(
   platform = "HM450",
   genome = "hg38"
 )
@@ -286,7 +295,7 @@ cat(
 # =============================================================================
 
 hg38_transcripts <- sesameData_getTxnGRanges(
-  genome = "hg38"
+  genome = "hg38", grl = offline_get("genomeInfo.hg38")$txns
 )
 
 if (!inherits(hg38_transcripts, "GRanges")) {
@@ -1491,11 +1500,13 @@ annotation_metadata <- data.frame(
   stringsAsFactors = FALSE
 )
 
-dir.create(
+stage <- annotation_stage(
   annotation_output_dir,
-  recursive = TRUE,
-  showWarnings = FALSE
+  c(cpg_coverage_path, cpg_gene_annotation_path, annotation_metadata_path)
 )
+cpg_coverage_path <- file.path(stage, basename(cpg_coverage_path))
+cpg_gene_annotation_path <- file.path(stage, basename(cpg_gene_annotation_path))
+annotation_metadata_path <- file.path(stage, basename(annotation_metadata_path))
 
 write.table(
   cpg_annotation_coverage,
@@ -1544,7 +1555,7 @@ if (!all(file.exists(output_paths))) {
 }
 
 cat(
-  "Export complete.\n",
+  "Annotation tables staged.\n",
   "CpG coverage rows:",
   nrow(cpg_annotation_coverage),
   "\n",
@@ -1568,3 +1579,5 @@ print(
 
 
 
+
+record_annotation(runtime_receipt, output_paths)

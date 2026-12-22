@@ -8,6 +8,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pancancer_epigenetics import publication_transaction as tx
+
 from pancancer_epigenetics import phase3_reconstruction as phase3
 from pancancer_epigenetics.utils import paths as paths_module
 from pancancer_epigenetics.utils.artifact_registry import load_artifact_registry
@@ -223,7 +225,7 @@ def supply_discovery_fit(namespace, *, n_candidates=2, recoverability=(True, Tru
         ica_component_stability=pd.DataFrame(
             {
                 "component_index": [0, 1],
-                "median_loading_correlation": [0.9, 0.8],
+                "median_loading_correlation": [0.9 if r else 0.69 for r in recoverability],
                 "minimum_loading_correlation": [0.8, 0.7],
                 "median_score_correlation": [0.9, 0.8],
                 "minimum_score_correlation": [0.8, np.nan],
@@ -419,7 +421,6 @@ def test_discovery_rejects_invalid_recoverable_statistics(
         ("recoverable_count", "recoverable program count disagrees"),
         ("selection_flag", "candidates disagree"),
         ("candidate_count", "candidates disagree"),
-        ("empty_family", "Empty ICA association testing family"),
     ],
 )
 def test_discovery_rejects_incompatible_handoffs(discovery_inputs, defect, message):
@@ -447,10 +448,6 @@ def test_discovery_rejects_incompatible_handoffs(discovery_inputs, defect, messa
         associations.loc[0, "passes_phenotype_fdr"] = True
     elif defect == "candidate_count":
         metadata["phenotype_association"]["n_fdr_candidates"] = 1
-    elif defect == "empty_family":
-        associations["is_recoverable"] = False
-        associations[["spearman_rho", "p_value", "q_value"]] = np.nan
-        metadata["ica"]["n_recoverable"] = 0
     with pytest.raises(ValueError, match=message):
         phase3.validate_discovery(*discovery_inputs, fdr_threshold=0.05)
 
@@ -463,7 +460,6 @@ def test_discovery_rejects_incompatible_handoffs(discovery_inputs, defect, messa
         ([True, True], [0.4], r"Missing programs.*ICA_PROGRAM_02"),
         ([True, False], [0.4, 0.4], r"Unexpected programs.*ICA_PROGRAM_02"),
         ([True, True], [0.4, 0.4, 0.4], "Missing or duplicate identifiers"),
-        ([False, False], [], "Empty ICA association testing family"),
     ],
 )
 def test_310_validates_testing_family_before_bh(
@@ -745,30 +741,26 @@ def test_interrupted_bundle_recovery(workspace, interrupt_at):
     response_id = "phase3.306.gdsc_drug_response"
     with pytest.MonkeyPatch.context() as injected:
         if interrupt_at == "promotion":
-            replace = Path.replace
+            replace = tx.promote
             first_candidate = next(iter(transaction.candidates.values()))
 
-            def interrupt(path, target):
-                result = replace(path, target)
+            def interrupt(path, target, displaced):
+                result = replace(path, target, displaced)
                 if path == first_candidate:
                     raise KeyboardInterrupt
                 return result
 
-            injected.setattr(Path, "replace", interrupt)
+            injected.setattr(tx, "promote", interrupt)
         else:
-            from pancancer_epigenetics import (
-                phase2_reconstruction as publication_module,
-            )
+            replace = tx.promote
 
-            refresh = publication_module.refresh_notebook_artifacts
+            def interrupt_refresh(path, target, displaced):
+                result = replace(path, target, displaced)
+                if target == transaction.registry_path:
+                    raise KeyboardInterrupt
+                return result
 
-            def interrupt_refresh(*args, **kwargs):
-                refresh(*args, **kwargs)
-                raise KeyboardInterrupt
-
-            injected.setattr(
-                publication_module, "refresh_notebook_artifacts", interrupt_refresh
-            )
+            injected.setattr(tx, "promote", interrupt_refresh)
 
         # Emulate process loss by interrupting the attempted in-kernel rollback.
         def lost_kernel():
@@ -794,3 +786,113 @@ def test_interrupted_bundle_recovery(workspace, interrupt_at):
         assert identity(workspace / entry["path"]) == {
             field: entry[field] for field in ("size_bytes", "sha256")
         }
+
+
+def test_empty_recoverable_family_and_stale_provenance(discovery_workspace):
+    from pancancer_epigenetics import discovery
+
+    namespace = {"display": lambda *args: None}
+    run_cells("310", SETUP["310"], namespace)
+    try:
+        supply_discovery_fit(namespace, n_candidates=0, recoverability=(False, False))
+        run_cells("310", (*STAGES["310"], CLOSURES["310"]), namespace)
+    finally:
+        namespace["publication"].transaction.release_lock()
+    metadata = namespace["program_discovery_metadata"]
+    assert metadata["phenotype_association"]["state"] == "no_recoverable_components"
+    assert metadata["phenotype_association"]["family"] == []
+    assert run_producer("311")["robustness_metadata"]["resampling"]["bootstrap_iterations"] == 0
+    manifest = Paths.root / phase3.COMPANIONS["308"][2]
+    original = json.loads(manifest.read_bytes())
+    for field in ("definition", "mask_sha256", "exclusion_sha256", "gene_axis", "outputs"):
+        write_json(manifest, dict(original, **{field: "stale"}))
+        with pytest.raises(ValueError, match="Stale phenotype"):
+            discovery.authenticate_reference()
+    write_json(manifest, original)
+    center = Paths.root / phase3.COMPANIONS["308"][0]
+    center.write_bytes(center.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="Stale phenotype"):
+        discovery.authenticate_reference()
+
+
+def test_response_blind_recovery_and_dynamic_family():
+    import ast
+    for i in range(5, 37):
+        source = "".join(NOTEBOOKS["310"][i]["source"])
+        names = {n.id for n in ast.walk(ast.parse(source)) if isinstance(n, ast.Name)}
+        assert not names.intersection({"selected_phenotype", "transcriptome_phenotype"})
+    stability = pd.DataFrame({"median_loading_correlation": [.70, .69, .81, .92],
+                              "median_score_correlation": [.70, .94, .69, .85]})
+    run_cells("310", [15], {"ica_component_stability": stability})
+    assert stability.is_recoverable.tolist() == [True, False, False, True]
+    np.testing.assert_allclose(phase3.bh([.04, .9, .01]), [.06, .9, .03])
+
+
+def test_outcome_only_perturbation():
+    from pancancer_epigenetics import discovery
+    from scipy.stats import spearmanr
+
+    terms = ["new_axis", "other", "excluded"]
+    scores = pd.DataFrame({"new_axis": range(48), "other": np.tile([1, 2], 24),
+                           "excluded": range(48), "ModelID": [str(i) for i in range(48)]})
+    metadata = pd.DataFrame({"program_id": terms, "is_recoverable": [True, True, False]})
+    chosen = []
+    for y in (scores.new_axis, scores.other):
+        namespace = dict(ica_program_scores=scores.copy(), ica_program_metadata=metadata.copy(),
+                         selected_phenotype=y, recoverable_ica_programs=terms[:2], discovery=discovery,
+                         np=np, pd=pd, spearmanr=spearmanr, ica_program_discovery_summary=metadata.assign(program_status="fixture"),
+                         validate_association_family=phase3.validate_association_family)
+        run_cells("310", range(37, 41), namespace)
+        result = namespace["program_discovery_summary"]
+        pd.testing.assert_frame_equal(scores, namespace["ica_program_scores"])
+        pd.testing.assert_frame_equal(metadata, namespace["ica_program_metadata"])
+        chosen.append(result.loc[result.passes_phenotype_fdr, "program_id"].tolist())
+        assert np.isnan(result.q_value.iloc[-1])
+    assert chosen == [["new_axis"], ["other"]]
+
+
+def test_production_configuration_and_empty_cross_method():
+    namespace = dict(pd=pd, np=np, recoverable_ica_programs=[], recoverable_nmf_programs=[])
+    run_cells("310", [6, *range(31, 36)], namespace)
+    assert namespace["N_COMPONENTS"] == 50 and namespace["N_DISCOVERY_GENES"] == 5000
+    assert namespace["N_ICA_RUNS"] == 20 and namespace["RANDOM_SEED"] == 20260812
+    assert namespace["cross_method_match_summary"].empty
+    for n, i, key in (("309", 17, "N_BOOTSTRAP"), ("311", 11, "N_BOOTSTRAP"),
+                      ("311", 31, "N_PERMUTATIONS")):
+        assert f"{key} = 2000" in "".join(NOTEBOOKS[n][i]["source"])
+
+
+def test_cell_to_structural_handoff(discovery_workspace, monkeypatch):
+    """Fifty supplied score columns, one recoverable. No decomposition or production inputs."""
+    from pancancer_epigenetics import phase4_handoff as h
+
+    ns = {"display": lambda *args: None}
+    run_cells("310", SETUP["310"], ns)
+    try:
+        supply_discovery_fit(ns)
+        rng = np.random.default_rng(118)
+        scores = rng.normal(size=(30, 50))
+        scores[:, 4] = ns["selected_phenotype"].to_numpy()
+        stable = np.arange(50) == 4
+        ns.update(N_COMPONENTS=50, ica_scores=scores,
+                  ica_loadings=rng.normal(size=(3, 50)),
+                  ica_component_stability=pd.DataFrame(dict(
+                      component_index=np.arange(50), median_loading_correlation=np.where(stable, .8, .6),
+                      minimum_loading_correlation=.3, median_score_correlation=.75,
+                      minimum_score_correlation=.5, is_recoverable=stable)),
+                  recoverable_ica_programs=["ICA_PROGRAM_05"],
+                  cross_method_match_summary=pd.DataFrame(dict(
+                      ica_program=["ICA_PROGRAM_05"], cross_method_convergent=[False])))
+        run_cells("310", (17, 18, *range(36,44), 45), ns)
+    finally:
+        ns["publication"].transaction.release_lock()
+    result = run_producer("311")
+    assert result["candidate_program_ids"] == ["ICA_PROGRAM_05"]
+    robust, loadings, scores, expression, parents = h.cell_inputs()
+    assert loadings.shape == (3, 51) and scores.shape == (30, 51)
+    assert robust.program_id.tolist() == ["ICA_PROGRAM_05"]
+    assert parents["phase3.310.ica_program_scores"]["shape"] == [30, 51]
+    path = Paths.root / phase3.OUTPUT_PATHS["phase3.311.program_robustness_summary"]
+    path.write_bytes(path.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="registered size"):
+        h.cell_inputs()

@@ -1,5 +1,7 @@
 # Notebook 701 methodological amendment V1
 
+> **[Controlling specification](../ABSOLUTE_CONNECTIVITY.md) · Approved scientific scope.** The proof, endpoint guard and policy apply to absolute aggregate exceedances for all evaluable pairs. Use a new authenticated family and state. The adopted policy does not authorize reuse of execution evidence.
+
 ## Scope and adoption
 
 On December 16, 2026, before preparation, calibration or inference, the
@@ -19,7 +21,7 @@ effect size or biological interpretation. No claim or eligibility rule changes.
 Notebook 700 remains the authority for the complete ordered family, observed
 statistic and orientation, conditional null, coupled within-stratum permutations,
 RNG and namespaces, h, Bmax and global BY at q = 0.05. Keep the reference
-truncated Besag–Clifford procedure, including ties counted with <=, as the
+truncated Besag–Clifford procedure, including inclusive absolute exceedances (reference >= observed), as the
 counterfactual completion. Calibration and default run_primary calls still run
 the reference procedure.
 
@@ -40,6 +42,8 @@ calibration after any change. Do not migrate a checkpoint across identities.
 The low-level sampler accepts an opaque checkpoint ID. Notebook 701 derives
 it from the execution and observed identities. Notebook 700's authenticated input
 contract continues to govern the reference procedure.
+
+### Historical execution record only
 
 Historical `definitive-01` contains 48 accepted notebooks through 700.
 The complementary record covers 701, 702, 703 and the separately authorized
@@ -100,17 +104,13 @@ Prior execution identities cannot be silently resumed under amended code.
 ## Published interpretation
 
 p_lower and p_upper bound terminal multiplicity inputs. p_conditional is
-exact for completed rows, 1 for non-inverse rows by convention, and missing
-for both NOT_EVALUABLE and unfinished inverse rows. Only the latter report
+exact for completed evaluable rows and missing for unavailable and unfinished rows. Only the latter report
 mc_stop_reason BY_DECISION_CERTIFIED. Keep actual mc_g, mc_L and original
 Bmax. p_for_multiplicity equals p_upper. Existing adjusted columns are
 conservative upper values even on completed rows when other inputs are
 unfinished. Matching _lower columns give deterministic lower bounds.
 Global BH remains exploratory. Program BY and BH remain descriptive.
-All competitive draws on the certified support set, sensitivities, diagnostics,
-publication checks and perturbational claim restrictions continue unchanged.
+Preserve competitive draws, sensitivity diagnostics and publication checks.
 
-Notebook 702 preserves keyed fields and display keys. Conservative values
-may reorder display relative to hypothetical reference completion. Notebook
-703 aggregates unique structures using observed summaries independently of
-catalog ordering. Neither display rank nor an endpoint creates a new claim.
+Notebook 702 preserves keyed fields without endpoint ranking. Notebook 703 restores the original key order and aggregates observed structure summaries descriptively.
+

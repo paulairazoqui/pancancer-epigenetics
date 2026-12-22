@@ -216,26 +216,11 @@ attempt. Closure requires all four registry entries.
 
 Set `PANCANCER_REBUILD_205=1`, `PANCANCER_RSCRIPT`, and when needed
 `R_LIBS_USER` before starting the copy. The native R exchange authenticates
-the preparation and normalization receipt. Keep the kernel alive when the
-notebook requests the owner decision. Review the current matched
-sex-sensitivity evidence and approve the disposition and reason for each
-current pair fingerprint. Set `PANCANCER_205_SEX_DECISION` to that JSON in
-the active kernel using a temporary cell. Remove that cell and continue
-from **Apply the approved decision to matched sex-sensitivity evidence**.
-If the kernel is lost, use the documented fresh reconstruction and let
-the native gate verify whether the earlier decision still matches.
-Keep the approved decision JSON available through runner acceptance. The
-runner checks that the file selected in the kernel matches the decision
-validated by the notebook, along with the eleven published artifacts and
-companion files.
-[Notebook 205 workflow and R requirements](../workflow.md#definitive-reconstruction-of-notebooks-205-and-206)
+the preparation and normalization receipt. Apply the current run method after supervisor verification of the complete packet and matched evidence. A failed attempt cannot resume from its partial outputs. See CURRENT_AB.md.
 
 ### Notebooks 401, 110, and 113
 
-At `401:classification-applicability`, assess whether the tracked tumor
-classifications still apply to the rebuilt 205/206 programs and the
-current cross-system evidence. Record the scientific decision before
-continuing. The 110 and 113 publication gates enable their existing
+Verify the current 206 qualification profile and signed 400 arm inventory mechanically. The 110 and 113 publication gates enable their existing
 publication switches only in the execution copy. Resolve a retained
 `.113-publication` directory before retrying 113.
 [Notebook 401 input contract](phase4/PHASE4_401_INPUT_CONTRACT.md)
@@ -286,7 +271,7 @@ authorization gates for a fresh attempt.
 2. Run `resume` and approve `800:normalize` against that preparation.
    Set `NOTEBOOK800_STAGE=normalize` and `NOTEBOOK800_PREPARED_SHA256`
    to the recorded digest, retaining the execution ID. Run
-   `Rscript --vanilla scripts/r/800_cptac3_tmm_logcpm.R` from the repository
+   `python -m pancancer_epigenetics.r_launcher` from the repository
    root. The runner expects the completion bundle to be published after
    normalization approval.
 3. Run `resume`. Review the verified R completion bundle before approving
@@ -297,3 +282,9 @@ authorization gates for a fresh attempt.
 The current execution's completed receipt and staged bundle are required
 for the scientific review after 800. The R process remains operator-run.
 [Notebook 800 staged execution contract](phase8/NOTEBOOK_800_CPTAC3_EXTERNAL_TRANSCRIPTOMIC_REPLICATION_CONTRACT.md#10-reproducibility-and-outputs)
+
+## Current-run applicability and R configuration
+
+Keep independent acquisition and QC scheduled. 110 publishes typed empty program tables for an empty 401 release. The runner automatically issues and checks 402 empty_consensus for secondary analyses, empty_connectivity for 700–703 and empty_external for 800. With programs present and a verified empty primary 110 universe use 700 empty_perturbagens for 700–703 only. NOT_APPLICABLE rows link to immutable run-local receipts and have no computational result. Resume verifies parent attempts, evidence, settings, contract, rule and plan. Resolve stale evidence before continuing. Tested families without discoveries follow ordinary closure.
+
+Configure physical home and personal library paths for R 4.3.1 (205, hg19 and 800) and 4.6.1 (451 hg38), plus EH7317 and EH8558 files in config/r_locations.json. The launcher resolves bin/Rscript.exe and sets child-only paths. Keep package checks, offline resource hashes and versions fixed. Each stage's approved R record must include locations_sha256 and the corresponding observed runtime snapshot digest, scripts, launcher and file inventory. A relocation requires new authenticated runtime configuration. Direct R invocation bypasses required setup and is unsupported. No runtime approval is granted here.

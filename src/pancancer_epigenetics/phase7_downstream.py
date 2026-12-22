@@ -188,6 +188,7 @@ def check_program_index(frame, programs):
 
 def contract(root):
     return {
+        "absolute": phase7.absolute_identity(root),
         "path": phase7.CONTRACT_PATH,
         "sha256": calculate_sha256(root / phase7.CONTRACT_PATH),
         "prospective_amendment": phase7.AMENDMENT,
@@ -249,11 +250,12 @@ def check_701(root, registry, data, entries):
         "Notebook 702 requires validated Notebook 701 schema-v2 closure",
     )
     registered = registry["artifacts"]
-    # Lineage is declared by 701 and referenced by its metadata, but unused here.
+    # Verify lineage independently and retain its immutable link through 701 metadata.
     _, lineage = authenticate(
         registry, {LINEAGE: connectivity.OUTPUT_LOCATIONS[LINEAGE]}, root, read=False
     )
     check_output_links(metadata, connectivity.OUTPUT_IDS[:-1], {**entries, **lineage})
+    phase7.require_identities({**entries, **lineage}, root)
     execution = metadata["execution"]
     axes, family = metadata["ordered_axes"], metadata["ordered_primary_family"]
     programs, perturbagens = axes["programs"], axes["perturbagens"]
@@ -265,6 +267,14 @@ def check_701(root, registry, data, entries):
         **{key: phase7.INPUT_LOCATIONS[key] for key in connectivity.LINCS_IDS},
     }
     _, registered_sources = authenticate(registry, source_locations, root, read=False)
+    phase7.require_identities(registered_sources, root)
+    frozen = registered_sources[phase7.METADATA_ID]
+    handoff = json.loads(phase7.checked_bytes(root / frozen["path"], frozen, phase7.METADATA_ID))
+    linked = handoff["execution_specification"]["upstream_artifacts"]
+    require(set(linked) == set(phase7.INPUT_ARTIFACT_IDS)
+            and all(registered.get(k) == v for k, v in linked.items()),
+            "Stale 700 source declarations")
+    phase7.require_identities(linked, root)
     require(
         metadata["contract"] == execution["contract"] == contract(root)
         and metadata["evaluability"]["minimum_cell_lines"] == 5
@@ -279,7 +289,11 @@ def check_701(root, registry, data, entries):
         and source_entries == registered_sources
         and authority["handoff"]
         == {key: source_entries[key] for key in phase7.OUTPUT_IDS}
-        and digest(authority["execution_fingerprint"]),
+        and authority["execution_fingerprint"] == handoff["execution_fingerprint"]
+        == phase7.fingerprint("execution-specification", handoff["execution_specification"])
+        and handoff["execution_specification"]["contract"] == execution["contract"]
+        and handoff["execution_specification"]["primary_family"] == family
+        and handoff["execution_specification"]["programs"] == metadata["programs"],
         "Notebook 701 execution, contract or declared upstream linkage differs",
     )
     raw = execution["raw_sources"]
@@ -384,16 +398,16 @@ PRIMARY_COLUMNS = {
     *KEYS,
     "program_index",
     "perturbagen_index",
-    "C_RL",
+    "T_observed",
+    "native_stop_code", "execution_identity", "decision_complete", "sampling_complete",
     "C_raw",
-    "resistance_like_orientation_multiplier",
     *(
         f"n_evaluable_{level}s"
         for level in ("signature", "condition", "timepoint", "cell_line", "lineage")
     ),
-    "lineage_q25_C_RL",
-    "lineage_q75_C_RL",
-    "lineage_iqr_C_RL",
+    "lineage_q25_C_raw",
+    "lineage_q75_C_raw",
+    "lineage_iqr_C_raw",
     "fraction_negative_lineages",
     "evaluability_status",
     "directional_status",
@@ -470,20 +484,17 @@ def validate_primary_evidence(primary, metadata, programs, perturbagens):
             metadata["evaluability"]["minimum_lineages"]
         )
     ).to_numpy()
-    inverse = covered & primary["C_RL"].lt(0).to_numpy()
     reason = primary["mc_stop_reason"]
     active = reason.eq("BY_DECISION_CERTIFIED").to_numpy()
     require(
-        np.isfinite(primary.loc[covered, "C_RL"]).all()
+        np.isfinite(primary.loc[covered, "C_raw"]).all()
         and np.array_equal(
             primary["evaluability_status"],
             np.where(covered, "EVALUABLE", "NOT_EVALUABLE"),
         )
         and np.array_equal(
             primary["directional_status"],
-            np.where(
-                inverse, "INVERSE", np.where(covered, "NON_INVERSE", "NOT_EVALUABLE")
-            ),
+            connectivity.descriptive_sign(primary["C_raw"]),
         )
         and reason.isin(
             ["BY_DECISION_CERTIFIED", "H_EXCEEDANCES", "BMAX_G_LT_H", "NOT_SAMPLED"]
@@ -510,7 +521,7 @@ def validate_primary_evidence(primary, metadata, programs, perturbagens):
     decision = connectivity.primary_certificate(
         boundary,
         arrays,
-        matrix(inverse),
+        matrix(covered),
         h,
         bmax,
         policy=execution["decision_policy"]["name"],
@@ -522,6 +533,13 @@ def validate_primary_evidence(primary, metadata, programs, perturbagens):
             or decision["policy"] == connectivity.BY_DECISION_CERTIFIED_V1
         )
         and decision == evidence["decision"]
+        and primary["execution_identity"].eq(metadata["execution_identity"]).all()
+        and primary["decision_complete"].eq(True).all()
+        and primary["sampling_complete"].eq(decision["sampling_complete"]).all()
+        and np.array_equal(primary["native_stop_code"], arrays["stop"].T.ravel())
+        and np.array_equal(reason.eq("NOT_SAMPLED"), ~covered)
+        and np.array_equal(primary.loc[primary.C_raw.eq(0), "mc_g"],
+                           primary.loc[primary.C_raw.eq(0), "mc_L"])
         and evidence["arrays"]
         == {k: connectivity.array_identity(v) for k, v in arrays.items()}
         and evidence["native_stop_counts"]
@@ -547,9 +565,9 @@ def validate_primary_evidence(primary, metadata, programs, perturbagens):
                 [adjust(block) for block in matrix(values).T]
             )
     expected["primary_support_status"] = np.select(
-        [~covered, ~inverse, expected["q_BY_global"] <= budget["q"]],
-        ["NOT_EVALUABLE", "NON_INVERSE", "PRIMARY_BY_SUPPORTED"],
-        default="INVERSE_NOT_BY_SUPPORTED",
+        [~covered, expected["q_BY_global"] <= budget["q"]],
+        ["NOT_EVALUABLE", "PRIMARY_BY_SUPPORTED"],
+        default="EVALUABLE_NOT_BY_SUPPORTED",
     )
     for key, values in expected.items():
         np.testing.assert_array_equal(primary[key], values, err_msg=key)
@@ -562,24 +580,13 @@ def validate_701_tables(data, programs, perturbagens, keys):
     check_program_index(primary, programs)
     metadata = data[METADATA_701]
     validate_primary_evidence(primary, metadata, programs, perturbagens)
-    orientation = {
-        item["program_id"]: item["resistance_like_orientation_multiplier"]
-        for item in metadata["programs"]
-    }
-    scores = primary["C_RL"].to_numpy(dtype=float)
+    scores = primary["C_raw"].to_numpy(dtype=float)
     require(
         pd.api.types.is_integer_dtype(primary["perturbagen_index"])
         and primary["perturbagen_index"]
         .eq(primary["pert_id"].map({pert: i for i, pert in enumerate(perturbagens)}))
         .all()
-        and primary["resistance_like_orientation_multiplier"]
-        .eq(primary["program_id"].map(orientation))
-        .all()
-        and np.array_equal(
-            scores,
-            primary["C_raw"] * primary["resistance_like_orientation_multiplier"],
-            equal_nan=True,
-        )
+        and np.array_equal(primary["T_observed"], np.abs(scores), equal_nan=True)
         and not np.isinf(scores).any()
         and primary["primary_support_status"].value_counts().to_dict()
         == metadata["evaluability"]["primary_status"],
@@ -588,7 +595,6 @@ def validate_701_tables(data, programs, perturbagens, keys):
     require(
         {
             "sensitivity_score_raw",
-            "sensitivity_score_RL",
             "sensitivity_evaluable",
             "competitive_draws",
             "competitive_g",
@@ -871,13 +877,25 @@ def validate_702_tables(data, programs, perturbagens, keys, *, primary=None):
     )
     grouped = catalog.groupby(STRUCTURE_KEYS, sort=False)
     members = grouped["pert_id"].agg(lambda s: sorted(s)).to_dict()
-    numerical = grouped["C_RL"].agg(["count", "min", "max", "median"])
+    numerical = grouped["C_raw"].agg(["count", "min", "max", "median"])
     by_key = structures.set_index(STRUCTURE_KEYS).loc[numerical.index]
+    counts = grouped.agg(
+        n_negative=("C_raw", lambda scores: scores.lt(0).sum()),
+        n_positive=("C_raw", lambda scores: scores.gt(0).sum()),
+        n_zero=("C_raw", lambda scores: scores.eq(0).sum()),
+        n_evaluable=("evaluability_status", lambda status: status.eq("EVALUABLE").sum()),
+        n_not_evaluable=("evaluability_status", lambda status: status.eq("NOT_EVALUABLE").sum()),
+        n_primary_by_supported=("primary_support_status", lambda status: status.eq("PRIMARY_BY_SUPPORTED").sum()),
+        n_evaluable_not_by_supported=("primary_support_status", lambda status: status.eq("EVALUABLE_NOT_BY_SUPPORTED").sum()),
+        median_abs_connectivity=("T_observed", "median"),
+    )
+    for field in counts:
+        np.testing.assert_array_equal(by_key[field], counts[field])
     for source, target in (
         ("count", "n_available_pert_ids"),
-        ("min", "C_RL_min"),
-        ("max", "C_RL_max"),
-        ("median", "C_RL_median"),
+        ("min", "C_raw_min"),
+        ("max", "C_raw_max"),
+        ("median", "C_raw_median"),
     ):
         np.testing.assert_array_equal(by_key[target], numerical[source])
     status = {
@@ -1041,26 +1059,42 @@ def validate_mechanisms(bundle, programs, perturbagens, structures):
             sorted(block.loc[~eligible, "pert_id"].unique()),
             sorted(block.loc[eligible, "exact_structure_id"].unique()),
         )
-    medians = structures.set_index(STRUCTURE_KEYS)["C_RL_median"]
+    indexed = structures.set_index(STRUCTURE_KEYS)
+    medians = indexed["C_raw_median"]
     for row in summary.itertuples(index=False):
         ids, unresolved, resolved = memberships[row.moa]
         values = [
             {
                 "exact_structure_id": key,
-                "C_RL_median": float(value) if pd.notna(value) else None,
+                "C_raw_median": float(value) if pd.notna(value) else None,
             }
             for key in resolved
             for value in [medians.at[(row.program_id, key)]]
         ]
+        finite = np.array([item["C_raw_median"] for item in values if item["C_raw_median"] is not None])
+        negative, positive = int((finite < 0).sum()), int((finite > 0).sum())
+        direction = (
+            "NOT_EVALUABLE" if not finite.size else
+            "DISCORDANT" if negative and positive else
+            "NEGATIVE_OR_ZERO" if negative else
+            "POSITIVE_OR_ZERO" if positive else "ZERO_ONLY"
+        )
+        details = json.loads(row.within_structure_heterogeneity_json)
         require(
-            json.loads(row.pert_ids_json) == ids
+            row.n_negative_structures == negative and row.n_positive_structures == positive
+            and row.n_zero_structures == int((finite == 0).sum())
+            and row.direction_concordance == direction
+            and sorted(item["exact_structure_id"] for item in details) == resolved
+            and all(item[key] == indexed.at[(row.program_id, item["exact_structure_id"]), key]
+                    for item in details for key in ("n_positive", "n_zero", "n_negative"))
+            and json.loads(row.pert_ids_json) == ids
             and row.n_pert_ids == len(ids)
             and json.loads(row.unresolved_pert_ids_json) == unresolved
             and row.n_unresolved_pert_ids == len(unresolved)
             and json.loads(row.exact_structure_ids_json) == resolved
             and row.n_unique_structures == len(resolved)
-            and json.loads(row.structure_C_RL_medians_json) == values
+            and json.loads(row.structure_C_raw_medians_json) == values
             and row.structure_evaluable_count
-            == sum(v["C_RL_median"] is not None for v in values),
+            == sum(v["C_raw_median"] is not None for v in values),
             f"Invalid mechanism membership or score linkage for {(row.program_id, row.moa)}",
         )

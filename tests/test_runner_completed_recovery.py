@@ -341,7 +341,11 @@ def test_native_phase7_publication_adapters(fixture_factory):
         fixture.root / "runs",
         "synthetic",
     )
-    attempt = {"id": "native-adapter-fixture"}
+    kernel = dict(python="synthetic", versions={}, environment={}, runtime={}, controls={})
+    attempt = {
+        "id": "n701-native-adapter-fixture",
+        "prepared": {"settings": {**kernel, "authorization": {}}},
+    }
     metadata = native_701["analysis_metadata"]
     stage_evidence = {
         "calibration": metadata["outcome_blind_calibration"],
@@ -357,7 +361,7 @@ def test_native_phase7_publication_adapters(fixture_factory):
         path.parent.mkdir(parents=True, exist_ok=True)
         execution.write_json(
             path,
-            {"attempt": attempt["id"], "stage": stage, "native": native, "files": {}},
+            {"attempt": attempt["id"], "stage": stage, "native": native, "files": {}, "kernel": kernel},
         )
     artifacts, _ = runner.registries()
     for number, locations in (

@@ -133,6 +133,9 @@ def test_600_transports_anchor_projection_and_preserves_model_ids(catalog, tmp_p
     catalog.update(
         Paths=SimpleNamespace(depmap=tmp_path),
         external_expression_union_ids=set(external_ids),
+        release=[dict(gene_axis=["a", "b"], catalog_order=list(PROGRAM_IDS),
+                      reference_moments=dict(cell_line=dict(ddof=1,
+                        genes=dict(mean=mean, sd=std), programs=dict(mean=center, sd=scale))))],
     )
     run_cells(600, [5, 6, 7, 17, 21, 22, 64], catalog)
     assert catalog["PROGRAM_COLUMNS"] == list(PROGRAM_IDS)
@@ -376,7 +379,7 @@ def test_602_validates_the_full_601_fitted_schema(catalog, monkeypatch, defect):
         "phase6.601.primary_program_fold_lineage_effects": pd.DataFrame(),
     }
     monkeypatch.setattr(pd, "read_parquet", parquet.__getitem__)
-    monkeypatch.setattr(pd, "read_csv", lambda _: pd.DataFrame())
+    monkeypatch.setattr(pd, "read_csv", lambda _, *, float_precision: pd.DataFrame())
     catalog["input_paths"] = {
         name: name for name in [*parquet, "phase6.601.drug_level_results"]
     }

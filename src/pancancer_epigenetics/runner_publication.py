@@ -156,6 +156,7 @@ def signature_evidence(runner, entries, kernel):
         or spec["raw_sources"] != raw_entries
         or spec["contract"]
         != {
+            "absolute": native.absolute_identity(runner.root),
             "path": native.CONTRACT_PATH,
             "sha256": runner.fingerprint(native.CONTRACT_PATH)["sha256"],
             "prospective_amendment": native.AMENDMENT,
@@ -194,7 +195,6 @@ def signature_evidence(runner, entries, kernel):
             ),
             "cmap_style_arm": "string",
             "frozen_weight": "float64",
-            "phase3_lineage_adjusted_rho": "float64",
         },
     )
     strata = connectivity.read_handoff_table(
@@ -252,7 +252,7 @@ def approvals(runner, number, attempt, records):
 
 
 def publication_archive(runner, number, artifacts, raw, locations, legacy, baseline):
-    from pancancer_epigenetics.execution_runner import read_json
+    from pancancer_epigenetics.execution_runner import read_json, _sessions
 
     history = (
         runner.root / phase7_publication.OUTPUT_DIR / f"{number}_publication_history"
@@ -277,7 +277,7 @@ def publication_archive(runner, number, artifacts, raw, locations, legacy, basel
             )
         ):
             continue
-        _, original = runner.prepare(number, runner.graph(saved), saved, raw)
+        _, original = runner.prepare(number, runner.graph(saved), saved, raw, kernel=number in _sessions)
         if original != baseline:
             continue
         identities = read_json(manifest)

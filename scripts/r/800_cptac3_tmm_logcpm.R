@@ -1,3 +1,9 @@
+runtime_script <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+if (length(runtime_script) != 1L) stop("Use an authenticated Rscript invocation")
+runtime_root <- dirname(dirname(dirname(normalizePath(sub("^--file=", "", runtime_script)))))
+source(file.path(runtime_root, "scripts", "r", "runtime_identity.R"))
+runtime_receipt <- verify_stage_runtime("800", runtime_root)
+
 # Notebook 800 independently normalizes the authorized CPTAC-3 count exchange.
 
 normalize <- function() {
@@ -37,7 +43,6 @@ normalize <- function() {
   on.exit(unlink(staging, recursive = TRUE), add = TRUE)
   snapshot <- file.path(staging, "prepared")
   dir.create(snapshot)
-  sha <- function(path) digest::digest(path, algo = "sha256", serialize = FALSE, file = TRUE)
   copy_input <- function(name) {
     original <- canonical(file.path(prepared, name))
     copy <- file.path(snapshot, name)
@@ -171,7 +176,7 @@ normalize <- function() {
   jsonlite::write_json(
     list(
       schema_version = 1L, execution_id = id, prepared_sha256 = pin,
-      r_script_sha256 = script_sha, normalization = config, software = software,
+      r_script_sha256 = script_sha, normalization = config, runtime = runtime_receipt, software = software,
       filtering = list(
         broad_genes = nrow(full), retained_genes = sum(keep),
         frozen_retained_genes = sum(keep[match(frozen, gene_ids)])

@@ -9,6 +9,7 @@ from pancancer_epigenetics import phase7_execution as phase7
 from pancancer_epigenetics.phase7_connectivity import require, stage_table
 from pancancer_epigenetics import phase7_publication as publication
 from pancancer_epigenetics.utils.artifact_registry import _lock_artifact_registry
+from pancancer_epigenetics.utils.file_checks import read_guard
 
 MAP_KEYS = {
     downstream.MAP: ["pert_id"],
@@ -88,7 +89,7 @@ def publish(
     legacy = {
         key: downstream.references(LEGACY_DEPENDENCIES[key]) for key in output_ids
     }
-    with _lock_artifact_registry(registry_path):
+    with _lock_artifact_registry(registry_path), read_guard(raw_registry_path):
         publication.require_clear(root, registry_path, number)
         transaction = publication.Publication(
             root,

@@ -16,7 +16,7 @@ from pancancer_epigenetics.utils.artifact_registry import (
     _lock_artifact_registry,
     load_artifact_registry,
 )
-from pancancer_epigenetics.utils.file_checks import calculate_sha256
+from pancancer_epigenetics.utils.file_checks import calculate_sha256, read_guard
 from pancancer_epigenetics.utils.paths import Paths
 from pancancer_epigenetics.utils.raw_data_registry import (
     get_dataset,
@@ -61,6 +61,10 @@ OUTPUT_PATHS = {
 }
 
 COMPANIONS = {
+    "308": tuple("data/interim/pharmacology/308_" + n for n in (
+        "drug_locations.csv", "model_coverage.csv", "phenotype_reference.json",
+    )),
+    "309": ("data/interim/pharmacology/309_sensitivity_reference.json",),
     "302": (
         "data/interim/metadata/302_model_layer_coverage.csv",
         "data/interim/metadata/302_cohort_summary.csv",
@@ -173,7 +177,7 @@ def read_artifact(artifact_id, path, *, root=None, registry_path=None):
     journal = Reconstruction.journal_path(registry_path, producer)
     if journal.exists():
         raise RuntimeError(f"Publication recovery is pending at {journal}.")
-    with _lock_artifact_registry(journal):
+    with _lock_artifact_registry(journal), read_guard(registry_path), read_guard(path):
         if journal.exists():
             raise RuntimeError(f"Publication recovery is pending at {journal}.")
         registry = load_artifact_registry(registry_path)
@@ -189,7 +193,17 @@ def read_artifact(artifact_id, path, *, root=None, registry_path=None):
         elif path.suffix == ".parquet":
             value = pd.read_parquet(path)
         else:
-            value = read_csv(path)
+            value = read_csv(path, dtype={
+                name: str for name in ("DRUG_ID", "DRUG_NAME", "SANGER_MODEL_ID",
+                                       "ModelID", "SangerModelID", "OncotreeLineage")
+            })
+            # Keep noncanonical decimal labels (including leading zeros) as text.
+            if "DRUG_ID" in value:
+                ids = value.DRUG_ID
+                if ids.str.fullmatch(r"0|[1-9][0-9]*").all() and ids.notna().all():
+                    parsed = ids.map(int)
+                    if pd.api.types.is_integer_dtype(parsed):
+                        value["DRUG_ID"] = parsed
         verify_shape(value, record, path)
         verify_axes(artifact_id, value)
         return value
@@ -272,10 +286,6 @@ def validate_association_family(programs, associations):
             f"Missing programs: {sorted(expected - actual)}. "
             f"Unexpected programs: {sorted(actual - expected)}."
         )
-    if not expected:
-        raise ValueError(
-            "Empty ICA association testing family: no recoverable programs."
-        )
     _validate_association_statistics(associations, adjusted=False)
 
 
@@ -309,10 +319,6 @@ def validate_discovery(scores, associations, metadata, *, fdr_threshold):
             f"Unexpected association evidence for nonrecoverable ICA programs: "
             f"{unexpected_ids}"
         )
-    if evaluated.empty:
-        raise ValueError(
-            "Empty ICA association testing family: no recoverable programs."
-        )
     _validate_association_statistics(evaluated, adjusted=True)
 
     phenotype = metadata["phenotype_association"]
@@ -328,7 +334,22 @@ def validate_discovery(scores, associations, metadata, *, fdr_threshold):
         or int(selected.sum()) != n_candidates
     ):
         raise ValueError("Discovery candidates disagree with the FDR evidence.")
+    if not evaluated.empty:
+        expected_q = bh(evaluated.p_value)
+        if not np.array_equal(expected_q, evaluated.q_value):
+            raise ValueError("BH values disagree with the complete recoverable family")
     return associations.loc[selected].copy()
+
+
+def bh(values):
+    p = np.asarray(values, dtype=float)
+    if p.ndim != 1 or not len(p) or not np.isfinite(p).all() or ((p < 0) | (p > 1)).any():
+        raise ValueError("Invalid or empty BH family")
+    order = np.argsort(p)
+    ranked = p[order] * len(p) / np.arange(1, len(p) + 1)
+    q = np.empty_like(p)
+    q[order] = np.minimum.accumulate(ranked[::-1])[::-1].clip(0, 1)
+    return q
 
 
 class Phase3Publication:

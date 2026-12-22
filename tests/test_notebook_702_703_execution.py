@@ -100,6 +100,8 @@ def prepare(
 ):
     fixture = fixture_factory(ids, signature_losses=losses)
     add_competitive_background(fixture)
+    fixture.add(downstream.ANNOTATION, annotation_rows(sorted(fixture.coverage.pert_id), all_missing=all_missing))
+    fixture.save_registry()
     fixture.run(benchmark=True, authorize=True)
     fixture.publish()
     env701 = execute_synthetic(fixture, competitive_draws=competitive_draws)
@@ -112,12 +114,6 @@ def prepare(
         "src/pancancer_epigenetics/phase7_downstream_publication.py",
     ):
         copyfile(ROOT / relative, fixture.root / relative)
-    add(
-        fixture,
-        downstream.ANNOTATION,
-        downstream.ANNOTATION_LOCATION,
-        annotation_rows(env701["AXES"]["perturbagens"], all_missing=all_missing),
-    )
     for locations in downstream.OUTPUT_LOCATIONS.values():
         for key, location in locations.items():
             add(
@@ -156,14 +152,15 @@ def test_701_diagnostic_retention_requires_compatible_provenance(
     assert legacy_declaration != prospective
 
     replacements = []
-    replace = Path.replace
+    from pancancer_epigenetics import publication_transaction as tx
+    replace = tx.promote
 
-    def track_diagnostic_replacement(source, target):
+    def track_diagnostic_replacement(source, target, displaced):
         if target == diagnostic_path:
             replacements.append(source)
-        return replace(source, target)
+        return replace(source, target, displaced)
 
-    monkeypatch.setattr(Path, "replace", track_diagnostic_replacement)
+    monkeypatch.setattr(tx, "promote", track_diagnostic_replacement)
     for history in (
         "legacy declaration",
         "changed artifact",
@@ -272,7 +269,7 @@ def test_actual_701_702_703_publications(fixture_factory, monkeypatch, ids):
         downstream.KEYS,
     )
     np.testing.assert_array_equal(
-        primary["C_RL"], e701["primary_perturbagen_connectivity"]["C_RL"]
+        primary["C_raw"], e701["primary_perturbagen_connectivity"]["C_raw"]
     )
     mapping = e702["perturbagen_structure_map"].set_index("pert_id")
     assert mapping.at["B", "structure_identity_basis"] == "SMILES_TO_UNIQUE_INCHIKEY"
@@ -324,7 +321,7 @@ def test_actual_701_702_703_publications(fixture_factory, monkeypatch, ids):
     if len(ids) == 1:
         assert summary.empty
         assert summary["n_unresolved_pert_ids"].dtype == np.dtype("int64")
-        assert summary["C_RL_median_across_structures"].dtype == np.dtype("float64")
+        assert summary["C_raw_median_across_structures"].dtype == np.dtype("float64")
         assert (
             relations.loc[relations["annotation_type"].eq("MOA"), "annotation_status"]
             .eq("MISSING")
@@ -336,19 +333,19 @@ def test_actual_701_702_703_publications(fixture_factory, monkeypatch, ids):
         assert joined["n_pert_ids"].eq(3).all()
         for row in joined.itertuples():
             observed = [
-                record["C_RL_median"]
-                for record in json.loads(row.structure_C_RL_medians_json)
-                if record["C_RL_median"] is not None
+                record["C_raw_median"]
+                for record in json.loads(row.structure_C_raw_medians_json)
+                if record["C_raw_median"] is not None
             ]
             assert row.structure_evaluable_count == len(observed)
-            assert row.C_RL_median_across_structures == np.median(observed)
+            assert row.C_raw_median_across_structures == np.median(observed)
             assert row.fraction_negative_structures == np.mean(np.array(observed) < 0)
     if len(ids) == 2:
         unresolved = summary.loc[summary["moa"].eq("unresolved")]
         assert unresolved["n_pert_ids"].eq(1).all()
         assert unresolved["n_unresolved_pert_ids"].eq(1).all()
         assert unresolved["direction_concordance"].eq("NOT_EVALUABLE").all()
-        assert primary.loc[primary["pert_id"].eq("B"), "C_RL"].notna().all()
+        assert primary.loc[primary["pert_id"].eq("B"), "C_raw"].notna().all()
         assert (
             primary.loc[primary["pert_id"].eq("B"), "primary_support_status"]
             .eq("NOT_EVALUABLE")
@@ -369,7 +366,7 @@ def test_certified_publication_through_703(fixture_factory, monkeypatch):
     def resume_prefix(score_batch, observed, eligible, **options):
         if not options.get("decision_policy"):  # Native outcome-blind calibration.
             return run_primary(score_batch, observed, eligible, **options)
-        # With 100 hypotheses, 25 inverse rows at L=9000 can certify
+        # With 100 hypotheses, 25 evaluable rows at L=9000 can certify
         # support before the rank-one cap, retaining h=20 and q=0.05.
         boundary = 9000
         arrays = dict(
@@ -443,7 +440,7 @@ def test_certified_publication_through_703(fixture_factory, monkeypatch):
     summary = e703["mechanism_summary"]
     joint = summary.loc[summary.moa.eq("joint")]
     assert set(joint.program_id) == set(ids) and joint.n_unique_structures.eq(2).all()
-    assert joint.C_RL_median_across_structures.notna().all()
+    assert joint.C_raw_median_across_structures.notna().all()
     assert set(e703["published_entries"]) == set(downstream.OUTPUT_IDS[703])
 
     with monkeypatch.context() as patch:
@@ -547,7 +544,7 @@ def test_701_same_shape_refingerprint_and_key_corruption(fixture_factory):
                 )
     locations = downstream.connectivity.OUTPUT_LOCATIONS
     altered = data[downstream.PRIMARY].copy()
-    altered.loc[altered.index[0], "C_RL"] += 0.01
+    altered.loc[altered.index[0], "C_raw"] += 0.01
     rewrite(fixture, downstream.PRIMARY, locations[downstream.PRIMARY], altered)
     with pytest.raises(ValueError, match="metadata output identities"):
         downstream.load_702(root, registry)
@@ -656,27 +653,28 @@ def test_preservation_stale_structure_keys_and_recovery(fixture_factory, monkeyp
         before = {p: p.read_bytes() for p in (registry, mapping_path, metadata_path)}
         env = execute(number, fixture)
         env["PUBLISH_STABLE_ARTIFACTS"] = True
-        original_replace = Path.replace
+        from pancancer_epigenetics import publication_transaction as tx
+        original_replace = tx.promote
 
-        def fail_commit(self, target):
+        def fail_commit(self, target, displaced):
             if Path(target) == registry:
                 raise OSError("synthetic commit fault")
-            return original_replace(self, target)
+            return original_replace(self, target, displaced)
 
         with monkeypatch.context() as patch:
-            patch.setattr(Path, "replace", fail_commit)
+            patch.setattr(tx, "promote", fail_commit)
             with pytest.raises(OSError, match="synthetic commit fault"):
                 run_cell(number, publish_cell, env)
         assert {p: p.read_bytes() for p in before} == before
 
-        def fail_restore(self, target):
-            if self.suffix == ".restore":
+        def fail_restore(self, target, displaced):
+            if displaced.suffix == ".undo":
                 raise OSError("synthetic restoration fault")
-            return fail_commit(self, target)
+            return fail_commit(self, target, displaced)
 
         # Save the expected bytes so the independent producer can also be tested.
         with monkeypatch.context() as patch:
-            patch.setattr(Path, "replace", fail_restore)
+            patch.setattr(tx, "promote", fail_restore)
             with pytest.raises(RuntimeError, match="Publication interrupted"):
                 run_cell(number, publish_cell, env)
         directory = mapping_path.parent / f".{number}-publication-recovery"
@@ -747,8 +745,9 @@ def test_mechanism_mapped_structures_with_missing_medians():
         {
             "program_id": "Z",
             "exact_structure_id": relations["exact_structure_id"],
-            "C_RL_median": [-0.6, np.nan, 0.2, np.nan],
-            "C_RL_iqr": [np.nan] * 4,
+            "C_raw_median": [-0.6, np.nan, 0.2, np.nan],
+            "C_raw_iqr": [np.nan] * 4,
+            "n_positive": [0,0,1,0], "n_negative": [1,0,0,0], "n_zero": [0]*4,
             "n_pert_ids": 1,
             "n_available_pert_ids": [1, 0, 1, 0],
             "direction_concordance": [
@@ -775,18 +774,18 @@ def test_mechanism_mapped_structures_with_missing_medians():
     assert summary.at["mixed", "structure_evaluable_count"] == 2
     assert summary.at["mixed", "fraction_negative_structures"] == 0.5
     assert summary.at["mixed", "direction_concordance"] == "DISCORDANT"
-    assert summary.at["mixed", "C_RL_median_across_structures"] == pytest.approx(-0.2)
-    assert summary.at["mixed", "C_RL_iqr_across_structures"] == pytest.approx(0.4)
+    assert summary.at["mixed", "C_raw_median_across_structures"] == pytest.approx(-0.2)
+    assert summary.at["mixed", "C_raw_iqr_across_structures"] == pytest.approx(0.4)
     assert summary.at["absent", "n_unique_structures"] == 1
     assert summary.at["absent", "structure_evaluable_count"] == 0
     assert summary.at["absent", "direction_concordance"] == "NOT_EVALUABLE"
-    assert np.isnan(summary.at["absent", "C_RL_median_across_structures"])
+    assert np.isnan(summary.at["absent", "C_raw_median_across_structures"])
     assert np.isnan(summary.at["absent", "fraction_negative_structures"])
 
 
 def test_round_trip_csv_retains_identifier_and_missing_value_semantics():
     content = (
-        b"program_id,pert_id,C_RL,annotation_value\n"
+        b"program_id,pert_id,C_raw,annotation_value\n"
         b"NA,0001,-0.12345678901234566,NULL\n"
         b"None,0002,,\n"
     )
@@ -794,6 +793,6 @@ def test_round_trip_csv_retains_identifier_and_missing_value_semantics():
     assert restored["program_id"].tolist() == ["NA", "None"]
     assert restored["pert_id"].tolist() == ["0001", "0002"]
     assert restored.at[0, "annotation_value"] == "NULL"
-    assert restored.at[0, "C_RL"] == -0.12345678901234566
-    assert pd.isna(restored.at[1, "C_RL"])
+    assert restored.at[0, "C_raw"] == -0.12345678901234566
+    assert pd.isna(restored.at[1, "C_raw"])
     assert pd.isna(restored.at[1, "annotation_value"])

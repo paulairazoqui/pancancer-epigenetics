@@ -40,7 +40,8 @@ def make_envelope(root, execution_identity, environment, spec, benchmark_report)
         and ids == list(range(resource_envelope["null_batch_size"]))
         and 2
         <= len(ids)
-        <= min(stopping["exceedance_target_h"], stopping["final_bmax"]),
+        <= stopping["exceedance_target_h"]
+        and stopping["final_bmax"] > 0,
         "Cannot calibrate the authoritative batch with fixed active membership",
     )
     return {
@@ -77,8 +78,11 @@ def make_envelope(root, execution_identity, environment, spec, benchmark_report)
         "restart_case": resource_envelope["batched_case"],
         "h": stopping["exceedance_target_h"],
         "bmax": stopping["final_bmax"],
+        # The one-key BY cap is 19. Time the complete namespace-3 batch even
+        # then, without changing the scientific cap or using a primary draw.
+        "timing_cap": max(len(ids), stopping["final_bmax"]),
         "synthetic_thresholds": [-0.25, 0.0, 0.25],
-        "non_evaluable_counting_placeholder": 2.0,
+        "statistic": execution.upstream.ABSOLUTE_SPEC,
     }
 
 
@@ -108,6 +112,8 @@ class CalibrationRun:
     def __init__(self, parent, envelope):
         parent.mkdir(parents=True, exist_ok=True)
         self.directory = Path(mkdtemp(prefix="run-", dir=parent))
+        from .fresh_lifecycle import track_calibration
+        track_calibration(self.directory)
         self.envelope = envelope
         self.envelope_bytes = canonical_json(envelope) + b"\n"
         _persist_new(self.directory / "envelope.json", self.envelope_bytes)
@@ -220,6 +226,17 @@ def workload_masks(cases, membership, n_programs):
 def calibrate(run, score_batch, membership, n_programs):
     """Measure matched scalar/batch runs and an interrupted production checkpoint."""
     envelope = run.envelope
+    # Exercise both signs and ties even for a one-key calibration workload.
+    execution.require(
+        np.array_equal(
+            execution.absolute_hits(
+                np.array([-0.25, 0.25, 0.0, 0.0, -0.5]),
+                np.array([0.25, -0.25, 0.0, -0.25, 0.25]),
+            ),
+            [True, True, True, False, True],
+        ),
+        "Incompatible signed calibration indicators",
+    )
     coordinates = envelope["replicate_ids"]
     boundary = len(coordinates)
     interval = envelope["resource_envelope"]["checkpoint_interval_replicates"]
@@ -249,23 +266,18 @@ def calibrate(run, score_batch, membership, n_programs):
                         values = score[active]
                         evaluated.append(int(np.isfinite(values).sum()))
                         scores_hash.update(np.ascontiguousarray(values).tobytes())
-                        comparison_hash.update((values <= thresholds[active]).tobytes())
-                    # Count through the production state machine at planned workload
-                    # size. A finite synthetic value above every threshold preserves
-                    # each missing pseudo-score's false indicator.
-                    return np.where(
-                        np.isnan(scores),
-                        envelope["non_evaluable_counting_placeholder"],
-                        scores,
-                    )
+                        comparison_hash.update((execution.absolute_hits(values, thresholds[active])).tobytes())
+                    # Replay the inclusive indicators through the production counters.
+                    # Unavailable pseudo-scores never hit, even at a zero threshold.
+                    return execution.absolute_hits(scores, thresholds).astype(np.float64)
 
                 def execute(stop):
                     return execution.run_primary(
                         counted_scores,
-                        thresholds,
+                        np.full(eligible.shape, 0.5),
                         eligible,
                         h=envelope["h"],
-                        bmax=envelope["bmax"],
+                        bmax=envelope["timing_cap"],
                         batch_size=size,
                         interval=interval,
                         path=path,

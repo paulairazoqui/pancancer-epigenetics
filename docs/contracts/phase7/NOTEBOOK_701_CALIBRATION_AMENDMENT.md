@@ -1,5 +1,7 @@
 # Notebook 701 execution-path calibration
 
+> **[Controlling specification](../ABSOLUTE_CONNECTIVITY.md) · Approved scientific scope.** Use the current authenticated 700 handoff and complete evaluable workload. Apply the absolute comparator and new fingerprint to every calibration path. Retain the resource limits and verification requirements.
+
 The Notebook 700 schema-v2 handoff and its completed outcome-blind benchmark
 are mandatory prerequisites. The Phase 7 Analysis Contract and authenticated
 Notebook 700 execution specification govern the scientific procedure.

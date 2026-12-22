@@ -405,22 +405,21 @@ def test_controlled_failure_restores_partial_history(notebook, monkeypatch, poin
 
         monkeypatch.setattr(publication, "verify_publication", fail_check)
     else:
-        replace = Path.replace
-        if point == "artifact_registry":
-            candidate = Paths.artifact_registry.with_suffix(".json.tmp")
-        else:
-            path = {
-                "manifest": env["PRIMARY_DOWNLOAD_MANIFEST_PATH"],
-                "raw_registry": Paths.raw_data_registry,
-            }[point]
-            candidate = env["reconstruction"].candidates[path]
+        from pancancer_epigenetics import publication_transaction as transaction
 
-        def fail_replace(self, target):
-            if self == candidate:
+        original = transaction.sync
+        candidate = {
+            "manifest": env["reconstruction"].candidates[env["PRIMARY_DOWNLOAD_MANIFEST_PATH"]],
+            "raw_registry": env["reconstruction"].candidates[Paths.raw_data_registry],
+            "artifact_registry": Paths.artifact_registry,
+        }[point]
+
+        def fail_sync(path):
+            if path == candidate:
                 raise OSError("synthetic publication failure")
-            return replace(self, target)
+            original(path)
 
-        monkeypatch.setattr(Path, "replace", fail_replace)
+        monkeypatch.setattr(transaction, "sync", fail_sync)
     with pytest.raises(OSError, match="synthetic publication failure"):
         run(env, 55)
     with pytest.raises(RuntimeError, match="did not publish"):

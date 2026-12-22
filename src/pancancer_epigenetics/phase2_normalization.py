@@ -1,8 +1,6 @@
 """Build and authenticate the Notebook 205 Python–R normalization exchange."""
 
 import json
-import os
-import subprocess
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -179,15 +177,8 @@ def run_normalization(
     chunk_rows,
 ):
     """Stage counts and axes, call R synchronously, then validate its exact outputs."""
-    executable = os.environ.get("PANCANCER_RSCRIPT")
-    if (
-        not executable
-        or not Path(executable).is_absolute()
-        or not Path(executable).is_file()
-    ):
-        raise ValueError(
-            "Set PANCANCER_RSCRIPT to the configured R 4.3.1 Rscript executable."
-        )
+    from pancancer_epigenetics.r_launcher import invoke
+
     inputs = {key: rebuild.stage(path) for key, path in input_paths.items()}
     outputs = {key: rebuild.stage(path) for key, path in output_paths.items()}
     gene_table = write_verified_csv(inputs["genes"], genes)
@@ -225,18 +216,15 @@ def run_normalization(
         }
         write_verified_json(manifest_path, manifest)
         digest = sha256(manifest_path.read_bytes()).hexdigest()
-        subprocess.run(
-            [
-                executable,
-                "--vanilla",
-                str(script),
-                str(manifest_path),
-                digest,
-                str(receipt_path),
-            ],
-            check=True,
+        invoke(
+            Paths.root, "205", (manifest_path, digest, receipt_path),
+            inputs={manifest_path: digest, script: script_identity["sha256"],
+                    **{path: inputs_identity[key]["sha256"] for key, path in inputs.items()}},
         )
         receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        from pancancer_epigenetics.runtime_identity import active_r
+
+        active_r("205", receipt["runtime"], receipt["versions"])
         if (
             receipt["exchange_sha256"] != digest
             or receipt["shape"] != manifest["shape"]
@@ -271,6 +259,7 @@ def run_normalization(
         "dtype": "float64",
         "orientation": manifest["orientation"],
         "script": script_identity,
+        "runtime": receipt["runtime"],
         "versions": receipt["versions"],
         "exchange_files": inputs_identity,
         "outputs": {

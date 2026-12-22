@@ -1,6 +1,8 @@
 # Phase 6 Analysis Contract
 
-## Lifecycle / execution status
+> **[Controlling specification](../CONDITIONAL_EVALUATION.md) · Approved scientific scope.** Retain resource handling, eligibility, estimation, partition safeguards and diagnostics. All enumerated program terms, examples and family counts below are parameterized by the current catalog. Assessment is conditional on upstream selection. Recurrence is an association result only.
+
+## Historical lifecycle and execution records
 
 This contract was established prospectively across staged Phase 6 decision
 points. Notebook-600 and notebook-601 specifications were frozen before
@@ -138,9 +140,13 @@ inferential results.
 
 ---
 
+## Current conditional evaluation
+
+Use D01.v1 for discovery provenance only. Drug-specific response labels describe relative assay sensitivity. All prediction and attribution condition on outcome-informed selection. The complete pipeline has no independent generalization estimate. External screen replication fields denote recurrence subject to overlap.
+
 ## Purpose
 
-Phase 6 characterizes whether the three frozen Phase 4 cross-system consensus
+Phase 6 characterizes whether the authenticated Phase 4 cross-system consensus
 transcriptomic programs are associated with resistance-like pharmacogenomic
 contexts across GDSC, CTRP, and PRISM and, where methodologically justified,
 whether those frozen program representations provide reproducible predictive
@@ -209,7 +215,7 @@ The primary developmental/internal model cohort is inherited from:
 
 `phase3.302.integrated_modeling_cohort`
 
-This object contains 713 cell-line models and the frozen GDSC-linked model
+This object contains cell-line models and the frozen GDSC-linked model
 identity established upstream.
 
 Notebook 600 does not redefine membership in this cohort in order to improve
@@ -219,12 +225,7 @@ pharmacogenomic associations.
 
 ## Frozen consensus transcriptomic programs
 
-The Phase 6 program universe is restricted to the three frozen Phase 4
-cross-system consensus transcriptomic representations:
-
-- `CONSENSUS_TX_01`;
-- `CONSENSUS_TX_02`; and
-- `CONSENSUS_TX_03`.
+Use every authenticated Phase 4 program in catalog order. K is the released program count. With K zero, use the common nonexecution route.
 
 The corresponding frozen cell-line scores are inherited from:
 
@@ -252,7 +253,7 @@ GDSC is not treated as an independent external replication resource in Phase 6.
 The frozen Phase 3 modeling cohort was constructed using GDSC-linked
 pharmacological information, and Phase 4 cross-system construction inherited a
 cell-line candidate universe that had already been characterized relative to
-the Phase 3 resistance-like pharmacogenomic phenotype.
+the D01.v1 drug-centered relative response phenotype.
 
 Therefore:
 
@@ -269,7 +270,7 @@ Therefore:
 
 ## Frozen anchor scores
 
-The 713-model Phase 4 consensus-score matrix remains the authoritative score
+The anchor Phase 4 consensus-score matrix remains the authoritative score
 representation for models already present in the frozen Phase 4 cohort.
 
 These models receive:
@@ -290,13 +291,13 @@ deterministically to the relevant pharmacogenomic resource.
 External program scores are generated using the frozen Phase 4 representation.
 
 The transformation is defined by parameters estimated exclusively from the
-original 713-model Phase 4 reference cohort:
+original anchor Phase 4 reference cohort:
 
-1. gene means from the frozen 713-model reference;
-2. gene standard deviations from the frozen 713-model reference;
+1. gene means from the frozen anchor reference;
+2. gene standard deviations from the frozen anchor reference;
 3. frozen Phase 4 consensus gene weights;
-4. projected-score means from the frozen 713-model reference; and
-5. projected-score standard deviations from the frozen 713-model reference.
+4. projected-score means from the frozen anchor reference; and
+5. projected-score standard deviations from the frozen anchor reference.
 
 External models receive this frozen transformation.
 
@@ -318,11 +319,7 @@ frozen Phase 4 scores.
 
 ## Score-transport verification
 
-Before external projection was used, the frozen transformation was reproduced
-on the original 713 models.
-
-The reconstructed and serialized frozen Phase 4 scores agreed to numerical
-precision for all three programs.
+Verify the unchanged transformation on the full original anchor cohort for every released program before accepting external scores.
 
 This check is a local transportability verification.
 
@@ -332,24 +329,7 @@ It does not reopen or revalidate the scientific conclusions of notebook 401.
 
 ## External scoreable model universe
 
-Outcome-blind deterministic mapping and expression eligibility identified:
-
-- 256 expression-scoreable CTRP models outside the frozen anchor cohort;
-- 136 expression-scoreable PRISM models outside the frozen anchor cohort;
-- 124 external models shared between CTRP and PRISM; and
-- 268 unique external scoreable models across the two external resources.
-
-The resulting Phase 6 score universe contains:
-
-- 713 frozen Phase 4 anchor models; and
-- 268 externally projected models;
-
-for a total of:
-
-`981 models`
-
-The 981-model score universe must not be redefined according to drug-response
-association strength, predictive performance, or downstream replication.
+Report projected coverage in CTRP and PRISM separately, their overlap, the unique added models and the union with the anchor cohort. Never count duplicated models twice in the union.
 
 ---
 
@@ -360,7 +340,7 @@ association strength, predictive performance, or downstream replication.
 GDSC developmental/internal analyses use the frozen Sanger-to-DepMap model
 mapping inherited through the Phase 3 modeling cohort.
 
-All 713 frozen anchor models have GDSC response coverage.
+All frozen anchor models have GDSC response coverage.
 
 No additional fuzzy cell-line matching is introduced for GDSC.
 
@@ -512,26 +492,7 @@ synonym selection is part of the primary exact-compound definition.
 
 ## Cross-resource exact-name universe
 
-The frozen exact-name mapping identified:
-
-- 68 unambiguous GDSC–CTRP matches;
-- 87 unambiguous GDSC–PRISM matches;
-- 151 unambiguous CTRP–PRISM matches; and
-- 39 compounds represented unambiguously in all three resources.
-
-After deduplication of three-way membership, the cross-resource exact-name
-catalog contains:
-
-`228 compounds`
-
-represented in at least two resources.
-
-Of these:
-
-- 39 occur in all three resources; and
-- 189 occur in exactly two resources.
-
-These counts characterize the available replication universe.
+Record unambiguous matches and three-way membership with resource-specific exclusions. Derive the exact-name union and pairwise intersections from the current crosswalk.
 
 They do not themselves define inferential eligibility.
 
@@ -826,27 +787,9 @@ lineage-aware evaluation is prohibited.
 
 ---
 
-# Current resource coverage
+# Resource coverage
 
-After deterministic model identity mapping and score eligibility, the Phase 6
-resources contain:
-
-| Resource | Scoreable models | Represented lineages |
-| --- | ---: | ---: |
-| GDSC | 713 | 27 |
-| CTRP | 821 | 25 |
-| PRISM | 477 | 22 |
-
-Coverage is not uniform across lineages or screens.
-
-Absence of coverage must not be interpreted as biological absence of an
-association.
-
-Coverage characterization is used to define what can be estimated.
-
-It is not evidence for or against a program–drug relationship.
-
----
+Record denominators, lineage composition and response availability by screen before testing.
 
 # Notebook 600 frozen inferential specification
 
@@ -943,22 +886,7 @@ characterization rather than through an additional arbitrary eligibility gate.
 Before this rule was frozen, its feasibility was evaluated using only
 drug-response availability and lineage membership.
 
-No program score, association coefficient, p-value, q-value, effect direction,
-or predictive result was used.
-
-Under the frozen `20 / 3 / 100` rule:
-
-- GDSC: 281 of 295 drugs satisfy primary eligibility;
-- CTRP: 499 of 545 compounds satisfy primary eligibility; and
-- among the 197 PRISM exact cross-resource compounds with a unique primary
-  screen assignment, 194 satisfy primary eligibility.
-
-The PRISM count above characterizes the exact cross-resource replication
-universe only. It does not define the complete native PRISM drug universe.
-
-The high retention under the rule indicates that the lineage-aware
-estimability requirements do not materially collapse the available
-pharmacogenomic search space.
+Report eligibility by resource from current observations. Restrict the PRISM comparison denominator to unique primary assignments in the exact cross-resource universe.
 
 These coverage results are technical feasibility information only.
 
@@ -1012,7 +940,7 @@ of the primary association results.
 Only models belonging to drug-specific supported lineages under the frozen
 `20 / 3 / 100` eligibility rule contribute to the corresponding model.
 
-The three program scores are entered separately rather than jointly.
+The catalog scores are entered separately rather than jointly.
 
 No interaction terms, nonlinear transformations, feature selection, or
 data-driven covariate additions are included in the primary model.
@@ -1035,23 +963,11 @@ must not be compared naively with effect magnitudes from CTRP or PRISM.
 Before inferential execution, all candidate drug-program design matrices were
 checked for algebraic estimability.
 
-The resulting primary family contains:
-
-`281 eligible drugs × 3 frozen programs = 843 tests`
-
-All 843 candidate models have full-rank design matrices, non-constant response,
-and non-constant program scores.
-
-No association coefficient, direction, p-value, or q-value was inspected
-before this specification was frozen.
+Use every eligible drug × program pair. Verify full rank and nonconstant scores and outcomes. Undefined required statistics cannot reduce the family.
 
 ## Primary multiplicity control
 
-The complete notebook-600 primary family consists of the 843 GDSC
-drug-program association tests.
-
-Benjamini-Hochberg false-discovery-rate correction is applied jointly across
-all 843 tests.
+Apply Benjamini–Hochberg jointly across all eligible GDSC drug × program tests.
 
 `q < 0.05` defines the FDR-controlled developmental association set eligible
 for subsequent characterization and cross-screen replication.
@@ -1157,13 +1073,13 @@ The following notebook-601 decisions are:
 
 These rules were finalized after completion of notebook 600 and before inspection of any notebook-601 predictive-performance result.
 
-Notebook 601 evaluates whether the three frozen Phase 4 consensus transcriptomic program scores provide reproducible predictive information about GDSC drug response beyond transparent lineage-aware baselines.
+Notebook 601 evaluates whether the authenticated Phase 4 consensus transcriptomic program scores provide reproducible predictive information about GDSC drug response beyond transparent lineage-aware baselines.
 
 The objective is not to maximize predictive performance.
 
 The primary question is:
 
-> For a known GDSC drug and a previously unseen cell-line model belonging to a lineage already represented for that drug, do the three frozen consensus transcriptomic program scores provide incremental predictive information about `LN_IC50` beyond lineage alone?
+> For a known GDSC drug and a previously unseen cell-line model belonging to a lineage already represented for that drug, do the authenticated consensus transcriptomic program scores provide incremental predictive information about `LN_IC50` beyond lineage alone?
 
 The primary evaluation therefore concerns within-supported-lineage generalization to previously unseen cell-line models.
 
@@ -1207,11 +1123,7 @@ GDSC remains developmental/internal evidence and must not be described as indepe
 
 ## Primary compound universe
 
-The primary notebook-601 compound universe consists of the:
-
-`281`
-
-GDSC drugs already declared eligible in notebook 600 under the frozen `20 / 3 / 100` coverage and lineage-support rule.
+Inherit the eligible GDSC identifiers from Notebook 600 under the frozen 20 / 3 / 100 coverage and lineage-support rule.
 
 Eligibility is therefore inherited from the frozen notebook-600 technical universe and is not redefined according to predictive performance.
 
@@ -1229,7 +1141,7 @@ Notebook 601 must not restrict the primary modeling universe according to:
 - CTRP or PRISM coverage; or
 - external-screen behavior.
 
-In particular, the 222 GDSC drugs with at least one notebook-600 FDR association do not define the notebook-601 primary modeling universe.
+In particular, the GDSC drugs with at least one notebook-600 FDR association do not define the notebook-601 primary modeling universe.
 
 The frozen notebook-600 GDSC association-result artifact must not be used to select notebook-601 compounds, features, models, thresholds, or resampling rules.
 
@@ -1251,13 +1163,11 @@ The primary architecture therefore does not claim generalization to previously u
 
 ## Frozen feature universe
 
-The primary predictive feature universe is restricted to the three frozen Phase 4 consensus transcriptomic program scores:
+The primary predictive feature universe is restricted to the authenticated Phase 4 consensus transcriptomic program scores:
 
-- `CONSENSUS_TX_01`;
-- `CONSENSUS_TX_02`; and
-- `CONSENSUS_TX_03`.
+- one score for every current catalog entry in order.
 
-All three program scores enter the primary predictive model jointly.
+All catalog scores enter the primary predictive model jointly.
 
 No program may be:
 
@@ -1296,13 +1206,13 @@ An intercept-only predictor may be retained as a descriptive no-information refe
 
 For each eligible GDSC drug, the primary predictive model is:
 
-`LN_IC50 ~ C(OncotreeLineage) + CONSENSUS_TX_01 + CONSENSUS_TX_02 + CONSENSUS_TX_03`
+`LN_IC50 ~ C(OncotreeLineage) + sum of K program terms`
 
 The model is linear and contains:
 
 - one intercept;
 - lineage representation;
-- the three frozen consensus program scores; and
+- the authenticated consensus program scores; and
 - no interaction terms.
 
 No nonlinear transformation, interaction search, automated feature selection, Random Forest, gradient boosting, XGBoost, neural network, or other higher-complexity model family is part of the primary notebook-601 analysis.
@@ -1447,7 +1357,7 @@ Performance differences across drugs must not be treated as biologically equival
 
 There is no post-performance model-family selection in the primary notebook-601 analysis.
 
-The lineage-only baseline and the lineage-plus-three-program primary model are fixed before performance inspection.
+The lineage-only baseline and the lineage-plus-program primary model are fixed before performance inspection.
 
 No drug-specific choice between multiple model families is permitted.
 
@@ -1469,7 +1379,7 @@ Therefore:
 - pharmacological family annotations do not enter the prediction model; and
 - no drug-family grouping is used to rescue or prioritize predictive results.
 
-Because drug-specific performance estimates may nevertheless be correlated across related compounds or shared cell-line populations, the 281 drug-level analyses must not be interpreted as 281 independent biological replications.
+Because drug-specific performance estimates may nevertheless be correlated across related compounds or shared cell-line populations, the drug-level analyses must not be interpreted as independent biological replications.
 
 Any future explicit drug-family analysis would require a separately frozen family-identity authority and prospective analytical rule.
 
@@ -1544,7 +1454,7 @@ Because a lineage-specific categorical effect cannot be estimated for a lineage 
 
 and the corresponding program model is:
 
-`LN_IC50 ~ CONSENSUS_TX_01 + CONSENSUS_TX_02 + CONSENSUS_TX_03`
+`LN_IC50 ~ sum of K program terms`
 
 No lineage indicator is included in either secondary stress-test model.
 
@@ -1645,7 +1555,7 @@ Notebook 601 remains scientifically complete if:
 
 - most or all drugs have low out-of-fold predictive performance;
 - lineage alone explains most predictable response structure;
-- the three frozen programs add little incremental information;
+- the authenticated programs add little incremental information;
 - incremental improvement is unstable across repeated lineage-aware partitions;
 - unseen-lineage transportability is weak;
 - few or no drugs satisfy the predictive-validity gate for notebook 602; or
@@ -1672,7 +1582,7 @@ does not refit, reconstruct, retune, or replace notebook-601 predictive models.
 Notebook 602 asks:
 
 > Among the GDSC drug-specific models that satisfied the prospectively frozen
-> notebook-601 predictive-validity gate, how do the three frozen consensus
+> notebook-601 predictive-validity gate, how do the authenticated consensus
 > transcriptomic programs contribute to held-out model predictions, and how
 > stable and lineage-consistent are those contributions under the same repeated
 > lineage-aware evaluation structure used in notebook 601?
@@ -1733,13 +1643,7 @@ A drug is eligible only when:
 
 under the prospectively frozen notebook-601 predictive-validity criteria.
 
-The realized notebook-602 primary attribution cohort therefore contains:
-
-`125 GDSC drugs`
-
-from the original 281 notebook-601 eligible drugs.
-
-The remaining 156 drugs do not receive primary notebook-602 SHAP attribution.
+Exclude drugs outside this gate from primary attribution.
 
 They must not be rescued into the attribution cohort because of:
 
@@ -1762,14 +1666,12 @@ role in notebook-602 attribution eligibility.
 Notebook 602 attributes exactly the primary program model fitted and evaluated
 in notebook 601:
 
-`LN_IC50 ~ C(OncotreeLineage) + CONSENSUS_TX_01 + CONSENSUS_TX_02 + CONSENSUS_TX_03`
+`LN_IC50 ~ C(OncotreeLineage) + sum of K program terms`
 
 The attributed model therefore contains:
 
 - one categorical lineage term;
-- `CONSENSUS_TX_01`;
-- `CONSENSUS_TX_02`;
-- `CONSENSUS_TX_03`; and
+- one score for every current catalog entry in order.
 - an intercept.
 
 No alternative model is fitted in notebook 602.
@@ -1826,15 +1728,14 @@ authoritative.
 
 For one persisted fold-specific fitted model:
 
-`f(x, l) = alpha + g(l) + beta_1 x_1 + beta_2 x_2 + beta_3 x_3`
+`f(x, l) = alpha + g(l) + sum_p beta_p x_p`
 
 where:
 
 - `l` is `OncotreeLineage`;
 - `g(l)` is the fitted lineage contribution;
-- `x_1`, `x_2`, and `x_3` are the three frozen consensus-program scores;
-- `beta_1`, `beta_2`, and `beta_3` are the persisted fold-specific
-  program coefficients; and
+- x_p and beta_p are the authenticated program score and its persisted fold-specific coefficient for each catalog position p; and
+
 - `alpha` is the persisted fold-specific intercept.
 
 For each program `p`, notebook 601 has persisted the corresponding
@@ -1882,7 +1783,7 @@ For every eligible OOF row:
 
 1. the row must map to exactly one persisted fold-parameter record;
 2. the row must map to exactly one persisted lineage-effect record;
-3. all three required program scores must be present;
+3. all required program scores must be present;
 4. all required fitted coefficients and training references must be finite; and
 5. the additive attribution decomposition must reproduce the persisted
    notebook-601 `prediction_program` to numerical precision.
@@ -1902,11 +1803,9 @@ definitions must not be altered to force agreement.
 The explanatory model is represented by four attribution components:
 
 - `lineage`;
-- `CONSENSUS_TX_01`;
-- `CONSENSUS_TX_02`; and
-- `CONSENSUS_TX_03`.
+- one score for every current catalog entry in order.
 
-Primary biological interpretation is restricted to the three consensus
+Primary biological interpretation is restricted to the authenticated consensus
 transcriptomic programs.
 
 The lineage block is retained as a contextual component of model behavior.
@@ -2249,7 +2148,7 @@ Notebook 602 must not:
 - use biological annotations to rescue weak attribution.
 
 Where possible, the biological-context representation should be constructed
-once for each of the three frozen consensus programs and reused consistently
+once for each of the authenticated consensus programs and reused consistently
 across drugs rather than selectively assembled for favorable results.
 
 ## Evidence isolation
@@ -2350,19 +2249,17 @@ The downstream-required notebook-602 interfaces are planned as:
 - persisted `prediction_program`;
 - attribution `expected_value`;
 - `phi_lineage`;
-- `phi_CONSENSUS_TX_01`;
-- `phi_CONSENSUS_TX_02`; and
-- `phi_CONSENSUS_TX_03`.
+- one phi field for every current catalog entry in order.
 
 `phase6.602.drug_program_attribution_summary` is expected to contain one row
 per:
 
-`125 drugs × 3 programs = 375 drug-program combinations`
+every SHAP-eligible drug crossed with every current program
 
 with the frozen magnitude, repeat-stability, coefficient-direction, and
 lineage-consistency summaries.
 
-`phase6.602.program_biological_context` will link the three frozen programs to
+`phase6.602.program_biological_context` will link the authenticated programs to
 the prespecified frozen biological-context layers used in notebook 602.
 
 `phase6.602.analysis_metadata` will record the exact attribution definition,
@@ -2419,7 +2316,6 @@ Completion does not require:
 - favorable downstream therapeutic context.
 
 ---
-
 
 ## Retrospective execution addendum — notebook 602
 
@@ -2489,7 +2385,6 @@ The realized stable notebook-602 interfaces are:
 CTRP and PRISM pharmacogenomic outcomes remained sealed throughout notebook
 602. Cross-screen replication remains reserved for notebook 603 under a
 separately prospectively frozen design.
-
 
 # Notebook 603 — Cross-Screen Replication
 
@@ -2699,7 +2594,7 @@ using ordinary least squares with HC3 heteroskedasticity-robust standard
 errors and two-sided t-based inference with residual degrees of freedom,
 matching the notebook-600 inferential implementation.
 
-The three consensus programs remain separate hypotheses rather than being
+The authenticated consensus programs remain separate hypotheses rather than being
 entered jointly.
 
 No interaction term, nonlinear transformation, response redefinition,

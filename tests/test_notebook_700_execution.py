@@ -114,6 +114,7 @@ class NotebookFixture:
             (self.historical_checkpoint.parent / name).write_bytes(name.encode())
         for relative in (
             execution.NOTEBOOK_PATH,
+            execution.ABSOLUTE_CONTRACT,
             execution.CONTRACT_PATH,
             "src/pancancer_epigenetics/phase7_execution.py",
             "src/pancancer_epigenetics/analysis_parameters.py",
@@ -273,6 +274,9 @@ class NotebookFixture:
             execution.LINCS_PREFIX + "landmark_gene_handoff",
             mapped.loc[mapped["in_landmark"]].iloc[::-1],
         )
+        signatures = signatures.assign(qc_pass=1, context_category="tumor_known_lineage")
+        if not signature_losses:
+            monkeypatch.setattr(execution, "PRIMARY_COVERAGE", (1, 1))
         self.add(
             execution.LINCS_PREFIX + "primary_signature_handoff", signatures.iloc[::-1]
         )
@@ -286,6 +290,7 @@ class NotebookFixture:
             .reset_index()
         )
         self.add(execution.LINCS_PREFIX + "primary_perturbagen_coverage", coverage)
+        self.add(execution.LINCS_PREFIX + "primary_compound_annotation", coverage[["pert_id"]])
         self.signatures, self.coverage = signatures, coverage
         self.gctx_ids, self.values = gctx_ids, values
         # Keep the benchmark's production storage requirement out of this tiny test.
@@ -398,7 +403,7 @@ def test_notebook_synthetic_end_to_end(setup_notebook, ids):
     assert tuple(query["program_id"].drop_duplicates()) == ids
     assert query.iloc[0]["frozen_weight"] == 1.0
     assert query.iloc[0]["phase4_orientation_multiplier"] == -1
-    assert query.iloc[0]["resistance_like_orientation_multiplier"] == 1
+    assert "resistance_like_orientation_multiplier" not in query
     assert query.iloc[0]["gctx_gene_index"] == list(fixture.gctx_ids).index("1")
     assert query.loc[query["gene_id"].isin([151, 302]), "cmap_style_arm"].isna().all()
     assert env["frozen_weight_matrix"].shape == (302, len(ids))
@@ -933,14 +938,15 @@ def test_failed_publication_preserves_prior_bundle(
         expected = "DataFrame.iloc"
     elif failure == "late":
 
-        replace = Path.replace
+        from pancancer_epigenetics import publication_transaction as tx
+        replace = tx.promote
 
-        def fail_commit(source, target):
+        def fail_commit(source, target, displaced):
             if target == fixture.paths.artifact_registry:
                 raise ValueError("controlled late failure")
-            return replace(source, target)
+            return replace(source, target, displaced)
 
-        monkeypatch.setattr(Path, "replace", fail_commit)
+        monkeypatch.setattr(tx, "promote", fail_commit)
         expected = "controlled late failure"
     else:
         (fixture.historical_checkpoint.parent / ".700-publication-recovery").mkdir()
@@ -962,8 +968,11 @@ def test_invalid_or_ambiguous_rho(setup_notebook, rho, rows):
     robustness = pd.concat(
         [fixture.robustness.assign(lineage_adjusted_rho=rho)] * 2
     ).iloc[:rows]
+    if rows == 1:
+        assert len(env["describe_program_sources"](env["consensus_programs"], robustness)) == 1
+        return
     with pytest.raises(ValueError, match=r"Z \(S_Z\)"):
-        env["derive_program_orientations"](env["consensus_programs"], robustness)
+        env["describe_program_sources"](env["consensus_programs"], robustness)
 
 
 @pytest.mark.parametrize(
@@ -1111,7 +1120,7 @@ def test_family_and_execution_fingerprints(setup_notebook):
             "manifest_fingerprint": "changed",
         },
         "programs": [
-            {**spec["programs"][0], "resistance_like_orientation_multiplier": -1},
+            {**spec["programs"][0], "phase4_orientation_multiplier": 0},
             *spec["programs"][1:],
         ],
     }.items():
@@ -1174,14 +1183,15 @@ def test_rollback_failure_preserves_evidence_and_blocks_retry(
     fixture = setup_notebook()
     env = fixture.run()
     before = fixture.snapshot()
-    replace = Path.replace
+    from pancancer_epigenetics import publication_transaction as tx
+    replace = tx.promote
 
-    def fail_commit_and_restore(path, target):
-        if path.suffix == ".restore":
+    def fail_commit_and_restore(path, target, displaced):
+        if target == fixture.paths.artifact_registry or displaced.suffix == ".undo":
             raise OSError("controlled commit or restore failure")
-        return replace(path, target)
+        return replace(path, target, displaced)
 
-    monkeypatch.setattr(Path, "replace", fail_commit_and_restore)
+    monkeypatch.setattr(tx, "promote", fail_commit_and_restore)
     validator = env["validate_execution_bundle"]
     with pytest.raises(RuntimeError, match="recovery files"):
         fixture.publish(validate=validator)

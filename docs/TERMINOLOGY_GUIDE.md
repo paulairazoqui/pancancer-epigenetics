@@ -1,5 +1,7 @@
 ## 1. Purpose & Scope
 
+> **[Controlling specification](contracts/README.md) · Approved scientific scope.** Use relative generalized response, shared transcriptomic loading representation, conditional assessment and signed vector connectivity as defined in the scientific contracts. Biological resistance poles remain unresolved.
+
 This document defines the mandatory scientific terminology, interpretive boundaries, and approved linguistic conventions for the pan-cancer epigenetics project.
 
 The primary objectives of this guide are to:
@@ -58,7 +60,7 @@ When describing the overarching architecture of this project, contributors must 
 | Therapeutic target | Candidate or putative vulnerability, as supported by the evidence |
 | Validated target | Candidate or putative vulnerability; validated-target terminology is outside the evidentiary scope of the current computational framework |
 | Drug repurposing candidate | Candidate compound under a perturbational hypothesis, or candidate compound supported by convergent computational evidence after Phase 9 integration |
-| Treatment reversal | Perturbational hypothesis or inverse-signature perturbational association |
+| Treatment reversal | Perturbational hypothesis or absolute-connectivity perturbational association |
 | Causal mechanism | Computationally inferred association |
 | Mechanistic proof | Hypothesis-supporting evidence |
 | Resistance biomarker | Candidate therapy-associated marker or model-attributed feature, depending on the analysis |
@@ -84,7 +86,9 @@ When describing the overarching architecture of this project, contributors must 
 * **Cross-cancer recurrent program:** Use only when recurrence is supported across multiple relevant lineages or contexts after considering lineage structure and confounding. It does not imply causality, external replication, or cross-system reproducibility by itself.
 * **Consensus program:** Reserve for Phase 4, after explicit comparison of independently discovered tumor and cell-line candidate spaces and supported consensus construction. Do not apply this term to current Phase 2 or Phase 3 outputs.
 
-### 5.2 Resistance-Like Terminology
+### 5.2 Relative response terminology
+
+Use generalized relative response within the observed discovery panel for D01.v1. Keep drug-specific assay direction labels distinct from the sign of perturbational connectivity. No resistance pole is assigned.
 
 **Resistance-like phenotype** or **resistance-like context** denotes a computational pharmacogenomic representation of relative baseline drug insensitivity. It does not imply acquired resistance, longitudinal adaptation, clinical treatment resistance, or patient-outcome prediction.
 
@@ -112,9 +116,9 @@ Negative, lineage-specific, heterogeneous, and non-recurrent Phase 4B outcomes a
 
 ### 5.5 Perturbational Frameworks (LINCS / CMap)
 
-Connectivity-based signatures represent context-dependent computational association structures, not biological guarantees. Prefer `perturbational hypothesis`, `inverse-signature perturbational association`, `perturbational association`, `candidate compound under a perturbational hypothesis`, and `inverse computational association`.
+Connectivity-based signatures represent context-dependent computational association structures, not biological guarantees. Prefer `perturbational hypothesis`, `absolute-connectivity perturbational association`, `perturbational association`, `candidate compound under a perturbational hypothesis`, and `inverse computational association`.
 
-An inverse LINCS/CMap signature is a computational perturbational hypothesis and does not demonstrate biological reversal, therapeutic efficacy, or drug repurposing. Do not use therapeutic or treatment reversal as approved framing.
+A signed LINCS/CMap association is a computational perturbational hypothesis and does not demonstrate biological reversal, therapeutic efficacy, or drug repurposing. Do not use therapeutic or treatment reversal as approved framing.
 
 ### 5.6 Pan-Cancer Nomenclature
 
@@ -134,7 +138,7 @@ A feature with high SHAP magnitude may be described as influential **for the fit
 
 Phase 9 integrates distinct evidence dimensions into a transparent program–vulnerability–compound framework. Approved terms include `integrated evidence`, `convergent computational evidence`, `candidate evidence stratum`, `program–vulnerability–compound map`, `candidate compound supported by convergent computational evidence`, and `computational prioritization`.
 
-`Integrated evidence` does not imply that secondary genomic context, locus-level methylation-expression association, CRISPR/RNAi, pharmacogenomic association, SHAP attribution, LINCS/CMap inverse signatures, target–drug annotations, and external replication are interchangeable or statistically independent. Their evidentiary roles must remain explicit.
+`Integrated evidence` does not imply that secondary genomic context, locus-level methylation-expression association, CRISPR/RNAi, pharmacogenomic association, SHAP attribution, LINCS/CMap connectivity, target–drug annotations, and external replication are interchangeable or statistically independent. Their evidentiary roles must remain explicit.
 
 Avoid `validated therapeutic candidate`, `confirmed repurposing candidate`, `actionable target`, or `therapeutic recommendation` unless suitable evidence exists beyond this computational framework.
 
@@ -205,7 +209,7 @@ Visual and inline documentation must enforce clean separation between associatio
 
 Whenever feasible, variable definitions, class names, and file outputs should reinforce conservative framing.
 
-* *Approved Naming Patterns:* `candidate_programs`, `recurrent_program_profiles`, `program_associations`, `secondary_genomic_context`, `methylation_expression_associations`, `resistance_like_scores`, `vulnerability_associations`, `shap_attributions`, `attribution_stability`, `perturbational_hypotheses`, `integrated_evidence`, `candidate_evidence_strata`, `association_outputs`.
+* *Approved Naming Patterns:* `candidate_programs`, `recurrent_program_profiles`, `program_associations`, `secondary_genomic_context`, `methylation_expression_associations`, `relative_response_scores`, `vulnerability_associations`, `shap_attributions`, `attribution_stability`, `perturbational_hypotheses`, `integrated_evidence`, `candidate_evidence_strata`, `association_outputs`.
 * *Prohibited Naming Patterns:* `resistance_classifier`, `therapy_predictor`, `causal_signature`, `genomic_drivers`, `epigenetic_silencing_mechanisms`, `validated_targets`, `master_regulators`, `shap_drivers`.
 
 ---

@@ -11,7 +11,7 @@ from pancancer_epigenetics.utils.artifact_registry import (
     load_artifact_registry,
     resolve_artifact_path,
 )
-from pancancer_epigenetics.utils.file_checks import calculate_sha256
+from pancancer_epigenetics.utils.file_checks import calculate_sha256, read_guard
 from pancancer_epigenetics.utils.paths import PROJECT_ROOT, Paths
 
 
@@ -25,6 +25,7 @@ def frozen_artifact_output(
     """Yield a staging path and publish it only if the frozen destination is absent."""
     root = root.resolve()
     destination = Path(os.path.abspath(output_path))
+    registry_digest = calculate_sha256(registry_path)
     registry = load_artifact_registry(registry_path)
     for artifact_id, entry in registry["artifacts"].items():
         if destination == root / entry["path"]:
@@ -53,9 +54,11 @@ def frozen_artifact_output(
     else:
         original_exists = True
 
-    with TemporaryDirectory(dir=destination.parent, prefix=".frozen-") as directory:
+    with read_guard(registry_path), TemporaryDirectory(dir=destination.parent, prefix=".frozen-") as directory:
         candidate = Path(directory) / destination.name
         yield candidate
+        if calculate_sha256(registry_path) != registry_digest:
+            raise ValueError("Frozen registry changed during staging")
         require_identity(candidate, "Candidate")
         if not original_exists:
             # Windows rename is atomic and refuses an existing destination.
@@ -67,3 +70,4 @@ def frozen_artifact_output(
                     os.link(candidate, destination)
             except FileExistsError:
                 require_identity(destination, "Existing file")
+        require_identity(destination, "Published file")

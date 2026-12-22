@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 from tempfile import gettempdir
 from typing import Any
 
-from pancancer_epigenetics.utils.file_checks import calculate_sha256
+from pancancer_epigenetics.utils.file_checks import calculate_sha256, read_guard
 from pancancer_epigenetics.utils.paths import PROJECT_ROOT, Paths
 from pancancer_epigenetics.utils.registry import register_json_entry
 
@@ -25,7 +25,7 @@ _FILE_IDENTITY_FIELDS = {"shape", "size_bytes", "sha256"}
 
 def load_artifact_registry(path: Path = Paths.artifact_registry) -> dict[str, Any]:
     """Load and validate the versioned derived-artifact registry."""
-    with Path(path).open(encoding="utf-8") as handle:
+    with read_guard(path) as handle:
         return validate_artifact_registry(json.load(handle))
 
 
@@ -264,18 +264,23 @@ def refresh_notebook_artifacts(
                 f"Verified outputs differ from registered outputs for {notebook_path}"
             )
 
-        entries = {}
-        for path, artifact_id in registered_outputs.items():
-            shape = output_shapes[path]
-            previous = get_artifact(registry, artifact_id)
-            entries[artifact_id] = {
-                **previous,
-                "shape": list(shape) if shape is not None else None,
-                "size_bytes": path.stat().st_size,
-                "sha256": calculate_sha256(path),
-            }
-            if require_unchanged and entries[artifact_id] != previous:
-                raise ValueError(f"Artifact identity changed: {artifact_id}")
+        from contextlib import ExitStack
 
-        _save_artifact_entries(registry_path, registry, entries)
+        with ExitStack() as leases:
+            for path in registered_outputs:
+                leases.enter_context(read_guard(path))
+            entries = {}
+            for path, artifact_id in registered_outputs.items():
+                shape = output_shapes[path]
+                previous = get_artifact(registry, artifact_id)
+                entries[artifact_id] = {
+                    **previous,
+                    "shape": list(shape) if shape is not None else None,
+                    "size_bytes": path.stat().st_size,
+                    "sha256": calculate_sha256(path),
+                }
+                if require_unchanged and entries[artifact_id] != previous:
+                    raise ValueError(f"Artifact identity changed: {artifact_id}")
+
+            _save_artifact_entries(registry_path, registry, entries)
     return len(entries)

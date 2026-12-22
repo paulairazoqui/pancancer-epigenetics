@@ -49,6 +49,7 @@ def read_receipt(runner, attempt, stage):
     record = read_json(receipt_path(runner, attempt, stage))
     if record["attempt"] != attempt["id"] or record["stage"] != stage:
         raise ValueError(f"Invalid {stage} receipt for this attempt.")
+    runner.verify_kernel(attempt["id"][1:4], attempt, record["kernel"])
     for path, identity in record["files"].items():
         if runner.fingerprint(path) != identity:
             raise ValueError(f"Stage evidence changed: {path}")
@@ -62,6 +63,11 @@ def bundle_800(runner, attempt, normalized=False):
     directory = root / ("normalized" if normalized else "prepared")
     filename = "completion.json" if normalized else "manifest.json"
     manifest, sha = native.manifest_at(runner.root / directory, filename)
+    if normalized and runner.definitive:
+        from pancancer_epigenetics.runtime_identity import verify_r
+
+        verify_r(attempt["prepared"]["settings"]["runtime"], "800",
+                 manifest["runtime"], manifest["software"])
     names = native.NORMALIZED_FILES if normalized else native.PREPARED_FILES
     if manifest["execution_id"] != attempt["id"] or set(manifest["files"]) != set(
         names

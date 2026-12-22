@@ -111,21 +111,23 @@ class Fixture:
             ]
         )
         self.register(inputs.WEIGHTS, self.weights)
-        self.construction = {
-            "notebook": "401_consensus_program_construction",
-            "construction_unit": "unique_supported_rna_correspondence_event",
-            "eligible_correspondence_class": "SUPPORTED_CORRESPONDENCE",
-            "consensus_program_count": len(self.programs),
-            "shared_gene_count": self.n_genes,
-            "gene_universe": "frozen_cross_system_universe_from_notebook_400",
-            "loading_construction": inputs.LOADING,
-            "score_construction": inputs.SCORE,
-            "inputs": {"shared_gene_universe": inputs.LOCATIONS[inputs.UNIVERSE][1]},
-            "outputs": {
-                "program_catalog": inputs.LOCATIONS[inputs.CATALOG][1],
-                "gene_weights": inputs.LOCATIONS[inputs.WEIGHTS][1],
+        def stats(n):
+            return dict(mean=[0] * n, sd=[1] * n)
+
+        entries = self.registry["artifacts"]
+        self.construction = dict(
+            schema="shared-transcriptomic-loading.v1", state="constructed",
+            applicability="qualified", catalog_order=list(self.programs),
+            consensus_program_count=len(self.programs), shared_gene_count=self.n_genes,
+            gene_axis=symbols,
+            gene_map={k: entries[inputs.UNIVERSE][k] for k in ("shape", "size_bytes", "sha256")},
+            outputs={key: {k: entries[key][k] for k in ("shape", "path", "size_bytes", "sha256")}
+                     for key in (inputs.WEIGHTS, inputs.CATALOG)},
+            reference_moments={
+                side: dict(ddof=1, genes=stats(self.n_genes), programs=stats(len(self.programs)))
+                for side in ("tumor", "cell_line")
             },
-        }
+        )
         self.register(inputs.CONSTRUCTION, self.construction)
 
     def load_phase4(self):
@@ -714,7 +716,7 @@ def prepare_through_notebook(fixture, monkeypatch):
         local = root / name
         local.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, local)
-    monkeypatch.setattr(paths, "Paths", SimpleNamespace(root=root))
+    monkeypatch.setattr(paths, "Paths", type("ExternalPaths", (paths.Paths,), {"root": root, "raw_data_registry": root / "raw-registry.json"}))
     monkeypatch.setattr(
         inputs,
         "cohort_113",
@@ -858,7 +860,9 @@ def rscript():
 
 @pytest.mark.parametrize("flagged", [True, False])
 def test_actual_r_and_full_notebook_synthetic_handoff(tmp_path, monkeypatch, flagged):
-    r = rscript()
+    from runtime_fixture import authorized_exchange
+    from pancancer_epigenetics import r_launcher
+
     fixture = Fixture(tmp_path)
     fixture.sources(flagged=flagged)
     fixture.tcga()
@@ -879,16 +883,18 @@ def test_actual_r_and_full_notebook_synthetic_handoff(tmp_path, monkeypatch, fla
     interrupted.mkdir()
     (interrupted / "logcpm.h5").write_bytes(b"partial")
     script = tmp_path / run.SCRIPT
+    r, env_r = authorized_exchange(tmp_path, "800")
     command = [r, "--vanilla", str(script)]
-    blocked = subprocess.run(command, capture_output=True, text=True)
+    blocked = subprocess.run(command, capture_output=True, text=True, env=env_r, cwd=tmp_path)
     assert blocked.returncode and "disabled" in blocked.stderr
     monkeypatch.setenv("NOTEBOOK800_STAGE", "normalize")
     monkeypatch.setenv("NOTEBOOK800_PREPARED_SHA256", "0" * 64)
-    invalid = subprocess.run(command, capture_output=True, text=True)
+    env_r.update(NOTEBOOK800_STAGE="normalize", NOTEBOOK800_PREPARED_SHA256="0" * 64)
+    invalid = subprocess.run(command, capture_output=True, text=True, env=env_r, cwd=tmp_path)
     assert invalid.returncode and "SHA-256 mismatch" in invalid.stderr
     monkeypatch.setenv("NOTEBOOK800_PREPARED_SHA256", pin)
-    success = subprocess.run(command, capture_output=True, text=True)
-    assert success.returncode == 0, success.stdout + success.stderr
+    success = r_launcher.invoke(tmp_path, "800")
+    assert success.returncode == 0
     monkeypatch.setenv("NOTEBOOK800_STAGE", "analyze")
     env = {}
     cells(env, 2)

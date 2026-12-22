@@ -1,13 +1,14 @@
 """Inspect and authorize recovery of a completed runner attempt."""
 
 import re
+from contextlib import ExitStack
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
 
-from pancancer_epigenetics import runner_operator, runner_publication
+from pancancer_epigenetics import runner_operator, runner_publication, publication_transaction
 from pancancer_epigenetics.utils.artifact_registry import _lock_artifact_registry
-from pancancer_epigenetics.utils.file_checks import calculate_sha256
+from pancancer_epigenetics.utils.file_checks import calculate_sha256, lease
 
 JOURNAL = "completed-recovery.json"
 STALE_BLOCKERS = {
@@ -24,12 +25,13 @@ def timestamp(value):
 
 
 def implementation_identity():
-    from pancancer_epigenetics import execution_runner
+    from pancancer_epigenetics import execution_runner, runtime_identity, r_launcher, publication_transaction
+    from pancancer_epigenetics.utils import file_checks
 
     return {
         "modules": {
             module.__name__: calculate_sha256(Path(module.__file__))
-            for module in (execution_runner, runner_operator, runner_publication)
+            for module in (execution_runner, runner_operator, runner_publication, runtime_identity, r_launcher, publication_transaction, file_checks)
         }
         | {__name__: calculate_sha256(Path(__file__))},
         "nbformat": execution_runner.nbformat.__version__,
@@ -144,9 +146,6 @@ def inspect(runner, number, attempt_id, pending=None):
         receipt_path = runner.directory / original["closure"]
         receipt = read_json(receipt_path)
         _, prepared = runner.prepare(other, graph, artifacts, raw)
-        # The historical kernel settings remain bound to the original receipt.
-        # Its runtime can differ from the environment of the recovery operator.
-        prepared["settings"] = original["accepted"]["settings"]
         if (
             prepared != original["accepted"]
             or runner.outputs(other, graph, original) != previous["result"]
@@ -225,7 +224,11 @@ def command(runner, number, attempt_id, *, authorization=None):
         ):
             raise ValueError("Completed-attempt recovery is pending in another run.")
         pending = read_json(journal) if journal.exists() else None
-        with _lock_artifact_registry(runner.artifacts):
+        displaced = journal.with_suffix(".prior")
+        if displaced.exists():
+            if not pending or calculate_sha256(displaced) != pending["basis"]["destination_before"]["sha256"]:
+                raise ValueError("Foreign recovery destination retained for reconciliation")
+        with _lock_artifact_registry(runner.artifacts), ExitStack() as guards:
             if authorization is not None and (
                 not authorization["by"].strip()
                 or not authorization["note"].strip()
@@ -238,6 +241,20 @@ def command(runner, number, attempt_id, *, authorization=None):
                 if (record["notebook"], record["attempt"]) != (number, attempt_id):
                     continue
                 if authorization is None or record["authorization"] == authorization:
+                    if (implementation_identity() != record["basis"]["implementation"]
+                            or calculate_sha256(runner.root / runner.paths[number])
+                            != record["basis"]["destination_after_sha256"]):
+                        raise ValueError("Stale completed recovery")
+                    artifacts, raw = runner.registries()
+                    graph = runner.graph(artifacts)
+                    current = runner.state["notebooks"][number]["attempts"][-1]
+                    _, prepared = runner.prepare(number, graph, artifacts, raw)
+                    if (current["id"] != attempt_id or prepared != current["accepted"]
+                            or runner.outputs(number, graph, current) != current["result"]):
+                        raise ValueError("Stale recovery evidence")
+                    for relative, expected in record["basis"]["files"].items():
+                        if runner.root / relative != runner.record and runner.fingerprint(relative) != expected:
+                            raise ValueError("Stale completed recovery files")
                     if pending and pending["authorization"] == authorization:
                         if (
                             pending["basis"] != record["basis"]
@@ -246,6 +263,7 @@ def command(runner, number, attempt_id, *, authorization=None):
                             raise ValueError(
                                 "The pending journal differs from the committed recovery."
                             )
+                        displaced.unlink(missing_ok=True)
                         journal.unlink()
                     return record
                 raise ValueError("The attempt already has a recovery authorization.")
@@ -260,7 +278,8 @@ def command(runner, number, attempt_id, *, authorization=None):
                 raise ValueError(
                     "Another recovery is pending. Repeat its exact authorization."
                 )
-            inspection, content = inspect(runner, number, attempt_id, pending)
+            with runner.pin():
+                inspection, content = inspect(runner, number, attempt_id, pending)
             if authorization is None:
                 return inspection
             if inspection["digest"] != authorization["digest"]:
@@ -270,6 +289,12 @@ def command(runner, number, attempt_id, *, authorization=None):
             if pending and pending["basis"] != inspection["basis"]:
                 raise ValueError("The pending recovery basis changed.")
             basis = inspection["basis"]
+            for relative, identity in basis["files"].items():
+                path = runner.root / relative
+                if path != runner.record:
+                    guards.enter_context(lease(path))
+                if runner.fingerprint(relative) != identity:
+                    raise ValueError("Recovery evidence changed before transfer")
             row = runner.state["notebooks"][number]
             attempt = row["attempts"][-1]
             record = {
@@ -299,7 +324,24 @@ def command(runner, number, attempt_id, *, authorization=None):
                     raise ValueError(
                         "The destination changed before the authorized output transfer."
                     )
-                atomic_write(destination, content)
+                if displaced.exists():
+                    raise ValueError("Interrupted replacement requires reconciliation")
+                candidate = journal.with_suffix(".ipynb")
+                if candidate.exists():
+                    if calculate_sha256(candidate) != basis["destination_after_sha256"]:
+                        raise ValueError("Foreign recovery candidate")
+                else:
+                    atomic_write(candidate, content)
+                publication_transaction.promote(candidate, destination, displaced)
+                if calculate_sha256(displaced) != observed:
+                    raise ValueError("Foreign recovery destination retained for reconciliation")
+            guards.enter_context(lease(destination))
+            if calculate_sha256(destination) != basis["destination_after_sha256"]:
+                raise ValueError("Recovered destination changed")
+            with runner.pin():
+                rechecked, _ = inspect(runner, number, attempt_id, read_json(journal))
+            if rechecked != inspection:
+                raise ValueError("Recovery evidence changed after transfer")
             recovered_at = now()
             attempt.update(
                 basis["acceptance"],
@@ -312,5 +354,6 @@ def command(runner, number, attempt_id, *, authorization=None):
             record.update(resulting_state=row["state"], at=recovered_at, basis=basis)
             runner.state.setdefault("recovery_history", []).append(record)
             runner.save()
+            displaced.unlink(missing_ok=True)
             journal.unlink()
             return record

@@ -1,5 +1,7 @@
 ## Registered interfaces for Notebooks 702 and 703
 
+> **[Controlling specification](../ABSOLUTE_CONNECTIVITY.md) · Approved scientific scope.** Preserve signed vector connectivity and its absolute test with complete endpoint evidence. Retain mapping, membership and denominator rules. D08 organizes 702 by statistical support and chemical identity. No composite scientific priority, directional priority or upper-endpoint ranking is authorized. Explicitly descriptive ordering by observed connectivity magnitude carries no inferential, biological or therapeutic ranking.
+
 The Phase 7 Analysis Contract and Notebook 701 calibration procedure govern
 the authenticated execution and closure evidence.
 
@@ -52,7 +54,7 @@ perturbagens remain available for description with their inherited
 `NOT_EVALUABLE` status. No available values yields missing numerical summaries
 and `NOT_EVALUABLE` direction. `SINGLETON` direction refers to one available
 value. Quartiles and IQR require two or more available values. The catalog
-retains the raw and oriented base-sensitivity scores and evaluability, and
+retains the signed base-sensitivity scores on their native axes and evaluability, and
 the nullable competitive sensitivity evaluability alongside the existing
 competitive fields. The inherited primary columns retain exact keyed equality.
 
@@ -108,8 +110,7 @@ native state, checkpoint linkage, endpoint masks, p and adjusted columns, and
 support from the ordered primary CSV. Refuse missing or inconsistent evidence.
 Notebook 702 records primary_fields_preserved for exact keyed transfer and
 primary_reporting for policy, decision evidence and conservative semantics.
-The inherited q_BY_global display key uses upper values and can reorder rows
-relative to full sampling. Keep existing secondary keys. Notebook 703 restores
+Use support and chemical identity for presentation. Upper bounds cannot determine a terminal rank. Notebook 703 restores
 authenticated key order for verification and aggregates structure summaries
 independently of catalog display order. Bind the canonical ordered primary
 fields to the 702 execution via a frame fingerprint. Verify it against the

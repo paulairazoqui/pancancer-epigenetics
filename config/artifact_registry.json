@@ -142,7 +142,7 @@
       },
       "shape": null,
       "size_bytes": 10634,
-      "sha256": "fa12a18e589856152f2051e13ded295661b4bd01b7ab66e960cbb21b623a8cdc",
+      "sha256": "3452fe7127d82675ecf3095ae7a9137c21eee45c509f67a939247a7af62406cb",
       "inputs": [
         {
           "type": "artifact",
@@ -553,22 +553,6 @@
           "artifact_id": "phase2.206.robustness_evidence"
         }
       ]
-    },
-    "phase2.handoff.tcga_candidate_program_classification": {
-      "path": "config/program_handoffs/tcga_phase2_candidate_program_handoff.csv",
-      "phase": 2,
-      "status": "frozen",
-      "artifact_role": "handoff",
-      "producer": {
-        "type": "tracked_handoff"
-      },
-      "shape": [
-        13,
-        11
-      ],
-      "size_bytes": 10835,
-      "sha256": "ea71646c6dfcf377b82f2db1502fdc2e2d9267875a7899d37dbd9a30a51c7b62",
-      "inputs": []
     },
     "phase3.302.integrated_modeling_cohort": {
       "path": "data/interim/metadata/302_integrated_modeling_cohort.csv",
@@ -1017,10 +1001,6 @@
       "inputs": [
         {
           "type": "artifact",
-          "artifact_id": "phase2.handoff.tcga_candidate_program_classification"
-        },
-        {
-          "type": "artifact",
           "artifact_id": "phase4.400.cross_system_correspondence_summary"
         },
         {
@@ -1058,6 +1038,10 @@
         {
           "type": "artifact",
           "artifact_id": "phase3.310.ica_program_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.206.robustness_metadata"
         }
       ]
     },
@@ -1189,15 +1173,15 @@
       "inputs": [
         {
           "type": "artifact",
-          "artifact_id": "phase2.handoff.tcga_candidate_program_classification"
-        },
-        {
-          "type": "artifact",
           "artifact_id": "phase4.400.cross_system_correspondence_summary"
         },
         {
           "type": "artifact",
           "artifact_id": "phase4.400.cross_system_tumor_arm_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.206.robustness_metadata"
         }
       ]
     },
@@ -1972,7 +1956,7 @@
       },
       "shape": null,
       "size_bytes": 9684,
-      "sha256": "5aeb336541c1ec2db0a70be348d5c7ca4395e7ed7e862e47d97a0246f1ab5a88",
+      "sha256": "e331c75a767da58a01cd0cf067495681d5dcbe0557b94078840114de805afb99",
       "inputs": [
         {
           "type": "artifact",
@@ -5278,7 +5262,7 @@
       },
       "shape": null,
       "size_bytes": 5074,
-      "sha256": "2e7aa82e45576e9bec6340af159aade4ab6ef3c280c966337f850b34af113d3c",
+      "sha256": "9acbcd06be7da32b868a9b9269967a7561cb4d1015d8a9d876bbd6c1093a73e8",
       "inputs": [
         {
           "type": "raw_registry",

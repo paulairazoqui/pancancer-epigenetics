@@ -6,6 +6,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from pancancer_epigenetics import publication_transaction as tx
+
 from pancancer_epigenetics import phase7_connectivity as connectivity
 from pancancer_epigenetics import phase7_downstream as downstream
 from pancancer_epigenetics import phase7_execution as execution
@@ -132,9 +134,9 @@ def test_700_mixed_state_rollback_and_recovery(setup_notebook, monkeypatch, faul
         path: (path.read_bytes() if path.exists() else None)
         for path in [registry, *paths]
     }
-    replace = Path.replace
+    replace = tx.promote
 
-    def fail(source, target):
+    def fail(source, target, displaced):
         if fault == "output" and target == paths[-1] and source.name == target.name:
             raise OSError("controlled failure")
         if target == registry:
@@ -143,14 +145,14 @@ def test_700_mixed_state_rollback_and_recovery(setup_notebook, monkeypatch, faul
                 assert all(path.exists() for path in paths)
                 assert registry.read_bytes() == before[registry]
                 if fault == "postcommit":
-                    replace(source, target)
+                    replace(source, target, displaced)
                 raise OSError("controlled failure")
-        if fault == "rollback" and target == mismatched and source.suffix == ".restore":
+        if fault == "rollback" and target == mismatched and source.suffix == ".bak":
             raise OSError("controlled failure")
-        return replace(source, target)
+        return replace(source, target, displaced)
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", fail)
+        patch.setattr(tx, "promote", fail)
         error = RuntimeError if fault == "rollback" else OSError
         with pytest.raises(error, match="recovery files|controlled failure"):
             run_700_cell(env, 63)
@@ -198,21 +200,21 @@ def test_700_rollback_rejects_unknown_destination(
     registry_before = registry.read_bytes()
     unknown = b"unrecognized bytes written during publication"
     replaced = {}
-    original_replace = Path.replace
+    original_replace = tx.promote
 
-    def inject_unknown(source, target):
+    def inject_unknown(source, target, displaced):
         if target == registry:
             destination.write_bytes(unknown)
             replaced.update({path: path.read_bytes() for path in paths.values()})
             raise OSError("synthetic registry commit failure")
-        return original_replace(source, target)
+        return original_replace(source, target, displaced)
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", inject_unknown)
+        patch.setattr(tx, "promote", inject_unknown)
         with pytest.raises(RuntimeError, match="recovery files") as failure:
             run_700_cell(env, 63)
     assert (
-        str(failure.value.__cause__) == f"Destination changed since publication: {key}"
+        str(failure.value.__cause__) == f"Blocked by foreign or missing destination: {destination}"
     )
     assert replaced[destination] == unknown
     assert any(replaced[path] != before[path] for path in before)
@@ -228,7 +230,7 @@ def test_700_rollback_rejects_unknown_destination(
     assert evidence[recovery / "previous" / "registry.json"] == registry_before
     for path in paths.values():
         assert evidence.get(recovery / "previous" / path.name) == before.get(path)
-    with pytest.raises(ValueError, match="Destination changed since publication"):
+    with pytest.raises(ValueError, match="Blocked by foreign or missing destination"):
         publication.recover_publication(
             700,
             authorized=True,

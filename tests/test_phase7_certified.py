@@ -96,12 +96,12 @@ def test_all_two_row_terminal_completions():
 
 
 def test_interrupted_certification_and_reference(tmp_path):
-    observed = np.zeros((2, 2))
+    observed = np.ones((2, 2))
     eligible = np.array([[True, True], [True, False]])
     options = dict(h=1, bmax=1000, batch_size=17, interval=50, checkpoint_id="fixed")
 
     def scores(ids, active):
-        return np.tile([[1.0, -1.0], [1.0, 1.0]], (len(ids), 1, 1))
+        return np.tile([[0.0, -1.0], [0.0, 1.0]], (len(ids), 1, 1))
 
     def run(name, scorer=scores, **kwargs):
         return mc.run_primary(
@@ -150,7 +150,7 @@ def test_policy_scoped_restart_and_dimensions(tmp_path, monkeypatch, shape):
     amendment = tmp_path / mc.DECISION_AMENDMENT
     amendment.parent.mkdir(parents=True)
     amendment.write_text("synthetic")
-    obs = np.zeros(shape)
+    obs = np.ones(shape)
     eligible = np.ones(shape, dtype=bool)
     assert mc.PRIMARY_POLICY == mc.BY_DECISION_CERTIFIED_V1
     certified = mc.decision_policy(tmp_path)
@@ -167,7 +167,7 @@ def test_policy_scoped_restart_and_dimensions(tmp_path, monkeypatch, shape):
         policy = mc.decision_policy(tmp_path)
         execution = mc.identity("execution", [shape, policy])
         return mc.run_primary(
-            lambda ids, active: np.ones((len(ids), *shape)),
+            lambda ids, active: np.zeros((len(ids), *shape)),
             obs,
             eligible,
             h=1,
@@ -185,10 +185,10 @@ def test_policy_scoped_restart_and_dimensions(tmp_path, monkeypatch, shape):
     monkeypatch.setattr(mc, "PRIMARY_POLICY", mc.BY_DECISION_CERTIFIED_V1)
     with pytest.raises(ValueError, match="Incompatible"):
         run("reference")
-    # An interruption after mask agreement cannot create a new stopping look.
+    # A validated resume boundary must be checked before scoring.
     assert run("restart", interrupt_after=70)[0] == 70
     end, restarted = run("restart")
-    assert end == run("direct")[0] == 80
+    assert end == 70 and run("direct")[0] == 80
     assert restarted["active"].all()
     assert mc.primary_certificate(end, restarted, eligible, 1, 200)["decision_complete"]
     monkeypatch.setattr(mc, "PRIMARY_POLICY", "unknown")
@@ -206,14 +206,14 @@ def test_persisted_unfinished_zero_discoveries(tmp_path):
     keys = pd.MultiIndex.from_product([programs, perts], names=downstream.KEYS)
     table = keys.to_frame(index=False)
     table["n_evaluable_cell_lines"] = table["n_evaluable_lineages"] = 5
-    table["C_RL"] = 1.0
-    table.loc[[0, 51], "C_RL"] = -1.0
+    table["C_raw"] = 1.0
+    table.loc[[0, 51], "C_raw"] = -1.0
     table.loc[1, "n_evaluable_cell_lines"] = 0
     table["evaluability_status"] = np.where(
         table.index == 1, "NOT_EVALUABLE", "EVALUABLE"
     )
-    table["directional_status"] = np.where(table.C_RL < 0, "INVERSE", "NON_INVERSE")
-    table.loc[1, "directional_status"] = "NOT_EVALUABLE"
+    table["directional_status"] = mc.descriptive_sign(table.C_raw)
+    table["T_observed"] = table.C_raw.abs()
     env = dict(
         PROGRAM_IDS=programs,
         perturbagen_ids=perts,
@@ -226,7 +226,7 @@ def test_persisted_unfinished_zero_discoveries(tmp_path):
     run_cell(env, 2)
     run_cell(env, 25)
     run_cell(env, 26)
-    eligible = env["family_to_matrix"](table.C_RL < 0)
+    eligible = env["family_to_matrix"](table.evaluability_status.eq("EVALUABLE"))
     arrays = {
         k: np.zeros(eligible.shape, dtype=t)
         for k, t in zip(
@@ -236,11 +236,13 @@ def test_persisted_unfinished_zero_discoveries(tmp_path):
     for key, values in dict(
         g=[1, h], L=[1000, h], stop=[0, 1], active=[True, False]
     ).items():
-        arrays[key][eligible] = values
+        arrays[key][eligible] = values[1]
+        arrays[key][0, 0] = values[0]
     env.update(
         EXECUTION_SPEC_PAYLOAD={
             "decision_policy": {"name": mc.BY_DECISION_CERTIFIED_V1}
         },
+        EXECUTION_SPEC_HASH="exec",
         primary_state=arrays,
         active_primary_mask_2d=eligible,
         next_replicate_id=1000,
@@ -266,7 +268,7 @@ def test_persisted_unfinished_zero_discoveries(tmp_path):
         committed_boundary=1000,
         decision=decision,
         checkpoint_identity=mc.identity("primary-checkpoint", ["exec", "obs"]),
-        native_stop_counts={"0": 99, "1": 1, "2": 0},
+        native_stop_counts={"0": 2, "1": 98, "2": 0},
         arrays={k: mc.array_identity(v) for k, v in arrays.items()},
     )
     metadata = dict(

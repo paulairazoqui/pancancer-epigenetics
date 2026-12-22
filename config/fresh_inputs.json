@@ -1,0 +1,104 @@
+{
+  "fixed": {
+    "config/r_locations.json": "0655abbd24612433c1d4eb2e1a79d50b6f142932c63d65d11c8b39dbfbc79d56",
+    "config/manifests/cptac3/gdc_associated_entities_cptac3_methylation.json": "2b036e94935ff317553e078fd8a1231210e02e84725042a113cdcb385f523766",
+    "config/manifests/cptac3/gdc_associated_entities_cptac3_rnaseq.json": "cbec3420e665053ac0cd9958fca2575d453346df5bf4a007eeeea94c88b1f8a4",
+    "config/manifests/cptac3/gdc_manifest_cptac3_methylation.txt": "69b419a27eab7a976eac86c05328b78adff860b8c3ceca7ed30b3692137070c2",
+    "config/manifests/cptac3/gdc_manifest_cptac3_rnaseq.txt": "52819537bfff7ab2c3e294f8146903ffe8af042e84d82428b66482800816cb73",
+    "config/manifests/cptac3/gdc_metadata_cptac3_methylation.json": "97f81e1c29a68b2ea57b436ad3f47b2f9d271ea96f3df7a2e5a17e2389e62f38",
+    "config/manifests/cptac3/gdc_metadata_cptac3_rnaseq.json": "820f7104cfbe9abc158447d885ba0bd2a9094b5770658176b64922cfb9be1435",
+    "config/manifests/tcga_methylation/gdc_manifest_tcga_primary_tumor_methylation_array_sesame_beta_values.txt": "ec6bc909777e46285f3489ca031c7fa1269c35f463d86fc3e128ef386cddaad6",
+    "config/manifests/tcga_methylation/gdc_metadata_tcga_primary_tumor_methylation_array_sesame_beta_values.json": "c4e64ab0fd4f090c36d5f82d86b1cffa39017ed2777d6d7b12d8b28de7b25718",
+    "config/manifests/tcga_methylation/gdc_sample_sheet_tcga_primary_tumor_methylation_array_sesame_beta_values.tsv": "f7dfd89c23f5251ec7f2ff0b133cfc2fcb695e8ccc8445ebfe31bee75d35e10b",
+    "config/manifests/tcga_mutation/gdc_cohort_tcga_primary_tumor_wxs_masked_somatic_mutation.tsv": "a12fd56c2a7e883533f41ccc2abaaf303329679f5047d218094258a86b1c2a44",
+    "config/manifests/tcga_mutation/gdc_manifest_tcga_primary_tumor_wxs_masked_somatic_mutation.txt": "a5d7ca769563cf01f1ce7abd77d050689f5d6f0bb574f1c67ddbad12d08cae10",
+    "config/manifests/tcga_mutation/gdc_metadata_tcga_primary_tumor_wxs_masked_somatic_mutation.json": "2ba2a6b6b04b6b9c5b6539a223e616e384fb6c51b4b560380e13afc56db3ac63",
+    "config/manifests/tcga_mutation/gdc_sample_sheet_tcga_primary_tumor_wxs_masked_somatic_mutation.tsv": "37e66c22f840745d2778ea78440f584cfc9e1e10cea584b5a730d70f99853516",
+    "config/manifests/tcga_rna/gdc_manifest_tcga_primary_tumor_rnaseq_star_counts.txt": "3fcbb6353753d47a851826005500ca6de7f58a3734479075e390bd33e712cc3d",
+    "config/manifests/tcga_rna/gdc_metadata_tcga_primary_tumor_rnaseq_star_counts.json": "7656b10f8d45fad4d33af9fccfd50ea48884b76569dc9f5e5f24ff3146e762fc",
+    "config/manifests/tcga_rna/gdc_sample_sheet_tcga_primary_tumor_rnaseq_star_counts.tsv": "bcb922f064d2aa4c60c4f10f1afd0ebe6db657a8d7740e7cc3f3ac3537473fd4",
+    "config/pharmacology_pair_exclusions.csv": "f415d2661608948b8f2b51b634acc8819a5df17c2ca151267eb9188ca6169ff0",
+    "docs/evidence/phase1/notebook113/113_gdc_multiplicity_pilot_v2_snapshot.json": "67c3f4ee86e7799a8ff85c09cb864a42226b9f215930fc092d131767508c7651",
+    "config/provider-106.tsv": "f4e2373d3bb7a4a6aaeeb3ddaef3ba1f8ad51603daba75043eface2753a1ba0d",
+    "config/provider-108.tsv": "8bcde63903374dc8b9d3250603cb639455c59299f258f39deb4371091e99f7c8",
+    "config/fresh_raw.json": "a368c2e28dad94834e859e511ab7cfe2f55f339566ed600f47c35e05c7ed4962"
+  },
+  "raw": {
+    "data/raw/ctrp/CTRPv2.0_2015_ctd2_ExpandedDataset.zip": "8f62b3b5ed70cfd367cf52ce0a99884dd0a674d1a8c301474b707648689bdee3",
+    "data/raw/ctrp/PSet_CTRPv2.rds": "95c74304c08912f69d5e35e2863c1fe248cd0cbd21ade282a5e4e45200ee442e",
+    "data/raw/depmap/CRISPRGeneEffect.csv": "3d8f3ec6dbf2db7ff834b79b508622ec0b226f3518003fe96ecf5a4fcf167e3b",
+    "data/raw/depmap/D2_combined_CL_data.csv": "d515cbc05de2a3dc6cbdf352d44a97bb7618fc1ffb63e496aa02733f9eb6d32e",
+    "data/raw/depmap/D2_combined_gene_dep_scores.csv": "6bfe7b24ef191debccd502b7dfe61c4b0763caba3e02c6c14e521c8226bb98a7",
+    "data/raw/depmap/Model.csv": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa",
+    "data/raw/depmap/OmicsDefaultModelProfiles.csv": "096a96c39d88374cb7c37058816e6cde29d6617b820b8a14d33ae9dd821c6dc5",
+    "data/raw/depmap/OmicsExpressionProteinCodingGenesTPMLogp1.csv": "2a71dc94110efcc0221eae821bb93a9f03b54bea16f005818911a09d33383d56",
+    "data/raw/depmap/OmicsProfiles.csv": "0bb19ee57935d4b213d378a4db9caacaa1db7318a63ae81485d84f91c20a3bf2",
+    "data/raw/depmap/OmicsSomaticMutations.csv": "92e86ab6a8457ef99908daf2a2c82d9529320e23cd6c6b7adc128adc1e0f41c8",
+    "data/raw/depmap/README.txt": "d0f6a52e68faedfa4190333317af5e82928ddce41a8df683a84c316375e87ca2",
+    "data/raw/depmap/sample_info.csv": "8dcbd6da1e4858e7fa5b3910e8cf3feb1045a0c31a2e5d252eb3f2afe86dd036",
+    "data/raw/epifactors/EpiGenes_complexes.csv": "d5c4d6fcfa018517a89c5cd96a70f4afe5e0d5dc74e0558f0d6f5eb397e6abb4",
+    "data/raw/epifactors/EpiGenes_main.csv": "4997647dccc97e067ff1a59408f7b3482746a1bdc00b7c37a32627899d2cbd63",
+    "data/raw/gdsc/GDSC2_fitted_dose_response_27Oct23.xlsx": "0e99120a14a003dcbd3c27c020f1cfd35e38ee091067a2406f66c0d4dbc1c899",
+    "data/raw/lincs/LINCS2020 Release Metadata Field Definitions.xlsx": "15ab6e651de14334e632d90e140ba3060f157d94681e4e8b8c0f7db353e7115e",
+    "data/raw/lincs/README.txt": "d6e9bbb485950550999f0c882bf9a5640ccb3028896219a4c8bd1849649b41d1",
+    "data/raw/lincs/cellinfo_beta.txt": "d26a08f7f290f6a94bff593cdea4dcfc3fe17177e05593cd381cb65aebc63fc2",
+    "data/raw/lincs/compoundinfo_beta.txt": "a71fca6de41dcc46a5063858be7e04155f3c09832c8b3fb35814f03db8d9fdff",
+    "data/raw/lincs/geneinfo_beta.txt": "e739d06bad42ff9285c00b778e65d8999425062a3375cc7e7cdab0e7154490b5",
+    "data/raw/lincs/instinfo_beta.txt": "2676189e8ea4a4cfdafc6c7e1b9f1776f4459ebfe4f79f6a736c3f3a732d3249",
+    "data/raw/lincs/level5_beta_trt_cp_n720216x12328.gctx": "fbb04a94d8aa8a4fa6daf01f7d94dcd938fb9b7937730f81bfba3d8d0f1472a8",
+    "data/raw/lincs/siginfo_beta.txt": "1a38d7ea2a804be79804af4a27aff9f2537af8f13d3c8af1fdc1fef780f40201",
+    "data/raw/msigdb/c2.cp.reactome.v2026.1.Hs.symbols.gmt": "5d61f289a2400cddfbb3a3353829fd2284a360bbe50f2093b566c4b7bea93341",
+    "data/raw/msigdb/c5.go.bp.v2026.1.Hs.symbols.gmt": "9be09dd06d6652566eb52eed530d62e6dfecc4365c1e81afd6f0b7f2e86dd4f9",
+    "data/raw/msigdb/h.all.v2026.1.Hs.symbols.gmt": "eecaf6dad908334ae885406ec72bdc0646d8917588ed7c219fac92fc5363f596",
+    "data/raw/prism/secondary-screen-cell-line-info.csv": "b93436b5f4bcf5fd14589697be4ca8f99ffd99d639223080380bc514c3718d27",
+    "data/raw/prism/secondary-screen-dose-response-curve-parameters.csv": "88d1013506e0cd6f191a51c5f3fdd3fb2be54f8afb4e19a5d1f8538e81fbfec8",
+    "data/raw/prism/secondary-screen-readme.txt": "ed453e2bbaecff26cf923d8a69290f2c18fd7488d5a7d6903821980e6d49c99d",
+    "data/raw/prism/secondary-screen-replicate-collapsed-logfold-change.csv": "a358beb9efbc96b3d777cbb0212e4cd724080f17970d241627ccd17855d21939",
+    "data/raw/prism/secondary-screen-replicate-collapsed-treatment-info.csv": "9d0d1fb4faa87a63cd84965ec5e2b55a9df5680520a41b029abb679cfd4384f7",
+    "data/raw/tcga/confounders/41467_2013_BFncomms3612_MOESM488_ESM.xlsx": "7ee26fbdde2298181dec6463afad058bbe481174027c10517f0dea9c6466e551",
+    "data/raw/tcga/confounders/41467_2013_BFncomms3612_MOESM489_ESM.xlsx": "4669fc79a5058cefebfbb4ebabea11e7180b9b4c264a9721655771d42a73aa68",
+    "data/raw/tcga/confounders/41467_2013_BFncomms3612_MOESM490_ESM.xlsx": "2486ba3f7d1e6735f9dbcb2c05dc6d4ba14747650e50f3a6a7f8bedc6652ca57",
+    "data/raw/tcga/confounders/41467_2015_BFncomms9971_MOESM1236_ESM.xlsx": "e34c5a0febe3e1bb4a4599a90f29ad28f39535fd73dccbe2ee3b98b52d43ec96",
+    "data/raw/tcga/confounders/41467_2015_BFncomms9971_MOESM1237_ESM.xlsx": "2ed498a67442bdd444210187435582a9d61ff9ca7d2214e904520e2a948ea166",
+    "data/raw/tcga/confounders/41467_2015_BFncomms9971_MOESM1238_ESM.xlsx": "68c536e258e50407984f067680e4078f30ba28b687dc2a65aad8eec47ed86bf0",
+    "data/raw/tcga/confounders/PanImmune_GeneSet_Definitions.xlsx": "8467634278ca461ec7d0512f9935c0b17faad844e3543bba70ebc9cc704dda1e",
+    "data/raw/tcga/confounders/Scores_160_Signatures.tsv": "1b1feea6be148c62f0f4646042efdb1724697986b3992ab929c5d16081f4f5d6",
+    "data/raw/tcga/confounders/TCGA_all_leuk_estimate.masked.20170107.tsv": "5a8268caedbf8dc98a75be0528d583238d7355761d9fc746e42002f223a982d9",
+    "data/raw/tcga/confounders/TCGA_mastercalls.abs_tables_JSedit.fixed.txt": "f430a975433d82e0098d7405619d4f12a0c765fcd97e7d63cc9b1de7f2d763cd",
+    "data/raw/tcga/confounders/gdc_tcga_case_demographics_2026-08-06.json": "9063f2e39e4175736163e8ec3799287adb6376af4e221f4377f25f610219c44b"
+  },
+  "payloads": {
+    "config/manifests/tcga_rna/gdc_manifest_tcga_primary_tumor_rnaseq_star_counts.txt": {
+      "folder": "data/raw/tcga/star_counts",
+      "producer": "103"
+    },
+    "config/provider-106.tsv": {
+      "folder": "data/raw/tcga/methylation",
+      "producer": "106"
+    },
+    "config/provider-108.tsv": {
+      "folder": "data/raw/tcga/somatic_mutation",
+      "producer": "108"
+    },
+    "config/manifests/cptac3/gdc_manifest_cptac3_rnaseq.txt": {
+      "folder": "data/raw/cptac3/rnaseq_star_counts",
+      "producer": "111"
+    },
+    "config/manifests/cptac3/gdc_manifest_cptac3_methylation.txt": {
+      "folder": "data/raw/cptac3/methylation_sesame",
+      "producer": "111"
+    }
+  },
+  "references": {
+    "EH7317": {
+      "path": "C:/Users/paula/AppData/Local/R/cache/R/ExperimentHub/1c7c42c4529d_7367",
+      "sha256": "99300ba1d45aec5d5fdcdb12b61923f7313b1600c4ec9c8b9ca573d09bfc1655",
+      "bytes": 8013256
+    },
+    "EH8558": {
+      "path": "C:/Users/paula/AppData/Local/R/cache/R/ExperimentHub/1c7c19851ccf_8624",
+      "sha256": "e530dce40fed5d7eeee49a543f91756bf5316ce667871f7d577ecc139e6441d0",
+      "bytes": 15313627
+    }
+  }
+}

@@ -397,16 +397,17 @@ def test_complete_all_not_evaluable_and_publication(fixture_factory, monkeypatch
         run_cell(env, 77)
     env["observed_reference_checks_passed"] = True
 
-    original = Path.replace
+    from pancancer_epigenetics import publication_transaction as tx
+    original = tx.promote
     failing = output_path(fixture, connectivity.OUTPUT_IDS[1])
 
-    def fail_replace(self, target):
-        if target == failing and self.name == failing.name:
+    def fail_replace(self, target, displaced):
+        if target == failing:
             raise OSError("synthetic publication fault")
-        return original(self, target)
+        return original(self, target, displaced)
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", fail_replace)
+        patch.setattr(tx, "promote", fail_replace)
         with pytest.raises(OSError, match="synthetic publication fault"):
             run_cell(env, 77)
     assert {path: path.read_bytes() for path in before} == before
@@ -428,13 +429,13 @@ def test_complete_all_not_evaluable_and_publication(fixture_factory, monkeypatch
     env["analysis_metadata"]["execution_timestamp_utc"] = "synthetic restart"
     metadata_target = paths[-1]
 
-    def fail_publication_and_restore(self, target):
-        if target == metadata_target:
+    def fail_publication_and_restore(self, target, displaced):
+        if target == registry or displaced.suffix == ".undo":
             raise OSError("synthetic restoration failure")
-        return original(self, target)
+        return original(self, target, displaced)
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", fail_publication_and_restore)
+        patch.setattr(tx, "promote", fail_publication_and_restore)
         with pytest.raises(RuntimeError, match="Publication interrupted"):
             run_cell(env, 77)
     recovery = metadata_target.parent / ".701-publication-recovery"
@@ -461,7 +462,7 @@ def test_same_shape_cache_corruption_and_incomplete_marker(tmp_path):
         connectivity.verify_cache(path, "cache-id", (2, 3), "float32")
 
 
-def test_primary_terminal_pvalues_and_all_non_inverse():
+def test_primary_terminal_pvalues_and_all_zero():
     env = dict(
         PROGRAM_IDS=["Z", "A"],
         perturbagen_ids=["C", "D"],
@@ -476,7 +477,7 @@ def test_primary_terminal_pvalues_and_all_non_inverse():
     env["MC_EXCEEDANCE_TARGET"] = 20
     for cell in (25, 26):
         run_cell(env, cell)
-    states = ["INVERSE", "INVERSE", "NON_INVERSE", "NOT_EVALUABLE"]
+    states = ["NEGATIVE", "POSITIVE", "ZERO", "UNAVAILABLE"]
     env["primary_family"] = pd.DataFrame(
         {
             "program_id": ["Z", "Z", "A", "A"],
@@ -486,9 +487,11 @@ def test_primary_terminal_pvalues_and_all_non_inverse():
         }
     )
     env.update(
-        mc_g=np.array([[20, 0], [0, 0]]),
-        mc_L=np.array([[23, 0], [23, 0]]),
-        stop_code=np.array([[1, 0], [2, 0]]),
+        EXECUTION_SPEC_HASH="fixture",
+        primary_decision=dict(decision_complete=True, sampling_complete=True),
+        mc_g=np.array([[20, 20], [0, 0]]),
+        mc_L=np.array([[23, 20], [23, 0]]),
+        stop_code=np.array([[1, 1], [2, 0]]),
     )
     for cell in (38, 39, 40):
         run_cell(env, cell)
@@ -499,14 +502,14 @@ def test_primary_terminal_pvalues_and_all_non_inverse():
     np.testing.assert_array_equal(
         primary["p_for_multiplicity"], [20 / 23, 1 / 24, 1, 1]
     )
-    env["primary_family"]["directional_status"] = "NON_INVERSE"
+    env["primary_family"]["directional_status"] = "ZERO"
     env["primary_family"]["evaluability_status"] = "EVALUABLE"
     for key in ("mc_g", "mc_L", "stop_code"):
-        env[key][:] = 0
+        env[key][:] = 1 if key == "stop_code" else 20
     for cell in (38, 39, 40):
         run_cell(env, cell)
     primary = env["primary_perturbagen_connectivity"]
-    assert primary["primary_support_status"].eq("NON_INVERSE").all()
+    assert primary["primary_support_status"].eq("EVALUABLE_NOT_BY_SUPPORTED").all()
     assert (
         primary[["p_conditional", "p_for_multiplicity", "q_BY_global", "q_BH_global"]]
         .eq(1)
@@ -516,7 +519,7 @@ def test_primary_terminal_pvalues_and_all_non_inverse():
 
 
 @pytest.mark.parametrize(
-    ("program", "status"), [("A", "NON_INVERSE"), ("Z", "INVERSE_NOT_BY_SUPPORTED")]
+    ("program", "status"), [("A", "EVALUABLE_NOT_BY_SUPPORTED"), ("Z", "EVALUABLE_NOT_BY_SUPPORTED")]
 )
 def test_observed_losses_and_scalar_batch_agreement(fixture_factory, program, status):
     fixture = fixture_factory((program,), signature_losses=True)
@@ -532,11 +535,11 @@ def test_observed_losses_and_scalar_batch_agreement(fixture_factory, program, st
     assert primary.loc["B", "n_evaluable_cell_lines"] == 4
     assert primary.loc["C", "n_evaluable_lineages"] == 3
     assert primary.loc["D", "n_evaluable_signatures"] == 0
-    assert np.isnan(primary.loc["D", "C_RL"])
+    assert np.isnan(primary.loc["D", "C_raw"])
     assert (
         primary.loc[["B", "C", "D"], "primary_support_status"].eq("NOT_EVALUABLE").all()
     )
-    assert env["next_replicate_id"] == (0 if program == "A" else 20)
+    assert env["next_replicate_id"] == 20
     assert env["hierarchy_losses"]["signature"] == fixture.zero_norm_rows.sum()
     selected = np.zeros((4, 1), dtype=bool)
     selected[0, 0] = True
@@ -577,7 +580,7 @@ def test_competitive_resumes_fixed_draws_only_for_primary_support(tmp_path):
         "competitive_checkpoint_id": "competitive-test",
         "CHECKPOINT_INTERVAL": 1000,
         "supported_mask": np.array([[True, False]]),
-        "observed_rl_matrix": np.array([[-0.5, -0.5]]),
+        "observed_matrix": np.array([[-0.5, -0.5]]),
         "score_competitive_pseudoprogram_draw": score,
     }
     with pytest.raises(ValueError, match="authorization"):
@@ -789,7 +792,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
     env = {}
     run_cell(env, 2)
     weights = np.array([[4.0, -2.0], [-3.0, 5.0], [2.0, -4.0], [-1.0, 1.0]])
-    multipliers = np.array([1.0, -1.0])
+    multipliers = np.ones(2)
     perturbagens = ["A", "B", "C", "D"]
     delta = 2.0**-40
     values, records, keys = [], [], []
@@ -825,7 +828,6 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
         query_bing_row_indices=np.arange(4),
         frozen_weight_matrix=weights,
         frozen_weight_norms=np.linalg.norm(weights, axis=0),
-        resistance_like_multiplier_vector=multipliers,
         PROGRAM_IDS=["Z", "A"],
         perturbagen_ids=np.asarray(perturbagens),
         STRATUM_IDS=tuple(strata),
@@ -840,7 +842,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
     hierarchy, masks = env["aggregate_signature_scores"](raw)
     observed = hierarchy["perturbagen"] * multipliers
     env.update(query_signature_norms=norms, observed_masks=masks)
-    eligible = np.isfinite(observed) & (observed < 0)
+    eligible = np.isfinite(observed)
     assert eligible.sum() == 6
     reference_observed = _reference_connectivity(
         block, keys, weights, multipliers, perturbagens
@@ -852,7 +854,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
     batch = env["score_primary_batch"](ids, eligible)
     scalar = np.concatenate([env["score_primary_batch"]([i], eligible) for i in ids])
     np.testing.assert_array_equal(scalar, batch)
-    indicators = batch <= observed
+    indicators = np.abs(batch) >= np.abs(observed)
     reference_indicators, identity_replicates = [], []
     for replicate in ids:
         pseudo = weights.copy()
@@ -863,7 +865,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
         reference = _reference_connectivity(
             block, keys, pseudo, multipliers, perturbagens
         )
-        reference_indicators.append(reference <= reference_observed)
+        reference_indicators.append(np.abs(reference) >= np.abs(reference_observed))
         if np.array_equal(pseudo, weights):
             identity_replicates.append(replicate)
             np.testing.assert_array_equal(batch[replicate], observed)
@@ -873,7 +875,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
         sparse = env["score_primary_batch"]([replicate], active)[0]
         np.testing.assert_array_equal(sparse[active], batch[replicate][active])
         np.testing.assert_array_equal(
-            (sparse <= observed)[active], indicators[replicate][active]
+            (np.abs(sparse) >= np.abs(observed))[active], indicators[replicate][active]
         )
 
     gaps = (batch - observed)[:, eligible]
@@ -910,10 +912,11 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
     env["primary_family"] = keys.to_frame(index=False).set_axis(
         ["program_id", "pert_id"], axis=1
     )
-    env["primary_family"]["directional_status"] = np.where(
-        eligible.T.ravel(), "INVERSE", "NOT_EVALUABLE"
+    env["primary_family"]["evaluability_status"] = np.where(
+        eligible.T.ravel(), "EVALUABLE", "NOT_EVALUABLE"
     )
-    env.update(FINAL_BMAX=bmax, MC_EXCEEDANCE_TARGET=h)
+    env.update(FINAL_BMAX=bmax, MC_EXCEEDANCE_TARGET=h, EXECUTION_SPEC_HASH="fixture",
+               primary_decision=dict(decision_complete=True, sampling_complete=True))
     expected = {
         "g": np.zeros_like(observed, dtype=int),
         "L": np.zeros_like(observed, dtype=int),

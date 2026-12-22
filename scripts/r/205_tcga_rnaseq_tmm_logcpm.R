@@ -1,3 +1,9 @@
+runtime_script <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+if (length(runtime_script) != 1L) stop("Use an authenticated Rscript invocation")
+runtime_root <- dirname(dirname(dirname(normalizePath(sub("^--file=", "", runtime_script)))))
+source(file.path(runtime_root, "scripts", "r", "runtime_identity.R"))
+runtime_receipt <- verify_stage_runtime("205", runtime_root)
+
 # =============================================================================
 # Normalize the authorized Notebook 205 RNA count exchange with edgeR TMM
 # =============================================================================
@@ -28,7 +34,7 @@ suppressPackageStartupMessages({
   library(rhdf5)
 })
 
-sha256_file <- function(path) digest::digest(file = path, algo = "sha256", serialize = FALSE)
+sha256_file <- sha
 if (!identical(sha256_file(args[1]), args[2])) {
   stop("The staged exchange manifest does not match its SHA-256.")
 }
@@ -174,7 +180,7 @@ writeLines(enc2utf8(capture.output(sessionInfo())), outputs$session, useBytes = 
 jsonlite::write_json(
   list(
     exchange_sha256 = args[2], shape = shape, normalization = settings,
-    versions = as.list(versions), outputs = lapply(outputs, identity)
+    runtime = runtime_receipt, versions = as.list(versions), outputs = lapply(outputs, identity)
   ),
   args[3], auto_unbox = TRUE, digits = NA
 )

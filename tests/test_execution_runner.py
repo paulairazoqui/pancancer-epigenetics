@@ -133,7 +133,7 @@ def pending_rebuilds(project):
     return runner
 
 
-def test_interactive_reuses_hashes_across_gates_and_preserves_accepted_identity(
+def test_interactive_rehashes_across_gates_and_preserves_accepted_identity(
     project, local_executor, monkeypatch
 ):
     initial = pending_rebuilds(project)
@@ -155,7 +155,7 @@ def test_interactive_reuses_hashes_across_gates_and_preserves_accepted_identity(
     def approve(gate, prepared):
         gates.append(gate)
         assert prepared["inputs"]["dependencies"]
-        assert count_hashes[runner.root / "work/first.txt"] == len(gates)
+        assert count_hashes[runner.root / "work/first.txt"] >= len(gates)
         return "owner", f"Reviewed dependency receipts for {gate['id']}"
 
     runner.run(approval_prompt=approve)
@@ -164,9 +164,7 @@ def test_interactive_reuses_hashes_across_gates_and_preserves_accepted_identity(
     assert [gate["id"] for gate in gates] == ["101:rebuild", "102:rebuild"]
     for gate in gates:
         assert runner.state["approvals"][gate["id"]]["signature"] == gate["signature"]
-    # The accepted prefix needs one hash in the parent and one in the 101
-    # closure verifier. Later parent checks reuse the unchanged fingerprint.
-    assert count_hashes[runner.root / "work/first.txt"] == 2
+    assert count_hashes[runner.root / "work/first.txt"] > 2
 
 
 @pytest.mark.parametrize(
@@ -344,17 +342,41 @@ def test_interactive_and_legacy_cli_json_and_lock(project, local_executor, monke
     assert cli("resume", run="legacy")[0]["notebooks"]["102"]["state"] == "VALIDATED"
 
 
+def test_unclean_shutdown_does_not_repeat_disposed_cleanup(monkeypatch):
+    callbacks = []
+    client = execution.NotebookClient(nbformat.v4.new_notebook())
+
+    def failed_shutdown(**kwargs):
+        callbacks.append(client._cleanup_kernel)
+        client.km = None
+        raise execution.DeadKernelError("Unclean kernel shutdown: 37")
+
+    monkeypatch.setattr(client, "execute", failed_shutdown)
+    unregister = execution.atexit.unregister
+    monkeypatch.setattr(execution.atexit, "unregister",
+                        lambda f: callbacks.remove(f) if f in callbacks else unregister(f))
+    with pytest.raises(execution.DeadKernelError, match="37"):
+        execution.execute_managed(client)
+    assert not callbacks
+
+
 def test_nbclient_fresh_kernels_first_run_and_review(project):
+    if sys.platform == "win32":
+        assert execution.VenvKernelManager().shutdown_wait_time == 60
     root, plan = project
     plan["reviews"] = [100, 102]
     runner = run_project(project)
     runner.run()
-    assert states(runner) == ["AWAITING_REVIEW", "PENDING", "PENDING"]
+    assert states(runner) == ["AWAITING_REVIEW", "PENDING", "PENDING"], (
+        runner.state["notebooks"]["100"].get("blocker")
+    )
     assert (root / "work/first.txt").read_text() == "fresh"
     assert not (root / "work/second.txt").exists()
     runner.approve("100:review", "reviewer", "scientific review complete")
     runner.run()
-    assert states(runner) == ["VALIDATED", "VALIDATED", "AWAITING_REVIEW"]
+    assert states(runner) == ["VALIDATED", "VALIDATED", "AWAITING_REVIEW"], {
+        n: row.get("blocker") for n, row in runner.state["notebooks"].items()
+    }
     assert (root / "work/second.txt").read_text() == "dependent"
     runner.approve("102:review", "reviewer", "final review")
     runner.run()
@@ -647,15 +669,8 @@ def test_direct_dependency_authenticates_complete_evidence(
     payload.parent.mkdir(parents=True)
     payload.write_bytes(b"new")
     (root / "work/manifest.tsv").write_text(
-        "id\tfilename\tmd5\tsize\nfile\tdata\tdummy\t3\n", encoding="utf-8"
+        "id\tfilename\tmd5\tsize\nfile\tdata\t22af645d1859cb5ca6da0c484f1f37ea\t3\n", encoding="utf-8"
     )
-    calculate = execution.calculate_sha256
-
-    def without_payload_hash(path):
-        assert path != payload
-        return calculate(path)
-
-    monkeypatch.setattr(execution, "calculate_sha256", without_payload_hash)
     runner = run_project(project)
     runner.run()
     assert states(runner) == ["VALIDATED"] * 3
@@ -668,7 +683,7 @@ def test_direct_dependency_authenticates_complete_evidence(
         os.utime(payload, ns=(stat.st_atime_ns, stat.st_mtime_ns + 10**9))
     artifacts, raw = runner.registries()
     with pytest.raises(
-        ValueError, match="Registered identity mismatch|dependency evidence"
+        ValueError, match="Registered identity mismatch|dependency evidence|Payload MD5"
     ):
         runner.inputs("101", artifacts, raw, runner.graph(artifacts))
 

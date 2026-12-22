@@ -5,10 +5,10 @@ import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
-from shutil import copyfile, copytree, rmtree
-from tempfile import NamedTemporaryFile
+from shutil import copyfile, copytree
 from uuid import uuid4
 
+from pancancer_epigenetics import publication_transaction as transaction_log
 from pancancer_epigenetics.utils.artifact_registry import (
     _lock_artifact_registry,
     validate_artifact_registry,
@@ -57,20 +57,6 @@ def _write_json(path, data):
         json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
     _sync(path)
-
-
-def _replace_from(source, target):
-    # The temporary file and target share a filesystem even when data and config do not.
-    with NamedTemporaryFile(
-        dir=target.parent, prefix=f".{target.name}.", suffix=".restore", delete=False
-    ) as handle:
-        temporary = Path(handle.name)
-    try:
-        copyfile(source, temporary)
-        _sync(temporary)
-        temporary.replace(target)
-    finally:
-        temporary.unlink(missing_ok=True)
 
 
 def _load(path, raw_registry):
@@ -186,7 +172,26 @@ class Publication:
         finally:
             # A prepared journal is retained unless publication or rollback closes it.
             if not self.journal.exists():
-                rmtree(self.directory)
+                self.cleanup()
+
+    def cleanup(self):
+        """Only remove transaction-owned members. Preserve unexpected files."""
+        known = {self.previous / path.name for path in self.paths.values()}
+        known.update(self.staged.values())
+        known.update({
+            self.previous / "registry.json", self.previous / "historical-identities.json",
+            self.candidate_registry, self.directory / "candidate-identities.json",
+        })
+        contents = list(self.directory.rglob("*"))
+        for path in contents:
+            if path.is_symlink() or path.resolve() != path or (not path.is_dir() and path not in known):
+                raise ValueError(f"Unexpected publication recovery member: {path}")
+        for path in sorted(contents, key=lambda item: len(item.parts), reverse=True):
+            if path.is_dir():
+                path.rmdir()
+            else:
+                path.unlink()
+        self.directory.rmdir()
 
     def authenticated_backup(self, key):
         if self.prior[key]["state"] == "authenticated":
@@ -264,81 +269,47 @@ class Publication:
             for key, path in self.paths.items()
         ):
             raise ValueError("Historical destinations changed during staging")
-        state = {
-            "schema_version": 1,
-            "registry_before": hashlib.sha256(self.registry_bytes).hexdigest(),
-            "registry_after": calculate_sha256(self.candidate_registry),
-            "outputs": self.prior,
-        }
-        temporary = self.journal.with_suffix(".tmp")
-        _write_json(temporary, state)
-        temporary.replace(self.journal)
-        attempted = []
-        try:
-            for key, path in self.paths.items():
-                if key not in retain:
-                    attempted.append(key)
-                    self.staged[key].replace(path)
-            if any(
-                not _matches(path, identities[key]) for key, path in self.paths.items()
-            ):
-                raise ValueError("Final files differ from staged identities")
+        files = {path: self.staged[key] for key, path in self.paths.items()}
+        files[self.registry_path] = self.candidate_registry
+        expected = {path: identities[key]["sha256"] for key, path in self.paths.items()}
+        expected[self.registry_path] = calculate_sha256(self.candidate_registry)
+        state = transaction_log.prepare(
+            self.journal, self.root, self.registry_path, files, expected,
+            retain={self.paths[key] for key in retain},
+        )
+
+        def check_inputs():
             verify_inputs()
             self._verify_baseline()
-            _replace_from(self.candidate_registry, self.registry_path)
-            if _load(self.registry_path, self.raw_registry) != final or any(
-                not _matches(path, identities[key]) for key, path in self.paths.items()
-            ):
-                raise ValueError("Published registry or artifact identities differ")
+
+        def validate():
+            if _load(self.registry_path, self.raw_registry) != final:
+                raise ValueError("Published registry differs")
+            verify_inputs()
+
+        try:
+            self._verify_baseline()
+            if any(not _matches(path, self.prior[key]["identity"]) for key, path in self.paths.items()):
+                raise ValueError("Historical destinations changed before publication")
+            transaction_log.publish(self.journal, state, check_inputs, validate)
         except BaseException:
             try:
-                self._rollback(state, attempted)
+                self._rollback()
             except BaseException as error:
                 raise RuntimeError(
-                    f"Publication interrupted; recovery files are in {self.directory}"
+                    f"Publication interrupted, recovery files are in {self.directory}"
                 ) from error
             raise
-        self.journal.unlink()
+        self._rollback()
 
-    def _rollback(self, state, keys):
-        snapshot = self.previous / "registry.json"
-        if (
-            calculate_sha256(snapshot) != state["registry_before"]
-            or calculate_sha256(self.candidate_registry) != state["registry_after"]
-            or calculate_sha256(self.registry_path)
-            not in (state["registry_before"], state["registry_after"])
-        ):
-            raise ValueError("Registry recovery evidence differs from the journal")
-        candidate = _load(self.candidate_registry, self.raw_registry)["artifacts"]
-        for key, path in self.paths.items():
-            if not (
-                _matches(path, state["outputs"][key]["identity"])
-                or _matches(path, candidate[key])
-            ):
-                raise ValueError(f"Destination changed since publication: {key}")
-        for key, record in state["outputs"].items():
-            if not _matches(self.previous / self.paths[key].name, record["identity"]):
-                raise ValueError(f"Backup differs from recovery journal: {key}")
-        for key in reversed(keys):
-            path = self.paths[key]
-            if state["outputs"][key]["identity"] is None:
-                path.unlink(missing_ok=True)
-            else:
-                _replace_from(self.previous / path.name, path)
-        if any(
-            not _matches(path, state["outputs"][key]["identity"])
-            for key, path in self.paths.items()
-        ):
-            raise ValueError("Restored files differ from recovery journal")
-        if self.registry_path.read_bytes() != snapshot.read_bytes():
-            _replace_from(snapshot, self.registry_path)
-        if self.registry_path.read_bytes() != snapshot.read_bytes():
-            raise ValueError("Prior registry could not be restored")
-        self.journal.unlink()
+    def _rollback(self):
+        transaction_log.recover(
+            self.journal, self.root, self.registry_path, destinations=self.paths.values()
+        )
 
 
 def recover_publication(number, *, authorized, root, registry_path, raw_registry_path):
-    """Roll back a prepared Phase 7 publication after explicit operator approval."""
+    """Reconcile the authenticated journal after explicit operator approval."""
     if authorized is not True:
         raise PermissionError("Explicit Phase 7 recovery authorization is required")
     from pancancer_epigenetics import (
@@ -356,8 +327,9 @@ def recover_publication(number, *, authorized, root, registry_path, raw_registry
         transaction = Publication(
             root, number, registry_path, raw_registry_path, locations
         )
-        state = json.loads(transaction.journal.read_bytes())
-        if state["schema_version"] != 1 or state["outputs"].keys() != locations.keys():
-            raise ValueError("Unexpected Phase 7 recovery journal")
-        transaction._rollback(state, list(transaction.paths))
-        rmtree(transaction.directory)
+        if not transaction.directory.exists():
+            return
+        if not transaction.journal.exists():
+            raise ValueError("Unjournaled publication directory requires reconciliation")
+        transaction._rollback()
+        transaction.cleanup()

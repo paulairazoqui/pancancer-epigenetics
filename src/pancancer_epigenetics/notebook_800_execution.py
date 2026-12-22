@@ -28,6 +28,10 @@ IMPLEMENTATION = (
     NOTEBOOK,
     SCRIPT,
     CONTRACT,
+    "config/r_locations.json",
+    "scripts/r/runtime_identity.R",
+    "src/pancancer_epigenetics/r_launcher.py",
+    "src/pancancer_epigenetics/phase4_handoff.py",
     "src/pancancer_epigenetics/notebook_800_inputs.py",
     "src/pancancer_epigenetics/notebook_800_execution.py",
     "src/pancancer_epigenetics/notebook_113.py",
@@ -386,6 +390,9 @@ def load_normalized(run, prepared_pin, prepared, frozen, sample_ids):
         or n_genes - frozen_kept > broad - kept
     ):
         raise ValueError("Invalid normalization filtering diagnostics")
+    from pancancer_epigenetics.runtime_identity import active_r
+
+    active_r("800", manifest["runtime"], manifest["software"])
     session = checked_member(directory, manifest, "session.txt").decode("utf-8")
     if (
         set(manifest["software"]) != {"R", "edgeR", "rhdf5", "jsonlite", "digest"}

@@ -40,8 +40,8 @@ LINCS_NAMES = (
 LINCS_IDS = tuple(upstream.LINCS_PREFIX + name for name in LINCS_NAMES)
 QUERY_COLUMNS = (
     "program_id gene_id gene_symbol feature_space gctx_gene_index frozen_weight "
-    "source_cell_line_program phase4_orientation_multiplier phase3_lineage_adjusted_rho "
-    "phase3_robustness_category resistance_like_orientation_multiplier "
+    "source_cell_line_program phase4_orientation_multiplier "
+    "phase3_robustness_category "
     "primary_bing_member landmark_sensitivity_member query_gene_order cmap_style_arm "
     "cmap_style_member"
 ).split()
@@ -121,6 +121,7 @@ def verify_benchmark(spec, report, ids, counts):
         and report["planned_cases"] == benchmark["cases"] == cases
         and all(engineering.get(key) == value for key, value in envelope.items())
         and envelope["resource_limits"] == upstream.BENCHMARK_RESOURCE_LIMITS
+        and envelope["absolute"] == spec["contract"]["absolute"]
         and envelope["namespace"] == upstream.RNG_NAMESPACES["outcome_blind_benchmark"],
         "Benchmark workload or resource envelope disagrees with execution specification",
     )
@@ -481,17 +482,11 @@ def verify_representation(query, strata, landmark, bing, spec):
                 f"Invalid {norm} for {key}",
             )
         evidence = program["robustness_evidence"]
-        rho = program["phase3_lineage_adjusted_rho"]
         phase4 = program["phase4_orientation_multiplier"]
         require(
-            np.isfinite(rho)
-            and rho != 0
-            and phase4 in (-1, 1)
-            and evidence["lineage_adjusted_rho"] == rho
+            phase4 in (-1, 1)
             and evidence["program_id"] == program["source_cell_line_program"]
             and evidence["robustness_category"] == program["phase3_robustness_category"]
-            and program["resistance_like_orientation_multiplier"]
-            == np.sign(phase4 * rho)
             and landmarks["tumor_rna_axis"].eq(program["tumor_rna_axis"]).all()
             and landmarks["cell_line_program"]
             .eq(program["source_cell_line_program"])
@@ -501,10 +496,8 @@ def verify_representation(query, strata, landmark, bing, spec):
                 rows[field].eq(program[field]).all()
                 for field in (
                     "source_cell_line_program",
-                    "phase3_lineage_adjusted_rho",
                     "phase4_orientation_multiplier",
                     "phase3_robustness_category",
-                    "resistance_like_orientation_multiplier",
                 )
             ),
             f"Inconsistent program evidence: {key}",
@@ -569,7 +562,6 @@ def load_handoff(root, registry_path, raw_registry_path):
                     ),
                     "cmap_style_arm": "string",
                     "frozen_weight": "float64",
-                    "phase3_lineage_adjusted_rho": "float64",
                 },
             )
         elif key == upstream.STRATA_ID:
@@ -621,6 +613,7 @@ def load_handoff(root, registry_path, raw_registry_path):
     require(
         contract
         == {
+            "absolute": upstream.absolute_identity(root),
             "path": upstream.CONTRACT_PATH,
             "sha256": calculate_sha256(root / upstream.CONTRACT_PATH),
             "prospective_amendment": upstream.AMENDMENT,
@@ -635,6 +628,7 @@ def load_handoff(root, registry_path, raw_registry_path):
         ),
         "Registered upstream identities differ from Notebook 700",
     )
+    upstream.require_identities(linked, root)
     producer = spec["executables"]
     producer_code = json.loads((root / upstream.NOTEBOOK_PATH).read_bytes())
     require(
@@ -694,10 +688,10 @@ def load_handoff(root, registry_path, raw_registry_path):
         == {
             "exceedance_target_h": upstream.SEQUENTIAL_EXCEEDANCE_TARGET,
             "final_bmax": spec["multiplicity"]["final_bmax"],
-            "extremeness": "null_score <= observed_score",
+            "extremeness": "abs(null_score) >= abs(observed_score)",
             "twentieth_exceedance_at_L": "h / L, including L == Bmax",
             "terminal_with_fewer_than_h_exceedances": "(g + 1) / (Bmax + 1)",
-            "multiplicity_input_for_non_inverse_or_not_evaluable": 1,
+            "multiplicity_input_for_not_evaluable": 1,
         }
         and spec["rng"]
         == {
@@ -840,9 +834,16 @@ def verify_cache(path, cache_identity, shape, dtype):
 def write_state(path, checkpoint_id, boundary, arrays):
     record = {
         "identity": checkpoint_id,
+        "statistic": upstream.ABSOLUTE_SPEC,
         "boundary": boundary,
         "arrays": {key: array_identity(value) for key, value in arrays.items()},
     }
+    def verify_staged(staged):
+        read_state(staged, checkpoint_id, set(arrays))
+        if path.name in ("primary.npz","competitive.npz"):
+            from .fresh_lifecycle import checkpoint
+            checkpoint(path,checkpoint_id,boundary,staged)
+
     atomic_write(
         path,
         lambda handle: np.savez(
@@ -850,8 +851,11 @@ def write_state(path, checkpoint_id, boundary, arrays):
             record=np.frombuffer(upstream.canonical_json(record), dtype=np.uint8),
             **arrays,
         ),
-        lambda staged: read_state(staged, checkpoint_id, set(arrays)),
+        verify_staged,
     )
+    if path.name in ("primary.npz","competitive.npz"):
+        from .fresh_lifecycle import checkpoint
+        checkpoint(path, checkpoint_id, boundary)
 
 
 def read_state(path, checkpoint_id, keys):
@@ -864,7 +868,8 @@ def read_state(path, checkpoint_id, keys):
         )
         record = json.loads(checkpoint["record"].tobytes())
         require(
-            record["identity"] == checkpoint_id and type(record["boundary"]) is int,
+            record.get("statistic") == upstream.ABSOLUTE_SPEC
+            and record["identity"] == checkpoint_id and type(record["boundary"]) is int,
             "Incompatible checkpoint identity or boundary",
         )
         arrays = {key: checkpoint[key] for key in keys}
@@ -930,6 +935,8 @@ def decision_policy(root):
 def adjust_bh(p_values):
     """Preserve the reference notebook's float64 operation order."""
     p = np.asarray(p_values, dtype=np.float64)
+    if p.ndim != 1 or not len(p) or not ((p >= 0) & (p <= 1)).all():
+        raise ValueError("Expected a complete nonempty multiplicity family")
     order = np.argsort(p, kind="mergesort")
     ranked = p[order] * len(p) / np.arange(1, len(p) + 1, dtype=np.float64)
     adjusted = np.empty_like(p)
@@ -983,6 +990,8 @@ def primary_certificate(
         "policy": policy,
         "sampling_complete": not active.any(),
         "nominal_masks_agree": nominal_agreement,
+        "boundary": int(boundary),
+        "outward_guard": bool(complete) if nominal_agreement and active.any() else None,
         "decision_complete": complete,
         "unfinished": int(active.sum()),
         "guaranteed": int(guaranteed.sum()),
@@ -991,6 +1000,18 @@ def primary_certificate(
         "guaranteed_mask": array_identity(guaranteed),
         "possible_mask": array_identity(possible),
     }
+
+
+def descriptive_sign(values):
+    scores = np.asarray(values, dtype=np.float64)
+    return np.select(
+        [scores < 0, scores > 0, scores == 0],
+        ["NEGATIVE", "POSITIVE", "ZERO"], default="UNAVAILABLE",
+    )
+
+
+def absolute_hits(reference, observed):
+    return np.abs(reference) >= np.abs(observed)
 
 
 def run_primary(
@@ -1012,10 +1033,13 @@ def run_primary(
         "Unknown decision policy",
     )
 
-    def certified():
+    require(observed.shape == eligible.shape and np.isfinite(observed[eligible]).all(),
+            "Invalid observed scores on eligible family")
+
+    def certified(resume=False):
         return (
             decision_policy == BY_DECISION_CERTIFIED_V1
-            and (boundary % interval == 0 or not arrays["active"].any())
+            and (resume or boundary % interval == 0 or not arrays["active"].any())
             and primary_certificate(boundary, arrays, eligible, h, bmax)[
                 "decision_complete"
             ]
@@ -1035,7 +1059,9 @@ def run_primary(
         }
     validate_primary_state(boundary, arrays, eligible, h, bmax)
     g, length, active, stop = (arrays[key] for key in ("g", "L", "active", "stop"))
-    if resumed and certified():
+    zero = eligible & (observed == 0)
+    require(np.array_equal(g[zero], length[zero]), "Incompatible zero-score counters")
+    if resumed and certified(resume=True):
         return boundary, arrays
     end = bmax if interrupt_after is None else min(bmax, interrupt_after)
     while active.any() and boundary < end:
@@ -1051,7 +1077,7 @@ def run_primary(
                 np.isfinite(null[active]).all(),
                 "Primary null lost an active hypothesis",
             )
-            g[active] += (null[active] <= observed[active]).astype(np.int32)
+            g[active] += absolute_hits(null[active], observed[active]).astype(np.int32)
             length[active] = index
             hit = active & (g == h)
             stop[hit] = 1

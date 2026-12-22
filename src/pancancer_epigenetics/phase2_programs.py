@@ -552,7 +552,8 @@ def validate_discovery_tables(
     ordered_keys(catalog, PAIR_COLUMNS[1:], "component pair")
     indexed = catalog.set_index("candidate_pair")
     statuses = indexed.sex_sensitivity_status
-    if not statuses.isin([RETAINED, EXCLUDED]).all() or not statuses.eq(RETAINED).any():
+    if not (statuses.isin(["RETAINED","RETAINED_WITH_CAUTION","INDETERMINATE","SEX_SENSITIVE_SECONDARY"]).all()
+            or (statuses.isin([RETAINED,EXCLUDED]).all() and statuses.eq(RETAINED).any())):
         raise ValueError("Invalid or empty approved retained candidate universe.")
     for component, scores, loadings, prefix in (
         ("rna_component", rna_scores, rna_loadings, "RNA_IC"),
@@ -585,7 +586,7 @@ def validate_discovery_tables(
     ):
         ordered_keys(table, ["candidate_pair", "project_id"], "candidate/project")
         if (
-            set(table.candidate_pair) != set(indexed.index)
+            (set(table.candidate_pair) != set(indexed.index) if expected_projects_for_table else len(table)>0)
             or not expected_projects_for_table.issubset(samples.project_id)
             or not all(
                 observed == expected_projects_for_table
@@ -603,13 +604,13 @@ def validate_discovery_tables(
             indexed.loc[table.candidate_pair, columns]
             .reset_index(drop=True)
             .fillna(""),
-            obj="Candidate/project identities",
+            check_dtype=bool(len(table)), obj="Candidate/project identities",
         )
     for table, columns in (
         (projects, ["project_correlation"]),
         (sex, ["matched_baseline_correlation", "sex_adjusted_correlation"]),
     ):
-        values = table[columns].to_numpy()
+        values = table[columns].to_numpy(dtype=float)
         if (
             np.isinf(values).any()
             or (np.abs(values[np.isfinite(values)]) > 1 + 1e-12).any()
@@ -653,7 +654,7 @@ def candidate_identities(summary, tables):
         }
         for row in summary[PAIR_COLUMNS].itertuples(index=False)
     ]
-    ordered_keys(pd.DataFrame(rows), ["pair_sha256"], "oriented candidate identity")
+    ordered_keys(pd.DataFrame(rows, columns=[*PAIR_COLUMNS,"pair_sha256"]), ["pair_sha256"], "oriented candidate identity")
     return rows
 
 
@@ -727,6 +728,9 @@ def apply_sex_decision(summary, packet):
 
 
 def validate_published_decision(receipt, catalog, tables):
+    if receipt["decision"].get("schema_version")==2:
+        from .method205 import verify
+        return verify(receipt,catalog,tables)
     candidates = pd.DataFrame(receipt["candidates"])
     dispositions = receipt["decision"]["dispositions"]
     ordered_keys(candidates, ["candidate_pair"], "review candidate")
@@ -784,6 +788,12 @@ def validate_robustness_tables(
             if "fraction" in column or "consistency" in column:
                 if not numeric[column].dropna().between(0, 1).all():
                     raise ValueError(f"Robustness fraction outside [0, 1]: {column}")
+    if not expected:
+        for table, template in zip((evidence,decomposition,*(diagnostics[k] for k in
+                ("lopo","bootstrap","confounder","purity","plate"))),empty_robustness(),strict=True):
+            if list(table)!=list(template) or len(table):
+                raise ValueError("Noncanonical empty robustness")
+        return
     pd.testing.assert_series_equal(
         diagnostics["purity"].set_index("candidate_pair").matched_projects.sort_index(),
         purity_support.sort_index(),
@@ -862,3 +872,17 @@ def validate_robustness_tables(
         )
     if (evidence.bootstrap_ci_lower > evidence.bootstrap_ci_upper).any():
         raise ValueError("Inverted bootstrap confidence interval.")
+
+
+def empty_robustness():
+    keys = PAIR_COLUMNS
+    decomp = ["rna_seed_median","rna_subsample_median","methylation_seed_median","methylation_subsample_median"]
+    evidence = ["median_project_correlation","direction_consistency","minimum_nmf_concordance",
+                "lopo_absolute_shift","lopo_direction_preserved_all","bootstrap_ci_lower","bootstrap_ci_upper",
+                "bootstrap_direction_preservation_fraction","confounder_maximum_absolute_shift",
+                "confounder_direction_preserved_all","plate_median_absolute_shift","plate_project_direction_preservation_fraction"]
+    return tuple(pd.DataFrame(columns=keys+cols) for cols in (
+        decomp+evidence,decomp,["absolute_shift","direction_preserved_all"],
+        ["bootstrap_ci_lower","bootstrap_ci_upper","direction_preservation_fraction"],
+        ["maximum_absolute_shift","direction_preserved_all"],["matched_projects"],
+        ["plate_median_absolute_shift","project_direction_preservation_fraction"]))

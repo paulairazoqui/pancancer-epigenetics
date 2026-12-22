@@ -1,0 +1,659 @@
+{
+  "depmap": {
+    "source_database": "DepMap",
+    "release": "Public 24Q4",
+    "download_page_url": "https://depmap.org/portal/download/",
+    "provenance_mode": "file_managed",
+    "canonical_dir": "data/raw/depmap",
+    "files": {
+      "Model.csv": {
+        "role": "model_metadata",
+        "status": "acquired_and_used",
+        "file_url": "https://depmap.org/portal/data_page/?tab=allData&releasename=DepMap%20Public%2024Q4&filename=Model.csv",
+        "size_bytes": 645696,
+        "sha256": "b7a0c1385e6cef30132b56aff61f1261d11e3f490490b355c430d32ee0dbdcfa"
+      },
+      "OmicsExpressionProteinCodingGenesTPMLogp1.csv": {
+        "role": "transcriptomic_expression_matrix",
+        "status": "acquired_and_used",
+        "file_url": "https://depmap.org/portal/data_page/?tab=allData&releasename=DepMap%20Public%2024Q4&filename=OmicsExpressionProteinCodingGenesTPMLogp1.csv",
+        "size_bytes": 506628654,
+        "sha256": "2a71dc94110efcc0221eae821bb93a9f03b54bea16f005818911a09d33383d56"
+      },
+      "OmicsDefaultModelProfiles.csv": {
+        "role": "default_model_profiles",
+        "status": "acquired_not_used",
+        "file_url": "https://depmap.org/portal/data_page/?tab=allData&releasename=DepMap%20Public%2024Q4&filename=OmicsDefaultModelProfiles.csv",
+        "size_bytes": 90080,
+        "sha256": "096a96c39d88374cb7c37058816e6cde29d6617b820b8a14d33ae9dd821c6dc5"
+      },
+      "OmicsProfiles.csv": {
+        "role": "omics_profile_metadata",
+        "status": "acquired_and_used",
+        "file_url": "https://depmap.org/portal/data_page/?tab=allData&releasename=DepMap%20Public%2024Q4&filename=OmicsProfiles.csv",
+        "size_bytes": 254733,
+        "sha256": "0bb19ee57935d4b213d378a4db9caacaa1db7318a63ae81485d84f91c20a3bf2"
+      },
+      "OmicsSomaticMutations.csv": {
+        "role": "somatic_mutation_metadata",
+        "status": "acquired_and_used",
+        "file_url": "https://depmap.org/portal/data_page/?tab=allData&releasename=DepMap%20Public%2024Q4&filename=OmicsSomaticMutations.csv",
+        "size_bytes": 338945382,
+        "sha256": "92e86ab6a8457ef99908daf2a2c82d9529320e23cd6c6b7adc128adc1e0f41c8"
+      },
+      "CRISPRGeneEffect.csv": {
+        "role": "crispr_gene_effect_matrix",
+        "status": "acquired_and_used",
+        "file_url": "https://depmap.org/portal/data_page/?tab=allData&releasename=DepMap%20Public%2024Q4&filename=CRISPRGeneEffect.csv",
+        "size_bytes": 428678699,
+        "sha256": "3d8f3ec6dbf2db7ff834b79b508622ec0b226f3518003fe96ecf5a4fcf167e3b"
+      }
+    }
+  },
+  "depmap_rnai_demeter2": {
+    "source_database": "DepMap",
+    "provider": "Broad Institute / DEMETER2",
+    "release": "DEMETER2 v5 (combined Achilles + DRIVE + Marcotte)",
+    "download_page_url": "https://depmap.org/portal/download/",
+    "retrieval_method": "Historical DEMETER2 RNAi resource acquired for notebook 107",
+    "provenance_mode": "file_managed",
+    "status": "acquired_and_used",
+    "canonical_dir": "data/raw/depmap",
+    "files": {
+      "D2_combined_gene_dep_scores.csv": {
+        "role": "rnai_dependency_matrix",
+        "status": "acquired_and_used",
+        "size_bytes": 160616970,
+        "sha256": "6bfe7b24ef191debccd502b7dfe61c4b0763caba3e02c6c14e521c8226bb98a7"
+      },
+      "D2_combined_CL_data.csv": {
+        "role": "rnai_cell_line_model_parameters",
+        "status": "supporting",
+        "size_bytes": 68023,
+        "sha256": "d515cbc05de2a3dc6cbdf352d44a97bb7618fc1ffb63e496aa02733f9eb6d32e"
+      },
+      "sample_info.csv": {
+        "role": "rnai_sample_metadata",
+        "status": "supporting",
+        "size_bytes": 76352,
+        "sha256": "8dcbd6da1e4858e7fa5b3910e8cf3feb1045a0c31a2e5d252eb3f2afe86dd036"
+      },
+      "README.txt": {
+        "role": "resource_readme",
+        "status": "supporting",
+        "size_bytes": 9476,
+        "sha256": "d0f6a52e68faedfa4190333317af5e82928ddce41a8df683a84c316375e87ca2"
+      }
+    }
+  },
+  "gdsc": {
+    "source_database": "Genomics of Drug Sensitivity in Cancer (GDSC)",
+    "provider": "Cell Model Passports",
+    "release": "GDSC2",
+    "download_page_url": "https://cellmodelpassports.sanger.ac.uk/downloads",
+    "provenance_mode": "file_managed",
+    "canonical_dir": "data/raw/gdsc",
+    "files": {
+      "GDSC2_fitted_dose_response_27Oct23.xlsx": {
+        "role": "pharmacogenomic_response_matrix",
+        "status": "acquired_and_used",
+        "file_url": "https://cmp.cog.sanger.ac.uk/download/GDSC2_fitted_dose_response_27Oct23.xlsx",
+        "size_bytes": 22112537,
+        "sha256": "0e99120a14a003dcbd3c27c020f1cfd35e38ee091067a2406f66c0d4dbc1c899"
+      }
+    }
+  },
+  "ctrp": {
+    "source_database": "Cancer Therapeutics Response Portal (CTRP)",
+    "provider": "NCI CTD² / Broad Institute",
+    "release": "CTRPv2.0 2015 ExpandedDataset",
+    "provenance_mode": "file_managed",
+    "canonical_dir": "data/raw/ctrp",
+    "files": {
+      "CTRPv2.0_2015_ctd2_ExpandedDataset.zip": {
+        "role": "primary_pharmacogenomic_archive",
+        "status": "acquired_and_used",
+        "size_bytes": 342737645,
+        "sha256": "8f62b3b5ed70cfd367cf52ce0a99884dd0a674d1a8c301474b707648689bdee3"
+      },
+      "PSet_CTRPv2.rds": {
+        "role": "secondary_harmonized_pharmacoset",
+        "status": "acquired_not_used",
+        "source_database": "PharmacoGx / ORCESTRA",
+        "doi": "10.5281/zenodo.7826870",
+        "size_bytes": 40707609,
+        "sha256": "95c74304c08912f69d5e35e2863c1fe248cd0cbd21ade282a5e4e45200ee442e"
+      }
+    },
+    "download_page_url": "https://ctd2-data.nci.nih.gov/Public/Broad/CTRPv2.0_2015_ctd2_ExpandedDataset/"
+  },
+  "prism": {
+    "source_database": "DepMap PRISM Repurposing",
+    "provider": "Broad Institute / DepMap",
+    "release": "PRISM Repurposing 19Q4 Secondary Screen",
+    "provenance_mode": "file_managed",
+    "canonical_dir": "data/raw/prism",
+    "files": {
+      "secondary-screen-readme.txt": {
+        "role": "resource_readme",
+        "status": "supporting",
+        "size_bytes": 7647,
+        "sha256": "ed453e2bbaecff26cf923d8a69290f2c18fd7488d5a7d6903821980e6d49c99d"
+      },
+      "secondary-screen-cell-line-info.csv": {
+        "role": "cell_line_metadata",
+        "status": "acquired_and_used",
+        "size_bytes": 40979,
+        "sha256": "b93436b5f4bcf5fd14589697be4ca8f99ffd99d639223080380bc514c3718d27"
+      },
+      "secondary-screen-dose-response-curve-parameters.csv": {
+        "role": "dose_response_curve_parameters",
+        "status": "acquired_and_used",
+        "size_bytes": 264340589,
+        "sha256": "88d1013506e0cd6f191a51c5f3fdd3fb2be54f8afb4e19a5d1f8538e81fbfec8"
+      },
+      "secondary-screen-replicate-collapsed-treatment-info.csv": {
+        "role": "replicate_collapsed_treatment_metadata",
+        "status": "acquired_and_used",
+        "size_bytes": 3788355,
+        "sha256": "9d0d1fb4faa87a63cd84965ec5e2b55a9df5680520a41b029abb679cfd4384f7"
+      },
+      "secondary-screen-replicate-collapsed-logfold-change.csv": {
+        "role": "replicate_collapsed_logfold_change",
+        "status": "supporting",
+        "size_bytes": 91620551,
+        "sha256": "a358beb9efbc96b3d777cbb0212e4cd724080f17970d241627ccd17855d21939"
+      }
+    },
+    "download_page_url": "https://depmap.org/portal/data_page/?release=PRISM+Repurposing+19Q4&tab=allData"
+  },
+  "tcga": {
+    "source_database": "Genomic Data Commons (GDC)",
+    "provider": "National Cancer Institute",
+    "download_page_url": "https://portal.gdc.cancer.gov/repository",
+    "retrieval_method": "GDC Data Portal query-derived cohort export",
+    "cohorts": {
+      "rnaseq_star_counts": {
+        "provenance_mode": "manifest_managed",
+        "status": "acquired_and_used",
+        "audit_exclusion_reason": "TCGA GDC RNA-seq STAR-Counts payload identity is governed by the frozen GDC manifest, sample sheet, metadata export, cohort freeze, and provider file checksums; individual payload SHA256 is not duplicated here.",
+        "release": "GDC Data Portal query export, 2026-06-12",
+        "canonical_dir": "config/manifests/tcga_rna",
+        "filters": {
+          "program": "TCGA",
+          "data_category": "Transcriptome Profiling",
+          "data_type": "Gene Expression Quantification",
+          "experimental_strategy": "RNA-Seq",
+          "workflow_type": "STAR - Counts",
+          "access": "Open",
+          "tissue_type": "Tumor",
+          "tumor_descriptor": "Primary"
+        },
+        "files": {
+          "gdc_manifest_tcga_primary_tumor_rnaseq_star_counts.txt": {
+            "role": "manifest",
+            "file_url": "GDC Data Portal manifest generated from query filters",
+            "description": "Frozen file-level manifest for TCGA primary tumor RNA-seq STAR Counts cohort"
+          },
+          "gdc_sample_sheet_tcga_primary_tumor_rnaseq_star_counts.tsv": {
+            "role": "sample_sheet",
+            "file_url": "GDC Data Portal sample sheet generated from query filters",
+            "description": "GDC sample sheet for the frozen TCGA primary tumor RNA-seq STAR Counts cohort"
+          },
+          "gdc_metadata_tcga_primary_tumor_rnaseq_star_counts.json": {
+            "role": "metadata_json",
+            "file_url": "GDC Data Portal metadata export generated from query filters",
+            "description": "Full GDC metadata JSON for the frozen TCGA primary tumor RNA-seq STAR Counts cohort"
+          }
+        }
+      },
+      "methylation_array_sesame_beta_values": {
+        "provenance_mode": "manifest_managed",
+        "status": "acquired_and_used",
+        "audit_exclusion_reason": "TCGA GDC methylation payload identity is governed by the frozen GDC manifest, sample sheet, metadata export, cohort freeze, and provider file checksums; individual payload SHA256 is not duplicated here.",
+        "release": "GDC Data Portal query export, 2026-07-17",
+        "canonical_dir": "config/manifests/tcga_methylation",
+        "filters": {
+          "program": "TCGA",
+          "access": "Open",
+          "tumor_descriptor": "Primary",
+          "data_category": "DNA Methylation",
+          "experimental_strategy": "Methylation Array",
+          "data_type": "Methylation Beta Value",
+          "workflow_type": "SeSAMe Methylation Beta Estimation"
+        },
+        "files": {
+          "gdc_manifest_tcga_primary_tumor_methylation_array_sesame_beta_values.txt": {
+            "role": "manifest",
+            "file_url": "GDC Data Portal manifest generated from query filters",
+            "description": "Frozen file-level manifest for TCGA primary tumor methylation array SeSAMe beta values cohort"
+          },
+          "gdc_sample_sheet_tcga_primary_tumor_methylation_array_sesame_beta_values.tsv": {
+            "role": "sample_sheet",
+            "file_url": "GDC Data Portal sample sheet generated from query filters",
+            "description": "GDC sample sheet for the frozen TCGA primary tumor methylation array SeSAMe beta values cohort"
+          },
+          "gdc_metadata_tcga_primary_tumor_methylation_array_sesame_beta_values.json": {
+            "role": "metadata_json",
+            "file_url": "GDC Data Portal metadata export generated from query filters",
+            "description": "Full GDC metadata JSON for the frozen TCGA primary tumor methylation array SeSAMe beta values cohort"
+          }
+        }
+      },
+      "somatic_mutation_wxs_masked_maf": {
+        "provenance_mode": "manifest_managed",
+        "status": "acquired_and_used",
+        "audit_exclusion_reason": "TCGA GDC somatic mutation payload identity is governed by the frozen GDC source exports, the exact-sample operational manifest, provider file size and MD5 checksums, and notebook 108 download validation; individual payload SHA256 is not duplicated here.",
+        "release": "GDC Data Release 46.0 - 2026-08-10",
+        "canonical_dir": "config/manifests/tcga_mutation",
+        "filters": {
+          "program": "TCGA",
+          "tissue_type": "Tumor",
+          "tumor_descriptor": "Primary",
+          "data_category": "Simple Nucleotide Variation",
+          "data_type": "Masked Somatic Mutation",
+          "experimental_strategy": "WXS",
+          "workflow_type": "Aliquot Ensemble Somatic Variant Merging and Masking",
+          "access": "Open",
+          "data_format": "MAF"
+        },
+        "files": {
+          "gdc_cohort_tcga_primary_tumor_wxs_masked_somatic_mutation.tsv": {
+            "role": "cohort_export",
+            "file_url": "GDC Data Portal cohort export generated from query filters",
+            "description": "GDC cohort export for the source TCGA primary-tumor WXS masked somatic mutation query"
+          },
+          "gdc_manifest_tcga_primary_tumor_wxs_masked_somatic_mutation.txt": {
+            "role": "source_manifest",
+            "file_url": "GDC Data Portal manifest generated from query filters",
+            "description": "Source file-level manifest for the audited TCGA primary-tumor WXS masked somatic mutation resource"
+          },
+          "gdc_sample_sheet_tcga_primary_tumor_wxs_masked_somatic_mutation.tsv": {
+            "role": "sample_sheet",
+            "file_url": "GDC Data Portal sample sheet generated from query filters",
+            "description": "GDC sample sheet for the audited TCGA primary-tumor WXS masked somatic mutation resource"
+          },
+          "gdc_metadata_tcga_primary_tumor_wxs_masked_somatic_mutation.json": {
+            "role": "metadata_json",
+            "file_url": "GDC Data Portal metadata export generated from query filters",
+            "description": "Full GDC metadata JSON for the audited TCGA primary-tumor WXS masked somatic mutation resource"
+          },
+          "gdc_manifest_tcga_frozen_multiomic_exact_sample_wxs_masked_somatic_mutation.txt": {
+            "role": "frozen_primary_download_manifest",
+            "file_url": "Derived deterministically in notebook 108 from the source GDC manifest and frozen Phase 2 tumor cohort",
+            "description": "Operational manifest retaining only exact frozen tumor-sample matches for the primary mutation handoff"
+          }
+        }
+      }
+    },
+    "external_resources": {
+      "estimate": {
+        "provenance_mode": "file_managed",
+        "source_database": "Nature Communications supplementary data",
+        "provider": "Springer Nature",
+        "publication_title": "Inferring tumour purity and stromal and immune cell admixture from expression data",
+        "publication_year": 2013,
+        "doi": "10.1038/ncomms3612",
+        "download_page_url": "https://www.nature.com/articles/ncomms3612",
+        "retrieval_method": "Manual download from the publication supplementary-information section",
+        "canonical_dir": "data/raw/tcga/confounders",
+        "files": {
+          "41467_2013_BFncomms3612_MOESM488_ESM.xlsx": {
+            "supplement": "Supplementary Data 1",
+            "role": "supporting_signature_definition",
+            "status": "acquired_not_used",
+            "file_url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fncomms3612/MediaObjects/41467_2013_BFncomms3612_MOESM488_ESM.xlsx",
+            "description": "Gene lists defining the stromal and immune ESTIMATE signatures; supporting resource rather than a sample-level covariate table",
+            "size_bytes": 172669,
+            "sha256": "7ee26fbdde2298181dec6463afad058bbe481174027c10517f0dea9c6466e551"
+          },
+          "41467_2013_BFncomms3612_MOESM489_ESM.xlsx": {
+            "supplement": "Supplementary Data 2",
+            "role": "candidate_sample_level_confounder_input",
+            "status": "acquired_and_used",
+            "file_url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fncomms3612/MediaObjects/41467_2013_BFncomms3612_MOESM489_ESM.xlsx",
+            "description": "Precomputed TCGA stromal, immune, ESTIMATE, and expression-derived tumor-purity scores across Affymetrix, Agilent, RNA-seq, and RNASeqV2 sheets",
+            "size_bytes": 564693,
+            "sha256": "4669fc79a5058cefebfbb4ebabea11e7180b9b4c264a9721655771d42a73aa68"
+          },
+          "41467_2013_BFncomms3612_MOESM490_ESM.xlsx": {
+            "supplement": "Supplementary Note 1",
+            "role": "provenance_only",
+            "status": "acquired_not_used",
+            "file_url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fncomms3612/MediaObjects/41467_2013_BFncomms3612_MOESM490_ESM.xlsx",
+            "description": "List of TCGA Research Network contributors; not an analytical input",
+            "size_bytes": 34629,
+            "sha256": "2486ba3f7d1e6735f9dbcb2c05dc6d4ba14747650e50f3a6a7f8bedc6652ca57"
+          }
+        }
+      },
+      "consensus_purity_estimate": {
+        "provenance_mode": "file_managed",
+        "source_database": "Nature Communications supplementary data",
+        "provider": "Springer Nature",
+        "publication_title": "Systematic pan-cancer analysis of tumour purity",
+        "publication_year": 2015,
+        "doi": "10.1038/ncomms9971",
+        "download_page_url": "https://www.nature.com/articles/ncomms9971",
+        "retrieval_method": "Manual download from the publication supplementary-information section",
+        "canonical_dir": "data/raw/tcga/confounders",
+        "files": {
+          "41467_2015_BFncomms9971_MOESM1236_ESM.xlsx": {
+            "supplement": "Supplementary Data 1",
+            "role": "candidate_primary_tumor_purity_input",
+            "status": "acquired_and_used",
+            "file_url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fncomms9971/MediaObjects/41467_2015_BFncomms9971_MOESM1236_ESM.xlsx",
+            "description": "Sample-level TCGA purity estimates from ESTIMATE, ABSOLUTE, LUMP, IHC, and the consensus purity estimate (CPE)",
+            "size_bytes": 466335,
+            "sha256": "e34c5a0febe3e1bb4a4599a90f29ad28f39535fd73dccbe2ee3b98b52d43ec96"
+          },
+          "41467_2015_BFncomms9971_MOESM1237_ESM.xlsx": {
+            "supplement": "Supplementary Data 2",
+            "role": "supporting_publication_result",
+            "status": "acquired_not_used",
+            "file_url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fncomms9971/MediaObjects/41467_2015_BFncomms9971_MOESM1237_ESM.xlsx",
+            "description": "Cancer-type clinical-feature associations with tumor-purity estimates; not a sample-level confounder input",
+            "size_bytes": 47778,
+            "sha256": "2ed498a67442bdd444210187435582a9d61ff9ca7d2214e904520e2a948ea166"
+          },
+          "41467_2015_BFncomms9971_MOESM1238_ESM.xlsx": {
+            "supplement": "Supplementary Data 3",
+            "role": "supporting_publication_result",
+            "status": "acquired_not_used",
+            "file_url": "https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fncomms9971/MediaObjects/41467_2015_BFncomms9971_MOESM1238_ESM.xlsx",
+            "description": "Gene-rank changes in differential-expression analyses after purity adjustment; not a sample-level confounder input",
+            "size_bytes": 329435,
+            "sha256": "68c536e258e50407984f067680e4078f30ba28b687dc2a65aad8eec47ed86bf0"
+          }
+        }
+      },
+      "panimmune_leukocyte_fraction": {
+        "provenance_mode": "file_managed",
+        "status": "acquired_and_used",
+        "source_database": "NCI Genomic Data Commons publication resources",
+        "provider": "National Cancer Institute",
+        "publication_title": "The Immune Landscape of Cancer",
+        "publication_year": 2018,
+        "doi": "10.1016/j.immuni.2018.03.023",
+        "download_page_url": "https://gdc.cancer.gov/about-data/publications/panimmune",
+        "retrieval_method": "Manual download from the GDC publication page",
+        "canonical_dir": "data/raw/tcga/confounders",
+        "files": {
+          "TCGA_all_leuk_estimate.masked.20170107.tsv": {
+            "role": "candidate_secondary_immune_infiltration_input",
+            "file_url": "https://api.gdc.cancer.gov/data/6f75c9d7-5134-4ed1-b8f3-72856c98a4e8",
+            "description": "Sample-level PanCanAtlas leukocyte-fraction estimates",
+            "size_bytes": 560473,
+            "sha256": "5a8268caedbf8dc98a75be0528d583238d7355761d9fc746e42002f223a982d9"
+          }
+        }
+      },
+      "panimmune_proliferation_gene_set": {
+        "provenance_mode": "file_managed",
+        "status": "supporting",
+        "source_database": "NCI Genomic Data Commons publication resources",
+        "provider": "National Cancer Institute",
+        "publication_title": "The Immune Landscape of Cancer",
+        "publication_year": 2018,
+        "doi": "10.1016/j.immuni.2018.03.023",
+        "download_page_url": "https://gdc.cancer.gov/about-data/publications/panimmune",
+        "retrieval_method": "Manual download from the GDC publication page",
+        "canonical_dir": "data/raw/tcga/confounders",
+        "files": {
+          "PanImmune_GeneSet_Definitions.xlsx": {
+            "role": "proliferation_signature_definition",
+            "description": "PanImmune gene-set definition used to identify the Module11 proliferation signature for confounder assessment",
+            "size_bytes": 98670,
+            "sha256": "8467634278ca461ec7d0512f9935c0b17faad844e3543bba70ebc9cc704dda1e"
+          }
+        }
+      },
+      "panimmune_proliferation_scores": {
+        "provenance_mode": "file_managed",
+        "status": "acquired_and_used",
+        "source_database": "NCI Genomic Data Commons publication resources",
+        "provider": "National Cancer Institute",
+        "publication_title": "The Immune Landscape of Cancer",
+        "publication_year": 2018,
+        "doi": "10.1016/j.immuni.2018.03.023",
+        "download_page_url": "https://gdc.cancer.gov/about-data/publications/panimmune",
+        "retrieval_method": "Manual download from the GDC publication page",
+        "canonical_dir": "data/raw/tcga/confounders",
+        "files": {
+          "Scores_160_Signatures.tsv": {
+            "role": "proliferation_confounder_input",
+            "description": "PanImmune precomputed signature scores used to extract the Module11 proliferation score for confounder assessment",
+            "size_bytes": 19545944,
+            "sha256": "1b1feea6be148c62f0f4646042efdb1724697986b3992ab929c5d16081f4f5d6"
+          }
+        }
+      },
+      "pancanatlas_absolute": {
+        "provenance_mode": "file_managed",
+        "status": "acquired_and_used",
+        "source_database": "NCI Genomic Data Commons PanCanAtlas resources",
+        "provider": "National Cancer Institute",
+        "download_page_url": "https://gdc.cancer.gov/about-data/publications/pancanatlas",
+        "retrieval_method": "Manual download from the GDC PanCanAtlas page",
+        "canonical_dir": "data/raw/tcga/confounders",
+        "files": {
+          "TCGA_mastercalls.abs_tables_JSedit.fixed.txt": {
+            "role": "candidate_secondary_purity_and_genomic_composition_input",
+            "file_url": "https://api.gdc.cancer.gov/data/4f277128-f793-4354-a13d-30cc7fe9f6b5",
+            "description": "Sample-level ABSOLUTE purity, ploidy, genome-doubling, cancer-DNA-fraction, and subclonal-genome-fraction estimates",
+            "size_bytes": 901812,
+            "sha256": "f430a975433d82e0098d7405619d4f12a0c765fcd97e7d63cc9b1de7f2d763cd"
+          }
+        }
+      },
+      "gdc_case_demographics": {
+        "provenance_mode": "file_managed",
+        "status": "acquired_and_used",
+        "source_database": "NCI Genomic Data Commons API",
+        "provider": "National Cancer Institute",
+        "endpoint_url": "https://api.gdc.cancer.gov/cases",
+        "data_release": "Data Release 45.0 - December 04, 2025",
+        "retrieval_method": "Programmatic query to the GDC cases endpoint for the frozen 9,965-case TCGA cohort",
+        "canonical_dir": "data/raw/tcga/confounders",
+        "query_scope": {
+          "entity": "cases",
+          "identifier": "submitter_id",
+          "requested_field": "demographic.sex_at_birth",
+          "requested_case_count": 9965
+        },
+        "files": {
+          "gdc_tcga_case_demographics_2026-08-06.json": {
+            "role": "case_level_demographic_confounder_input",
+            "retrieved_at_utc": "2026-08-06T12:20:09.023038+00:00",
+            "description": "GDC case-level demographic metadata retrieved for the frozen TCGA multiomic cohort, retaining sex_at_birth for downstream sex-chromosome confounding assessment",
+            "size_bytes": 8401748,
+            "sha256": "9063f2e39e4175736163e8ec3799287adb6376af4e221f4377f25f610219c44b"
+          }
+        }
+      },
+      "sesame_hm450_hg38_annotation": {
+        "provenance_mode": "file_managed",
+        "source_database": "Bioconductor",
+        "provider": "SeSAMe / sesameData",
+        "release": "Bioconductor 3.23",
+        "package": "sesameData",
+        "package_version": "1.30.0",
+        "platform": "HM450",
+        "genome_build": "hg38",
+        "status": "acquired_and_used",
+        "retrieval_date": "2026-09-08",
+        "canonical_dir": "data/raw/tcga/annotations/sesame_hm450_hg38",
+        "resources": {
+          "HM450.address": {
+            "ehid": "EH7317",
+            "version": "1.13.1",
+            "source_version": "2022-01-23"
+          },
+          "genomeInfo.hg38": {
+            "ehid": "EH8558",
+            "version": "1.21.1",
+            "source_version": "2024-01-11"
+          }
+        },
+        "derivation": {
+          "script": "scripts/phase4b/export_sesamedata_hm450_hg38_annotation.R",
+          "promoter_method": "GenomicRanges::promoters",
+          "promoter_upstream_bp": 1500,
+          "promoter_downstream_bp": 1500,
+          "overlap_strand_policy": "ignore.strand=TRUE",
+          "gene_annotation_scope": "protein_coding",
+          "cpg_identifier_rule": "^cg[0-9]{8}$"
+        },
+        "files": {
+          "sesame_hm450_hg38_cpg_annotation_coverage.csv": {
+            "role": "cpg_annotation_coverage",
+            "status": "acquired_and_used"
+          },
+          "sesame_hm450_hg38_cpg_gene_regulatory_annotation.csv": {
+            "role": "cpg_gene_regulatory_annotation",
+            "status": "acquired_and_used"
+          },
+          "sesame_hm450_hg38_annotation_metadata.csv": {
+            "role": "annotation_derivation_metadata",
+            "status": "acquired_and_used"
+          }
+        }
+      }
+    }
+  },
+  "lincs": {
+    "source_database": "Connectivity Map (CMap) / LINCS",
+    "provider": "Broad Institute",
+    "release": "Expanded CMap LINCS Resource 2020 Beta",
+    "provenance_mode": "file_managed",
+    "canonical_dir": "data/raw/lincs",
+    "files": {
+      "cellinfo_beta.txt": {
+        "role": "cell_line_metadata",
+        "status": "acquired_and_used",
+        "size_bytes": 37979,
+        "sha256": "d26a08f7f290f6a94bff593cdea4dcfc3fe17177e05593cd381cb65aebc63fc2"
+      },
+      "compoundinfo_beta.txt": {
+        "role": "compound_metadata",
+        "status": "acquired_and_used",
+        "size_bytes": 4631014,
+        "sha256": "a71fca6de41dcc46a5063858be7e04155f3c09832c8b3fb35814f03db8d9fdff"
+      },
+      "geneinfo_beta.txt": {
+        "role": "gene_metadata",
+        "status": "acquired_and_used",
+        "size_bytes": 1141389,
+        "sha256": "e739d06bad42ff9285c00b778e65d8999425062a3375cc7e7cdab0e7154490b5"
+      },
+      "instinfo_beta.txt": {
+        "role": "instance_metadata",
+        "status": "acquired_and_used",
+        "size_bytes": 674838120,
+        "sha256": "2676189e8ea4a4cfdafc6c7e1b9f1776f4459ebfe4f79f6a736c3f3a732d3249"
+      },
+      "level5_beta_trt_cp_n720216x12328.gctx": {
+        "role": "level5_compound_signatures",
+        "status": "acquired_and_used",
+        "size_bytes": 35518405386,
+        "sha256": "fbb04a94d8aa8a4fa6daf01f7d94dcd938fb9b7937730f81bfba3d8d0f1472a8"
+      },
+      "LINCS2020 Release Metadata Field Definitions.xlsx": {
+        "role": "metadata_field_definitions",
+        "status": "supporting",
+        "size_bytes": 40461,
+        "sha256": "15ab6e651de14334e632d90e140ba3060f157d94681e4e8b8c0f7db353e7115e"
+      },
+      "README.txt": {
+        "role": "resource_readme",
+        "status": "supporting",
+        "size_bytes": 2200,
+        "sha256": "d6e9bbb485950550999f0c882bf9a5640ccb3028896219a4c8bd1849649b41d1"
+      },
+      "siginfo_beta.txt": {
+        "role": "signature_metadata",
+        "status": "acquired_and_used",
+        "size_bytes": 465242319,
+        "sha256": "1a38d7ea2a804be79804af4a27aff9f2537af8f13d3c8af1fdc1fef780f40201"
+      }
+    },
+    "download_page_url": "https://clue.io/data/project/5fb7d248c1f885001161d6c8"
+  },
+  "cell_model_passports": {
+    "source_database": null,
+    "release": null,
+    "download_page_url": null,
+    "status": "planned",
+    "files": {}
+  },
+  "chembl": {
+    "source_database": null,
+    "release": null,
+    "download_page_url": null,
+    "status": "planned",
+    "files": {}
+  },
+  "drugbank": {
+    "source_database": null,
+    "release": null,
+    "download_page_url": null,
+    "status": "planned",
+    "files": {}
+  },
+  "epifactors": {
+    "source_database": "EpiFactors",
+    "release": "v2.1",
+    "release_date": "2024-09-10",
+    "download_page_url": "https://epifactors.autosome.org/description",
+    "retrieval_method": "Manual download from the EpiFactors v2.1 description/download page",
+    "retrieved_on": "2026-08-24",
+    "provenance_mode": "file_managed",
+    "status": "supporting",
+    "canonical_dir": "data/raw/epifactors",
+    "files": {
+      "EpiGenes_main.csv": {
+        "role": "protein_level_epigenetic_regulator_annotation",
+        "description": "EpiFactors v2.1 protein-level annotation table for curated epigenetic regulators",
+        "size_bytes": 378810,
+        "sha256": "4997647dccc97e067ff1a59408f7b3482746a1bdc00b7c37a32627899d2cbd63"
+      },
+      "EpiGenes_complexes.csv": {
+        "role": "epigenetic_protein_complex_annotation",
+        "description": "EpiFactors v2.1 protein-complex annotation table for curated epigenetic complexes",
+        "size_bytes": 40312,
+        "sha256": "d5c4d6fcfa018517a89c5cd96a70f4afe5e0d5dc74e0558f0d6f5eb397e6abb4"
+      }
+    }
+  },
+  "msigdb": {
+    "source_database": "Molecular Signatures Database (MSigDB)",
+    "provider": "UC San Diego and Broad Institute",
+    "release": "v2026.1.Hs",
+    "download_page_url": "https://www.gsea-msigdb.org/gsea/msigdb/collections.jsp",
+    "retrieval_method": "Manual download from the Human MSigDB collection download page",
+    "retrieved_on": "2026-08-24",
+    "provenance_mode": "file_managed",
+    "status": "supporting",
+    "canonical_dir": "data/raw/msigdb",
+    "files": {
+      "h.all.v2026.1.Hs.symbols.gmt": {
+        "role": "hallmark_gene_set_annotation",
+        "description": "Human MSigDB Hallmark collection in HGNC gene-symbol GMT format",
+        "size_bytes": 48686,
+        "sha256": "eecaf6dad908334ae885406ec72bdc0646d8917588ed7c219fac92fc5363f596"
+      },
+      "c2.cp.reactome.v2026.1.Hs.symbols.gmt": {
+        "role": "reactome_pathway_gene_set_annotation",
+        "description": "Human MSigDB Reactome canonical-pathway collection in HGNC gene-symbol GMT format",
+        "size_bytes": 898680,
+        "sha256": "5d61f289a2400cddfbb3a3353829fd2284a360bbe50f2093b566c4b7bea93341"
+      },
+      "c5.go.bp.v2026.1.Hs.symbols.gmt": {
+        "role": "go_biological_process_gene_set_annotation",
+        "description": "Human MSigDB Gene Ontology Biological Process collection in HGNC gene-symbol GMT format",
+        "size_bytes": 4872550,
+        "sha256": "9be09dd06d6652566eb52eed530d62e6dfecc4365c1e81afd6f0b7f2e86dd4f9"
+      }
+    }
+  }
+}
