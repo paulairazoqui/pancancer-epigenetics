@@ -287,6 +287,20 @@ def test_interactive_prompt_exit_keeps_gate(project, local_executor, monkeypatch
     assert states(reopened) == ["VALIDATED", "VALIDATED", "AWAITING_REVIEW"]
 
 
+def test_closure_time_utc_boundaries(monkeypatch):
+    start = "2026-12-23T11:48:13.621943+00:00"
+    end = "2026-12-23T11:48:13.653185+00:00"
+    monkeypatch.setattr(execution, "now", lambda: start)
+    execution._verify_closure_time(start, start)
+    monkeypatch.setattr(execution, "now", lambda: end)
+    execution._verify_closure_time(start, end)
+    for at in ("2026-12-23T11:48:13.621942+00:00", "2026-12-23T11:48:13.653186+00:00"):
+        with pytest.raises(ValueError, match="outside the attempt"):
+            execution._verify_closure_time(start, at)
+    with pytest.raises(ValueError, match="timezone-aware"):
+        execution._verify_closure_time(start, "2026-12-23T11:48:13.621943")
+
+
 def test_interactive_and_legacy_cli_json_and_lock(project, local_executor, monkeypatch, capsys):
     root, plan = project
     plan["notebooks"]["101"]["gates"] = ["rebuild"]

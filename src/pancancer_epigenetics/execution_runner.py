@@ -56,6 +56,16 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def _verify_closure_time(started, captured):
+    # Compare the same UTC microsecond representation used by recovery.
+    # A separate time() sample can fall just after the recorded start.
+    lower = runner_recovery.timestamp(started)
+    receipt = runner_recovery.timestamp(captured)
+    upper = runner_recovery.timestamp(now())
+    if not lower <= receipt <= upper:
+        raise ValueError("Closure receipt timestamp is outside the attempt.")
+
+
 def digest(value):
     return sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
@@ -1119,10 +1129,7 @@ class Runner:
         preparation_digest = digest(attempt["prepared"])
         if captured.get("prepared_sha256") != preparation_digest:
             raise ValueError("Closure receipt identifies a different preparation.")
-        if not (
-            attempt["started_unix"] <= runner_recovery.timestamp(captured["at"]) <= time()
-        ):
-            raise ValueError("Closure receipt timestamp is outside the attempt.")
+        _verify_closure_time(attempt["started"], captured["at"])
         self.verify_kernel(
             number, attempt, captured["kernel"], closure=True, approvals=approvals
         )
