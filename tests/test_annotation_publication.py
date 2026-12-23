@@ -111,6 +111,7 @@ def test_interruption_blocks_reader_and_reentry(tmp_path, monkeypatch, after):
 
 
 @pytest.mark.parametrize("stage", publication.LAYOUT)
+@pytest.mark.local_r
 def test_r_staging_protocol(tmp_path, stage):
     """Use the installed R helper with dummy data and no Hub or package inputs."""
     exe, env = r_launcher.resolve(stage)
@@ -141,6 +142,7 @@ record_annotation(list(stage=args[2], approval=args[3], sha256=args[4]), staged)
     assert set(files[0].parent.iterdir()) == set(files)
 
 
+@pytest.mark.local_r
 def test_launcher_with_disposable_approval(tmp_path, monkeypatch):
     """Exercise the real launcher and R receipt helper with synthetic Hub files."""
     import shutil

@@ -177,6 +177,10 @@ def test_file_backed_branch(tmp_path, local_executor, monkeypatch, change):
         patch.setattr(runner, "save", interrupt)
         with routes._lock_artifact_registry(lock), pytest.raises(KeyboardInterrupt):
             runner.run()
+            print("Unexpected return before interrupt", {
+                n: (row["state"], row.get("blocker"))
+                for n, row in runner.state["notebooks"].items()
+            })
     receipt, = runner.directory.glob("branch-*.json")
     stamp = receipt.stat().st_mtime_ns
     for _ in range(2):

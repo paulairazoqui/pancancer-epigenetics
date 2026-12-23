@@ -176,6 +176,7 @@ def test_cleanup_guard(tmp_path,monkeypatch):
 from test_phase2_program_reconstruction import workspace,r_environment
 
 @pytest.mark.parametrize("label",["RETAINED","RETAINED_WITH_CAUTION"])
+@pytest.mark.local_r
 def test_selection(workspace,r_environment,tmp_path,monkeypatch,label):
     from runtime_fixture import authorized_exchange
     from test_phase2_program_reconstruction import context,run_cells,release

@@ -506,7 +506,9 @@ def test_operator_requires_native_checks_and_current_receipt(project, local_exec
     assert "different execution attempt" in row["blocker"]
     receipt.write_bytes(original)
     runner.run()
-    assert states(runner) == ["VALIDATED"] * 3
+    assert states(runner) == ["VALIDATED"] * 3, {
+        n: row.get("blocker") for n, row in runner.state["notebooks"].items()
+    }
     assert len(execution.read_notebook(root / runner.paths["100"]).cells) == 1
 
 

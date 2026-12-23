@@ -859,6 +859,7 @@ def rscript():
 
 
 @pytest.mark.parametrize("flagged", [True, False])
+@pytest.mark.local_r
 def test_actual_r_and_full_notebook_synthetic_handoff(tmp_path, monkeypatch, flagged):
     from runtime_fixture import authorized_exchange
     from pancancer_epigenetics import r_launcher

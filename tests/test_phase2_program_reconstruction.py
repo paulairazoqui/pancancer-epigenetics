@@ -402,6 +402,7 @@ def test_filtered_count_and_normalization_validation(workspace, tmp_path):
         )
 
 
+@pytest.mark.local_r
 def test_sequential_reconstruction(workspace, r_environment, tmp_path, monkeypatch):
     from runtime_fixture import authorized_exchange
 
@@ -642,6 +643,7 @@ def test_known_m_values(tmp_path):
         )
 
 
+@pytest.mark.local_r
 def test_r_numerical_agreement_and_stale_exchange(
     workspace, r_environment, tmp_path, monkeypatch
 ):
@@ -766,6 +768,7 @@ def test_r_numerical_agreement_and_stale_exchange(
 
 
 @pytest.mark.parametrize("mode",["no_discovery","no_primary"])
+@pytest.mark.local_r
 def test_ab_empty(workspace,r_environment,tmp_path,monkeypatch,mode):
     from runtime_fixture import authorized_exchange
     from pancancer_epigenetics import method205 as a

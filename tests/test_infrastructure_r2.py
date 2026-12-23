@@ -166,6 +166,34 @@ def test_replace_race(monkeypatch, rollback, member):
             assert journal.exists()
 
 
+def test_r_route_selection_without_installations(tmp_path, monkeypatch):
+    """Check route selection without launching R or reading a user profile."""
+    root = tmp_path.resolve()
+    config = {}
+    for version in ("4.3.1", "4.6.1"):
+        home = root / "R" / version
+        library = root / "libraries" / version
+        (home / "bin").mkdir(parents=True)
+        (home / "bin" / "Rscript.exe").touch()
+        library.mkdir(parents=True)
+        config[version] = {"home": str(home), "library": str(library)}
+    config["hub"] = {key: str(root / key) for key in ("EH7317", "EH8558")}
+    target = root / r_launcher.LOCATIONS
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps(config), encoding="utf-8")
+    monkeypatch.setenv("R_LIBS_USER", "foreign")
+    monkeypatch.setenv("R_LIBS", "foreign")
+    for stage, version in {"205": "4.3.1", "205-hg19": "4.3.1",
+                           "800": "4.3.1", "451": "4.6.1"}.items():
+        exe, env = r_launcher.resolve(stage, root=root)
+        assert exe == Path(config[version]["home"]) / "bin" / "Rscript.exe"
+        assert env["R_LIBS_USER"] == config[version]["library"]
+        assert not env["R_LIBS"] and not env["R_LIBS_SITE"]
+        assert env["PANCANCER_R_STAGE"] == stage
+    assert os.environ["R_LIBS_USER"] == "foreign"
+
+
+@pytest.mark.local_r
 def test_r_independent_resolution(monkeypatch):
     monkeypatch.setenv("R_LIBS", "foreign")
     monkeypatch.setenv("R_LIBS_USER", "foreign")
