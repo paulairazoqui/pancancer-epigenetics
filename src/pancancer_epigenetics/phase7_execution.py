@@ -6,6 +6,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import os
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal, localcontext
 from fractions import Fraction
@@ -35,8 +36,23 @@ NOTEBOOK_PATH = (
     "notebooks/phase7_perturbational_hypotheses/"
     "700_program_signature_construction.ipynb"
 )
+PRIMARY_COVERAGE = (5, 4)
+ABSOLUTE_CONTRACT = "docs/contracts/ABSOLUTE_CONNECTIVITY.md"
+ABSOLUTE_SPEC = {
+    "version": "ABSOLUTE_CONNECTIVITY_V1",
+    "statistic": "abs(C_raw)",
+    "tail": "abs(null_score) >= abs(observed_score)",
+    "order": "signed float64 signature/condition/time/line/lineage/perturbagen then magnitude",
+    "biological_pole": "unresolved",
+}
+
+
+def absolute_identity(root):
+    return {**ABSOLUTE_SPEC, "contract_sha256": calculate_sha256(root / ABSOLUTE_CONTRACT)}
+
+
 CONTRACT_PATH = "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md"
-AMENDMENT = "Prospective reconstruction amendment for Notebook 700"
+AMENDMENT = "Notebook 700 execution specification"
 CATALOG_ID = "phase4.401.consensus_transcriptomic_program_catalog"
 WEIGHTS_ID = "phase4.401.consensus_transcriptomic_gene_weights"
 ROBUSTNESS_ID = "phase3.311.program_robustness_summary"
@@ -48,6 +64,7 @@ LINCS_FILES = {
     "landmark_gene_handoff": "landmark_consensus_gene_handoff.csv",
     "primary_signature_handoff": "primary_signature_handoff.parquet",
     "primary_perturbagen_coverage": "primary_perturbagen_coverage.csv",
+    "primary_compound_annotation": "primary_compound_annotation_handoff.csv",
 }
 INPUT_ARTIFACT_IDS = (CATALOG_ID, WEIGHTS_ID, ROBUSTNESS_ID) + tuple(
     LINCS_PREFIX + name for name in LINCS_FILES
@@ -103,6 +120,16 @@ RNG_NAMESPACES = {
 }
 PRIMARY_BY_Q = Decimal("0.05")
 SEQUENTIAL_EXCEEDANCE_TARGET = 20
+BENCHMARK_RESOURCE_LIMITS = {
+    "maximum_ram_gib": 12.0,
+    "maximum_temporary_storage_gib": 64.0,
+}
+
+
+def valid_elapsed_seconds(value):
+    return (type(value) is int or type(value) is float and math.isfinite(value)) and (
+        value >= 0
+    )
 
 
 def canonical_json(value):
@@ -507,3 +534,28 @@ def publish_handoff(
             validate_bundle(persisted)
             transaction.commit(identities, verify_inputs)
     return identities
+
+
+def empty_universe(root, records, rule):
+    """Verify the three current-run empty 110 tables before issuing a receipt."""
+    if (rule["pointer"] != ["pert_id"]
+            or rule["evidence"] != LINCS_PREFIX + "primary_perturbagen_coverage"):
+        raise ValueError("Invalid empty universe evidence")
+    for name, fields in {
+        "primary_perturbagen_coverage": {"n_signatures", "n_cell_lines", "n_lineages"},
+        "primary_signature_handoff": {"sig_id", "gctx_signature_index", "cell_iname",
+                                      "cell_lineage", "qc_pass", "context_category",
+                                      "pert_time", "pert_time_unit", "pert_dose", "pert_dose_unit"},
+        "primary_compound_annotation": {"inchi_key", "canonical_smiles", "moa", "target"},
+    }.items():
+        key = LINCS_PREFIX + name
+        record = records[key]
+        producer, relative = INPUT_LOCATIONS[key]
+        if record["producer"] != {"type": "notebook", "path": producer} or record["path"] != relative:
+            raise ValueError("Unexpected primary handoff producer or path")
+        path = root / relative
+        table = read_artifact(checked_bytes(path, record, key), path, record)
+        if not table.empty or not fields.union({"pert_id"}).issubset(table.columns):
+            raise ValueError("Missing schema or nonempty primary handoff")
+    return []
+

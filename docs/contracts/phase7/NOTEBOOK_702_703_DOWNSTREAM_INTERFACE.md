@@ -1,8 +1,9 @@
-## Prospective registered interfaces for Notebooks 702 and 703
+## Registered interfaces for Notebooks 702 and 703
 
-This interface clarifies implementation and closure under the Phase 7 Analysis
-Contract and the Notebook 701 calibration amendment. It authorizes no analysis
-or publication. The governing Phase 7 contract retains its approved fingerprint.
+> **[Controlling specification](../ABSOLUTE_CONNECTIVITY.md) · Approved scientific scope.** Preserve signed vector connectivity and its absolute test with complete endpoint evidence. Retain mapping, membership and denominator rules. D08 organizes 702 by statistical support and chemical identity. No composite scientific priority, directional priority or upper-endpoint ranking is authorized. Explicitly descriptive ordering by observed connectivity magnitude carries no inferential, biological or therapeutic ranking.
+
+The Phase 7 Analysis Contract and Notebook 701 calibration procedure govern
+the authenticated execution and closure evidence.
 
 Notebook 702 authenticates the registered Notebook 701 primary CSV, sensitivity
 and diagnostic Parquet files, analysis metadata, and Notebook 110 compound
@@ -10,9 +11,11 @@ annotation CSV. It checks Notebook 701's validated schema-v2 closure and
 execution fingerprint, including its program and perturbagen axes, ordered
 primary family, output identities, upstream declarations and completed
 calibration attestation. Notebook 701 authenticates its run-scoped calibration
-files. Its downstream consumers use the attestation in the authenticated
-analysis metadata. The registered lineage table's declaration and identity
-are checked through that metadata because Notebook 702 consumes no lineage
+files. Downstream consumers verify the attestation in the authenticated
+analysis metadata against the 12 GiB RAM and 64 GiB temporary-storage
+specification. They check that the reported timings are finite, nonnegative,
+and consistent with the total. They check the registered lineage table's
+declaration and identity through that metadata because Notebook 702 consumes no lineage
 table values. Notebook 401 program definitions are inherited through Notebook
 701. Notebook 702 uses round-trip CSV parsing with explicit identifier and
 empty-field handling.
@@ -51,7 +54,7 @@ perturbagens remain available for description with their inherited
 `NOT_EVALUABLE` status. No available values yields missing numerical summaries
 and `NOT_EVALUABLE` direction. `SINGLETON` direction refers to one available
 value. Quartiles and IQR require two or more available values. The catalog
-retains the raw and oriented base-sensitivity scores and evaluability, and
+retains the signed base-sensitivity scores on their native axes and evaluability, and
 the nullable competitive sensitivity evaluability alongside the existing
 competitive fields. The inherited primary columns retain exact keyed equality.
 
@@ -94,3 +97,25 @@ consumed inputs and its three table outputs. Notebook 703 adds the Notebook
 702 metadata dependency to the mechanism summary. Its metadata declares all
 consumed inputs, including the compact Notebook 701 metadata, and its two
 table outputs. The map dependencies are retained.
+
+### Certified decision reporting V1
+
+The [Notebook 701 decision amendment](NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md)
+extends schema v2 for both policies. The next run uses
+`BY_DECISION_CERTIFIED_V1` under the 2026-12-16 owner decision.
+`REFERENCE_FULL_SAMPLING` remains available. Require the current source selection
+and hashed amendment in the execution payload. Reference sampling requires
+zero active trajectories. Certified stopping requires complete BY decisions. Rebuild
+native state, checkpoint linkage, endpoint masks, p and adjusted columns, and
+support from the ordered primary CSV. Refuse missing or inconsistent evidence.
+Notebook 702 records primary_fields_preserved for exact keyed transfer and
+primary_reporting for policy, decision evidence and conservative semantics.
+Use support and chemical identity for presentation. Upper bounds cannot determine a terminal rank. Notebook 703 restores
+authenticated key order for verification and aggregates structure summaries
+independently of catalog display order. Bind the canonical ordered primary
+fields to the 702 execution via a frame fingerprint. Verify it against the
+catalog at 703 and propagate primary_reporting into the 703 identity.
+Check competitive membership against primary support, the 10,000-draw plan,
+checkpoint identity and descriptive tail fractions. Empty support requires
+zero committed competitive draws. Neither structures nor mechanisms receive
+new tests. Global BH stays exploratory and program adjustments descriptive.

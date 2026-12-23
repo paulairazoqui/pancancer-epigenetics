@@ -141,8 +141,8 @@
         "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
       },
       "shape": null,
-      "size_bytes": 10396,
-      "sha256": "078b56ef3eea3b0a30202c26ed2c516d2b01956adaee88f17c2676e4659c0b3c",
+      "size_bytes": 10634,
+      "sha256": "3452fe7127d82675ecf3095ae7a9137c21eee45c509f67a939247a7af62406cb",
       "inputs": [
         {
           "type": "artifact",
@@ -285,8 +285,8 @@
         14,
         30
       ],
-      "size_bytes": 8291,
-      "sha256": "4041b0d7b944be037d5296703f5bdd0d08caa9269700e28543a17b3caa19c920",
+      "size_bytes": 8912,
+      "sha256": "dade60c4325f0e1b42f1253b670cb55d9e57c42bb10f51050a3c7ac59e08391b",
       "inputs": [
         {
           "type": "artifact",
@@ -315,8 +315,8 @@
         9965,
         15
       ],
-      "size_bytes": 1857415,
-      "sha256": "b900ba3f56b8a1dc7ac6c5ef3ac182095d8d14647a4ae653409691607b16a690",
+      "size_bytes": 2779739,
+      "sha256": "2a45ee5365a4a64be0b8a9a91ece6a5a0d13915af80376689024d9cc0f1b61cf",
       "inputs": [
         {
           "type": "artifact",
@@ -341,8 +341,8 @@
         5000,
         21
       ],
-      "size_bytes": 1230313,
-      "sha256": "a4972520f753dd4dc8884e22078c2bb3e048a0007e2b8a9a52009aa46bd79f33",
+      "size_bytes": 1745117,
+      "sha256": "0a6a5b82f5786cdb5813ba1e9a24b3f54381ae066d4d0dd70b31d132c59a8d0d",
       "inputs": [
         {
           "type": "artifact",
@@ -367,8 +367,8 @@
         8345,
         17
       ],
-      "size_bytes": 1744715,
-      "sha256": "213777f212c3864b14cc3e48a63ad2c2ad39bcadc7ae200f2cb05f135cada422",
+      "size_bytes": 2672172,
+      "sha256": "b62e0023617063c3481e1656dab999d286f867144aec8c5173a4c90e818eb0cc",
       "inputs": [
         {
           "type": "artifact",
@@ -393,8 +393,8 @@
         10000,
         29
       ],
-      "size_bytes": 2953308,
-      "sha256": "7639024f548bceb9a1ffd009633ea2cbe2809c3fc98eb4e76bf20b3d7d5f99a8",
+      "size_bytes": 4135502,
+      "sha256": "e0fc2ad3494c53e32ac5935f948db0079898165abfdad89b91605ca427016a6a",
       "inputs": [
         {
           "type": "artifact",
@@ -419,8 +419,8 @@
         448,
         12
       ],
-      "size_bytes": 66695,
-      "sha256": "ede0cbd0e807f3e72c7b1c20a0df62d266e91cf4967e873f7d84ef71cf809976",
+      "size_bytes": 72695,
+      "sha256": "c4ef506997ad2acbc52ea63ce579d76052f43cda88df1979f791b187d145516d",
       "inputs": [
         {
           "type": "artifact",
@@ -445,8 +445,8 @@
         336,
         10
       ],
-      "size_bytes": 58508,
-      "sha256": "9873eee4074848559a76993053bd90ba8fad8127fb36a2a0a586557c826786d1",
+      "size_bytes": 60332,
+      "sha256": "3a754d30fb04af767322262c6c8c32285a1e19c59d1d76e492677fafcdf48447",
       "inputs": [
         {
           "type": "artifact",
@@ -468,8 +468,8 @@
         "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
       },
       "shape": null,
-      "size_bytes": 2663,
-      "sha256": "9d7787fecb530bd2d719043aaa7f07c96182cd4ebb111d50802c4ffc2cb9e1c6",
+      "size_bytes": 34351,
+      "sha256": "f0affb68ddbb1da2828928e4994bb2d71932ce01746ba2edd4fbc466b0848293",
       "inputs": [
         {
           "type": "artifact",
@@ -514,8 +514,8 @@
         13,
         19
       ],
-      "size_bytes": 3989,
-      "sha256": "752501dc176e0de6c2c213e484814870b0b819950c36ca51c0197c8461881a23",
+      "size_bytes": 4383,
+      "sha256": "e457957cc4d8a69205b932a2081a18087bc37a879014672dceac698164304132",
       "inputs": [
         {
           "type": "artifact",
@@ -545,30 +545,14 @@
         "path": "notebooks/phase2_tumor_discovery_layer/206_tcga_tumor_program_robustness.ipynb"
       },
       "shape": null,
-      "size_bytes": 2664,
-      "sha256": "bbfed3add1d01c47ba054e4df606b81742ddb37416fd5e209120f88c806001cc",
+      "size_bytes": 24735,
+      "sha256": "f7f4189eede53542287394085aaf7bdf7800ffacb740af08022712d4071534d2",
       "inputs": [
         {
           "type": "artifact",
           "artifact_id": "phase2.206.robustness_evidence"
         }
       ]
-    },
-    "phase2.handoff.tcga_candidate_program_classification": {
-      "path": "config/program_handoffs/tcga_phase2_candidate_program_handoff.csv",
-      "phase": 2,
-      "status": "frozen",
-      "artifact_role": "handoff",
-      "producer": {
-        "type": "tracked_handoff"
-      },
-      "shape": [
-        13,
-        11
-      ],
-      "size_bytes": 10835,
-      "sha256": "ea71646c6dfcf377b82f2db1502fdc2e2d9267875a7899d37dbd9a30a51c7b62",
-      "inputs": []
     },
     "phase3.302.integrated_modeling_cohort": {
       "path": "data/interim/metadata/302_integrated_modeling_cohort.csv",
@@ -678,7 +662,7 @@
         16
       ],
       "size_bytes": 100706,
-      "sha256": "d299b7d874af258ba3120cb6802b9ca8870823e4144eb0b3c98dfea384432a66",
+      "sha256": "f5fdeda785d473e69ec4c7d2142f317e97ac53ee2c14f5694df30254610dfc56",
       "inputs": [
         {
           "type": "artifact",
@@ -808,8 +792,8 @@
         8,
         33
       ],
-      "size_bytes": 4488,
-      "sha256": "0249838c911554316c0069206c6796ef4453067f66b295e549e6d1492e577997",
+      "size_bytes": 4496,
+      "sha256": "d8935fddff9f7710d74d3ad1cdf9f8b09767e112447e1c4e734bc95c94fab4d4",
       "inputs": [
         {
           "type": "artifact",
@@ -858,11 +842,11 @@
         "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
       },
       "shape": [
-        2389,
+        2388,
         4
       ],
-      "size_bytes": 109857,
-      "sha256": "080fee1216c41f488414817f9265cb36e6162743391f7f28eb735c1253f0a84c",
+      "size_bytes": 109806,
+      "sha256": "490c2312d695d90791fc3a73306fbfc558268c7b317afa80207932236dd20115",
       "inputs": [
         {
           "type": "artifact",
@@ -884,11 +868,11 @@
         "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
       },
       "shape": [
-        100,
+        80,
         21
       ],
-      "size_bytes": 25239,
-      "sha256": "53b6a4bb60496619563f25b66a408b2e7097556c600d270f7d135ca81acee181",
+      "size_bytes": 20220,
+      "sha256": "b24d0e0f3b0e3927e942ea16af041df2040d9b1ed51163ce85b3c46e63c32576",
       "inputs": [
         {
           "type": "artifact",
@@ -921,8 +905,8 @@
         10,
         24
       ],
-      "size_bytes": 3809,
-      "sha256": "df9a7e640dcac334de66f176ccc6a9636c9b08830ec27315e76f010a08f2ce52",
+      "size_bytes": 3828,
+      "sha256": "a40a9e335e4f65a4ce44949df30a8eaf239e69d64d48b62277b6aeb8dedfbec1",
       "inputs": [
         {
           "type": "artifact",
@@ -955,8 +939,8 @@
         13,
         36
       ],
-      "size_bytes": 6738,
-      "sha256": "9b0848027f40bdf86721a54f0ecabae775045c409b1b296ce0199ddf0ce02872",
+      "size_bytes": 7136,
+      "sha256": "03f1d30b6cedcccfda2d841ac0fd0b769c8065289d7eb57cfb8eabb6924925df",
       "inputs": [
         {
           "type": "artifact",
@@ -978,8 +962,8 @@
         "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
       },
       "shape": null,
-      "size_bytes": 1826,
-      "sha256": "3991b2bcbd829df5a31329dfacc55bb74f31c7c350165cb21c4c60fd20696cbe",
+      "size_bytes": 1857,
+      "sha256": "cb4a6e7d8f4c6c48eae4c0f8b1887265b1b72f65d2276dc0aca429ba520a8a09",
       "inputs": [
         {
           "type": "artifact",
@@ -1012,13 +996,9 @@
         2,
         21
       ],
-      "size_bytes": 1229,
-      "sha256": "75ff7cc71d294be063e9507cfe6a87710ecd0de095a9151184f7342bdc0d793d",
+      "size_bytes": 1231,
+      "sha256": "5b82055e731a5b1652be37c00a4642085b7abfdfd9078455fb8f2e3b8fe1a30b",
       "inputs": [
-        {
-          "type": "artifact",
-          "artifact_id": "phase2.handoff.tcga_candidate_program_classification"
-        },
         {
           "type": "artifact",
           "artifact_id": "phase4.400.cross_system_correspondence_summary"
@@ -1058,6 +1038,10 @@
         {
           "type": "artifact",
           "artifact_id": "phase3.310.ica_program_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.206.robustness_metadata"
         }
       ]
     },
@@ -1071,11 +1055,11 @@
         "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
       },
       "shape": [
-        7167,
+        4776,
         8
       ],
-      "size_bytes": 751474,
-      "sha256": "09b33db831e1d723915da8a62dce331ba493187c131506ab8fd172c5ab472b39",
+      "size_bytes": 535233,
+      "sha256": "422635c3f9c8c370b46cf61bed7df6f5ae106feb1c58e2abf53217bb68b85691",
       "inputs": [
         {
           "type": "artifact",
@@ -1106,10 +1090,10 @@
       },
       "shape": [
         9965,
-        8
+        7
       ],
-      "size_bytes": 498941,
-      "sha256": "038a5595b20c20e1ae6f176273c5478e3ba641df0b16458ef217e2cb11c1bbf8",
+      "size_bytes": 401108,
+      "sha256": "415820a0141028001cea0ec49fcb211413f472ca0ee39b26c413745d1342eefe",
       "inputs": [
         {
           "type": "artifact",
@@ -1147,11 +1131,11 @@
         "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
       },
       "shape": [
-        713,
-        4
+        712,
+        3
       ],
-      "size_bytes": 27416,
-      "sha256": "7fe35074405097df62c5fa61c2014a265ce37fcfa1e0f5eeab3072f651183a1b",
+      "size_bytes": 20126,
+      "sha256": "1e6d51f79537095376bab2744270bea37b6c50dd53a57ed548fa71635820bbf8",
       "inputs": [
         {
           "type": "artifact",
@@ -1184,13 +1168,9 @@
         2,
         25
       ],
-      "size_bytes": 1558,
-      "sha256": "c657b245c5775bf0274816d84e8dd5501eb45627987c875cf0ec8d1cb262c1f8",
+      "size_bytes": 1604,
+      "sha256": "7a22ae0f521152797a0c5af8823b922a61ef416d95f32cced36812261ecd370f",
       "inputs": [
-        {
-          "type": "artifact",
-          "artifact_id": "phase2.handoff.tcga_candidate_program_classification"
-        },
         {
           "type": "artifact",
           "artifact_id": "phase4.400.cross_system_correspondence_summary"
@@ -1198,6 +1178,10 @@
         {
           "type": "artifact",
           "artifact_id": "phase4.400.cross_system_tumor_arm_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.206.robustness_metadata"
         }
       ]
     },
@@ -1211,8 +1195,8 @@
         "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
       },
       "shape": null,
-      "size_bytes": 4508,
-      "sha256": "b88ba5f000a93bdc2299dee7803c86a3b5c2b3a108b78b431f9cb54011c18b72",
+      "size_bytes": 4498,
+      "sha256": "148c6c61c3abac4d7b23309a4d455e6bf1cdbd78b283caac4eb72f52a7ea9961",
       "inputs": [
         {
           "type": "artifact",
@@ -1246,11 +1230,11 @@
         "path": "notebooks/phase4_consensus_programs/402_cross_lineage_robustness.ipynb"
       },
       "shape": [
-        6,
+        4,
         24
       ],
-      "size_bytes": 2827,
-      "sha256": "867998e3c6cf7f57828d17c9727016a45375d668a376600402611a71db507497",
+      "size_bytes": 2036,
+      "sha256": "2b8fc9a12cbe649659554ffafc8b7c02bb4f7be9e9b9be79832d0d3d2089054d",
       "inputs": [
         {
           "type": "artifact",
@@ -1288,11 +1272,11 @@
         "path": "notebooks/phase4_consensus_programs/403_epigenetic_regulator_enrichment.ipynb"
       },
       "shape": [
-        237,
+        158,
         17
       ],
-      "size_bytes": 27598,
-      "sha256": "7fde2845e62e2ee6e76cab1a65004a6e83f7821b52e85ab943acfb13b00d05e2",
+      "size_bytes": 18558,
+      "sha256": "c2508303cfea598eac2481a0d0655512d0523a53c94062894fcd52ce3cdf3eef",
       "inputs": [
         {
           "type": "artifact",
@@ -1322,11 +1306,11 @@
         "path": "notebooks/phase4_consensus_programs/403_epigenetic_regulator_enrichment.ipynb"
       },
       "shape": [
-        96,
+        64,
         18
       ],
-      "size_bytes": 24590,
-      "sha256": "dbcfba01d65e59d74727784a98abb73e6f4cd4da8a6e2328d0ad55d6b8f9432e",
+      "size_bytes": 16983,
+      "sha256": "b32a60889b17d203f31ce8af81cd6324002c8013bdc17224ae88a05e217f3718",
       "inputs": [
         {
           "type": "artifact",
@@ -1356,11 +1340,11 @@
         "path": "notebooks/phase4_consensus_programs/404_program_annotation.ipynb"
       },
       "shape": [
-        7113,
+        4742,
         10
       ],
-      "size_bytes": 1104036,
-      "sha256": "92b50f8d1843562376e366dc8160d89f6931177aa81e48622293de39a089b328",
+      "size_bytes": 735723,
+      "sha256": "cb9402f6b62558bea86ef01ee2b0e355ae46dea042715e3d70c5ef3a3a828873",
       "inputs": [
         {
           "type": "artifact",
@@ -1562,11 +1546,11 @@
         "path": "notebooks/phase4b_secondary_molecular_characterization/450_secondary_genomic_context_characterization.ipynb"
       },
       "shape": [
-        13347,
+        8898,
         30
       ],
-      "size_bytes": 3143227,
-      "sha256": "1d499f07d88a0c5feb38749d7f21c4988fabe3a35ed9ae92502fbe948061ee72",
+      "size_bytes": 2209527,
+      "sha256": "8a053b80b65e0a431f84735b795b0c60d08d467e44c0a20e1840393790b9c71c",
       "inputs": [
         {
           "type": "artifact",
@@ -1607,8 +1591,8 @@
         538,
         4
       ],
-      "size_bytes": 33132,
-      "sha256": "3bd162cdc270e0a9db7d33ba1233e2a7688c2320190492f1417bbc6ae06fc921",
+      "size_bytes": 33171,
+      "sha256": "45e385377de4e6384f671eb26204af6524cf6fc2bebac75f1d46f5d86d332943",
       "inputs": [
         {
           "type": "artifact",
@@ -1663,8 +1647,8 @@
         34410,
         10
       ],
-      "size_bytes": 4611860,
-      "sha256": "7d6333f0e85874d08e0d86fd0a95f9ad26efd82a5d207ffdb88b77028e19ff62",
+      "size_bytes": 4611881,
+      "sha256": "6fa2f57df9d3d8823e0ff31a8f500547ced403e597ab54fcebeea40ebf9bca96",
       "inputs": [
         {
           "type": "artifact",
@@ -1693,8 +1677,8 @@
         7280,
         7
       ],
-      "size_bytes": 561428,
-      "sha256": "3f927a829740963c7cc87499263f3a151b64f86f51aa28f4b555e024f5ff9dc6",
+      "size_bytes": 561545,
+      "sha256": "13b4ba9940115ff4f1d52c313010abc5364b55612b16616876237ea3109418b4",
       "inputs": [
         {
           "type": "artifact",
@@ -1723,8 +1707,8 @@
         560,
         22
       ],
-      "size_bytes": 180440,
-      "sha256": "3c872b03c68514f44ad9a575a46edc376a9b09195d4389bc1930a3e8e159841b",
+      "size_bytes": 180367,
+      "sha256": "9ae7c3bed2731a6681162c90a73eac7cbbcdcbaab3dafbe0b6292540b3761119",
       "inputs": [
         {
           "type": "artifact",
@@ -1757,8 +1741,8 @@
         341,
         20
       ],
-      "size_bytes": 96902,
-      "sha256": "c21a7c0554bda12770abbcac726bb900f047dab0d4901975ffa5b7aeeab44f82",
+      "size_bytes": 96936,
+      "sha256": "224ec08fbb4aad80e9b07105c9cbeb93f6099c775bec490ac856f241598d7013",
       "inputs": [
         {
           "type": "artifact",
@@ -1972,7 +1956,7 @@
       },
       "shape": null,
       "size_bytes": 9684,
-      "sha256": "611d231296e006a0c685bfb53df8547b0c199b4534aa05b7ec8caed57b0e77f9",
+      "sha256": "e331c75a767da58a01cd0cf067495681d5dcbe0557b94078840114de805afb99",
       "inputs": [
         {
           "type": "artifact",
@@ -2169,8 +2153,8 @@
         442,
         5
       ],
-      "size_bytes": 32024,
-      "sha256": "ccd35d90a22b03ee67bd2d04e62a25a29f81c19b496742ff45c33832ee5ddfcb",
+      "size_bytes": 32039,
+      "sha256": "ef0ba9542eda676a8ef015b54a32ba1abd3dfb42a39b9c710bfeba7e7844f39d",
       "inputs": [
         {
           "type": "artifact",
@@ -2229,8 +2213,8 @@
         25196,
         17
       ],
-      "size_bytes": 6316321,
-      "sha256": "66c9b8b2c51db3781485c3cb50614aa820c4d4b231285582b3ebb2908fd831f0",
+      "size_bytes": 6316898,
+      "sha256": "3e780e2549006e5218fe11c28589ba64e061044eb6aa418b7fa37039e0b03eed",
       "inputs": [
         {
           "type": "artifact",
@@ -2259,8 +2243,8 @@
         25196,
         17
       ],
-      "size_bytes": 5114281,
-      "sha256": "64a8dd0f58c601590a4fb3bb0cd59c9abacd3eaa27ada4d4b716a42bdcce839d",
+      "size_bytes": 5114448,
+      "sha256": "bb30db1b46081e7fdc58c52133a10141aa1e4a9892a38ee4a088893793038cc4",
       "inputs": [
         {
           "type": "artifact",
@@ -2289,8 +2273,8 @@
         12186,
         19
       ],
-      "size_bytes": 3286339,
-      "sha256": "e1ca5403469c803d0bc35c27ad1472449d6a78125eba99ba8183840b74dbef20",
+      "size_bytes": 3287059,
+      "sha256": "781d10aaa251b56cd63291a1667e191dbdf666dc284c36ff38781b7ed95d7b80",
       "inputs": [
         {
           "type": "artifact",
@@ -2319,8 +2303,8 @@
         9938,
         14
       ],
-      "size_bytes": 1766652,
-      "sha256": "f923ac3e8738129cfc037da2b2fb795406fa2d721680ecc1fb90848004a57fae",
+      "size_bytes": 1766761,
+      "sha256": "cf0dd85df3b270eff524dcb2953a8b7e6fc29300e9eb98edc884c0bf2fff3072",
       "inputs": [
         {
           "type": "artifact",
@@ -2349,8 +2333,8 @@
         992,
         37
       ],
-      "size_bytes": 510963,
-      "sha256": "37bada9cc9895f36f3a04e3898ad39c4c0eac80b6a9823097191ae92b58daa2b",
+      "size_bytes": 511092,
+      "sha256": "5f3bd11817164ac18ca9d587e774930f94043c049fc0cb15a702b1b0a980b6cd",
       "inputs": [
         {
           "type": "artifact",
@@ -2391,8 +2375,8 @@
         505,
         37
       ],
-      "size_bytes": 262864,
-      "sha256": "ab20a0a1708514e9eed411cdcedb53ed07e897cfcaccd3cfb1d09cfe3105b8bd",
+      "size_bytes": 262888,
+      "sha256": "66224644b9d0384285666d85c23d39a0243d2709db6daa78d9674c6f376e285f",
       "inputs": [
         {
           "type": "artifact",
@@ -2507,7 +2491,7 @@
         51
       ],
       "size_bytes": 4418981,
-      "sha256": "df6db4d7166a4a54d597ed6ab6a37eaac9533567408e1bf19434832ed0630f48",
+      "sha256": "91e623b34c131cc21278a39549f3d98e7c3d452eade78acae190aa88ad17ec64",
       "inputs": [
         {
           "type": "artifact",
@@ -2574,8 +2558,8 @@
         20,
         51
       ],
-      "size_bytes": 15945,
-      "sha256": "a268761e26ee39f209bcd10da5dc5e28a720a662b3a17e0c293ba5b90ab357cf",
+      "size_bytes": 15955,
+      "sha256": "00c0872afb0b8efefc9c9c9d0e8a97a28d35be82b8ecaedfb7c346a68da2b1de",
       "inputs": [
         {
           "type": "artifact",
@@ -2593,8 +2577,8 @@
         "path": "notebooks/phase5_functional_vulnerabilities/502_integrated_vulnerability_mapping.ipynb"
       },
       "shape": null,
-      "size_bytes": 4747,
-      "sha256": "237bdab85335743def3010a91b17836a14aebb3115d2f26f260423d7a9879d7c",
+      "size_bytes": 4749,
+      "sha256": "0687f6caafc20133f469a10cc06f82c891fb3a88864ec7f1057fd96c71a92234",
       "inputs": [
         {
           "type": "artifact",
@@ -2787,8 +2771,8 @@
         242,
         33
       ],
-      "size_bytes": 199055,
-      "sha256": "d5bc246c2174acef8f02f0396effee4d11fd47c71575c0584013f171927f93a2",
+      "size_bytes": 201005,
+      "sha256": "7e6a4989259265a26111bafcbfb25ffddce43f80f4e37157d59683d9c4366c04",
       "inputs": [
         {
           "type": "raw_registry",
@@ -2837,8 +2821,8 @@
         222,
         47
       ],
-      "size_bytes": 222652,
-      "sha256": "a2846c97c08bb48f35baddb9f5450f8b8581d7676bff584d1a91377513b871f9",
+      "size_bytes": 224439,
+      "sha256": "5a938530652c96c9055380aa08a320fd2f9fba2bdb3eafdd67f972a436f57c3e",
       "inputs": [
         {
           "type": "artifact",
@@ -3013,8 +2997,8 @@
         222,
         56
       ],
-      "size_bytes": 232786,
-      "sha256": "6d2de01ae893ea6e265ca4ca1adb7a07d1fd3f902899c5fbea36dc8f2cfb2779",
+      "size_bytes": 234573,
+      "sha256": "b72c787a050e1aa0dc585f5ecbc204435c6e8a010cf441f05d3642cf1bd733d8",
       "inputs": [
         {
           "type": "artifact",
@@ -3056,8 +3040,8 @@
         "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
       },
       "shape": null,
-      "size_bytes": 7189,
-      "sha256": "547ea7e943f3c8e487afe6dbff3c82d18543ce7f21a2d811963c8082d9e80dca",
+      "size_bytes": 6920,
+      "sha256": "c3cf51cc2a330ab99a40a6697de0c2390a60114b84732d99e08087d307a68973",
       "inputs": [
         {
           "type": "artifact",
@@ -3152,10 +3136,10 @@
       },
       "shape": [
         981,
-        6
+        5
       ],
-      "size_bytes": 38838,
-      "sha256": "1ce2cba61373d601dfad1a0c188550645ceda1c1a94dfa2ef3b5a480a47da1f8",
+      "size_bytes": 29131,
+      "sha256": "25c2b06a94780e259d9031f4581c647f68e4a196f92b837a00d70426339dcce2",
       "inputs": [
         {
           "type": "artifact",
@@ -3192,8 +3176,8 @@
         821,
         7
       ],
-      "size_bytes": 83078,
-      "sha256": "3e9530416fc9294af4e0ef52ab6cbcac384002e2013a39994d15e4909f8692b3",
+      "size_bytes": 83093,
+      "sha256": "5a3012bffcc0ed09e7043b37ce7877e38ff9001207ba4a2228a033df94bfa3fa",
       "inputs": [
         {
           "type": "artifact",
@@ -3223,7 +3207,7 @@
         16
       ],
       "size_bytes": 21746,
-      "sha256": "ab3b5f12893224f2d0273ef234b2bb8c5cc13143fe4fb23a1c983d9493158734",
+      "sha256": "43a4aacc75348737a44840c92dc68481373af4e2e89c5b11b6e660ea8730a2aa",
       "inputs": [
         {
           "type": "artifact",
@@ -3261,7 +3245,7 @@
         6
       ],
       "size_bytes": 47011,
-      "sha256": "a4fee84775de46c0d7ef5ae510972c167effe2cee072edf99b85e1bf355ff2ff",
+      "sha256": "762fb6d712bb65902461d121e5ee61594031bd0dbf211c467c7a4f3fd3c1ca2c",
       "inputs": [
         {
           "type": "artifact",
@@ -3299,11 +3283,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
       },
       "shape": [
-        136176,
+        135897,
         7
       ],
-      "size_bytes": 1430223,
-      "sha256": "00954d16b2082f3d660a9bf4f58947f5175aa3483667d1cb70162dd90749504b",
+      "size_bytes": 1431602,
+      "sha256": "45b19cb9ed0ec085c36e94de324f2a8739ce1dffe5d50a557ff62fe197323d5b",
       "inputs": [
         {
           "type": "artifact",
@@ -3409,11 +3393,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
       },
       "shape": [
-        843,
+        562,
         30
       ],
-      "size_bytes": 118162,
-      "sha256": "44bebf416698a02f07889a6c07a430eabba53f15e6887b77e4695301443a2524",
+      "size_bytes": 88216,
+      "sha256": "ce57ee057c855c56ef34d2f7e4305f12807ab37c7bc4697087f32eec7966691b",
       "inputs": [
         {
           "type": "artifact",
@@ -3439,8 +3423,8 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
       },
       "shape": null,
-      "size_bytes": 6223,
-      "sha256": "030bcf6000272aa6df44f2321c2a5c098cbb7a1bb4923f58deb3d0f5272aea94",
+      "size_bytes": 6215,
+      "sha256": "042be9b484aad0ae8784885247a47b6d47fc48740acb07b44b70774674c0e197",
       "inputs": [
         {
           "type": "artifact",
@@ -3486,11 +3470,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
       },
       "shape": [
-        680880,
+        679485,
         4
       ],
-      "size_bytes": 838062,
-      "sha256": "ccaf0aecae5b5a6b3e43b871ec9028a852038ab174677725f1db0f0d3aa5941d",
+      "size_bytes": 806761,
+      "sha256": "73bf0d1b80f4c9190561f23316b1d7633df89e6da6a9804a18efffe7ea58cd1b",
       "inputs": [
         {
           "type": "artifact",
@@ -3515,8 +3499,8 @@
         1405,
         9
       ],
-      "size_bytes": 201442,
-      "sha256": "37d0bb623fbdf8100e2ecdd56bf60d2d1de70e76ee80a9a6bfd1eb9345fcb4dd",
+      "size_bytes": 201595,
+      "sha256": "c90a1730c37cc221a61b85c0127894426eac0201960cb444d7d233cd0b73fe98",
       "inputs": [
         {
           "type": "artifact",
@@ -3537,8 +3521,8 @@
         2961,
         11
       ],
-      "size_bytes": 471594,
-      "sha256": "f8fd0f1d99d4b5b88c52845ede19a5c39e6b2eb8c084e23e234e7e1ea66c6f44",
+      "size_bytes": 471789,
+      "sha256": "dc3b1a14942480478b468e03f46538a1f708a6217f98725f7ffacedc777bca79",
       "inputs": [
         {
           "type": "artifact",
@@ -3563,8 +3547,8 @@
         281,
         24
       ],
-      "size_bytes": 100059,
-      "sha256": "1ee129347eef574519fe61e0bf19381da4d6c731f3934bb1c1406256005122f6",
+      "size_bytes": 100532,
+      "sha256": "a2b1619e3f035d6e06fb2670a82cdbdfbdc98c599d1af78b956e6f77059dd3ae",
       "inputs": [
         {
           "type": "artifact",
@@ -3586,8 +3570,8 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
       },
       "shape": null,
-      "size_bytes": 3330,
-      "sha256": "9377729df1423eee7f916273c4621935fb2d5fd6bc0055da322b406c03dfda2f",
+      "size_bytes": 3275,
+      "sha256": "def873deba336f04c3687843e6743c16ddb2d9942453c838b989e0aeb1f8ecb9",
       "inputs": [
         {
           "type": "artifact",
@@ -3629,11 +3613,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
       },
       "shape": [
-        680880,
-        11
+        679485,
+        10
       ],
-      "size_bytes": 12722683,
-      "sha256": "6e6e5a6138dfcc55d61ffe0791843c110425ef98f718ab457628494a31403556",
+      "size_bytes": 11788419,
+      "sha256": "b348dce23329ae8af683a29a34d6a70a016826f52a7edbd8688d66cfbbdfeeba",
       "inputs": [
         {
           "type": "artifact",
@@ -3660,10 +3644,10 @@
       },
       "shape": [
         7025,
-        15
+        13
       ],
-      "size_bytes": 437090,
-      "sha256": "d273bc2fc819e3521fe924c28d5106c3d85a186d088ea5e208872e2b5ff9c8cc",
+      "size_bytes": 340793,
+      "sha256": "e21f5830710e6df16ba9428d0847a17115a85defc630805f1ac36c2b614306c7",
       "inputs": [
         {
           "type": "artifact",
@@ -3692,8 +3676,8 @@
         74025,
         8
       ],
-      "size_bytes": 749643,
-      "sha256": "77850676d62e710693accf7262764bf877e36c157e49d886f3db340728fb81a4",
+      "size_bytes": 750243,
+      "sha256": "480e8b7637186e3b57c3b6fc2ab0253a051e9beb6eaf8595f686415c69027906",
       "inputs": [
         {
           "type": "artifact",
@@ -3719,11 +3703,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        298195,
-        11
+        238885,
+        10
       ],
-      "size_bytes": 11966988,
-      "sha256": "9a27139c6ff288309cdf0afb27b54516bee2c5271e06c38a6abd11bbbf0efb6c",
+      "size_bytes": 7626026,
+      "sha256": "e71b2b4f63b50c2539ebf097b374e3695d428ba7fc0aa43ab40f9a2a3f93b947",
       "inputs": [
         {
           "type": "artifact",
@@ -3753,11 +3737,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        1875,
+        1010,
         10
       ],
-      "size_bytes": 219782,
-      "sha256": "79a886bb4de1363175ad3d24704b1eeebdb7bfaeb89116fa4f146e083b038e69",
+      "size_bytes": 117699,
+      "sha256": "d777a90124edefee431c98c34300d85586ccc018428e0a4dc91d36a600c9a71b",
       "inputs": [
         {
           "type": "artifact",
@@ -3775,11 +3759,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        3918,
+        2100,
         5
       ],
-      "size_bytes": 210343,
-      "sha256": "68f03097901ccb145cca6d37232842933347648becba288e7c90aaa166b5c056",
+      "size_bytes": 112481,
+      "sha256": "bf98fd60426888852751c4e0c7141432aca2af3b616f0bff9ebf7d9287da8c9d",
       "inputs": [
         {
           "type": "artifact",
@@ -3797,11 +3781,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        375,
+        202,
         23
       ],
-      "size_bytes": 123095,
-      "sha256": "d942a5e6178365faee912c369b145e159bf32bb2504a18bcfcf1216598bb1e59",
+      "size_bytes": 66322,
+      "sha256": "6abba27eb2cfbff1e0837dddf97c970072edde64de2ebc816a8f11b9f5771b5b",
       "inputs": [
         {
           "type": "artifact",
@@ -3827,11 +3811,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        125,
+        101,
         6
       ],
-      "size_bytes": 9048,
-      "sha256": "63ed277d1a2339ff3af2f9ffdf3e59b833df9d658428e8d25c6026e2643ccaf8",
+      "size_bytes": 7325,
+      "sha256": "05515a58222524da9006ffcb9387a6eacbc5ead8fc25246a3e5ad6bf380dd120",
       "inputs": [
         {
           "type": "artifact",
@@ -3849,11 +3833,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": [
-        3,
+        2,
         38
       ],
-      "size_bytes": 2871,
-      "sha256": "835b65385098abceb43e41f36a9e3bfd58f71536b28f53029f7d065745f06fff",
+      "size_bytes": 2216,
+      "sha256": "7371de5de85f6407da5e2f0489dd4fce1eeb8d0f980d100ee77662534e7fee40",
       "inputs": [
         {
           "type": "artifact",
@@ -3899,8 +3883,8 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
       },
       "shape": null,
-      "size_bytes": 10411,
-      "sha256": "23c5d0cc138a893c91a50d3e0d3090ed6029acb265b501af608c99304895f6a9",
+      "size_bytes": 9969,
+      "sha256": "da7ff513d9221a89af0ccc2749cb0e2d187fbe85212cb848535a7de00940397b",
       "inputs": [
         {
           "type": "artifact",
@@ -3950,11 +3934,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        676,
+        650,
         39
       ],
-      "size_bytes": 52145,
-      "sha256": "53d8ed9c1ecbe711219c93393b15168f2b335c9d35856ba20301a40f0a83d7dd",
+      "size_bytes": 51227,
+      "sha256": "39330319868e2f0456072773340812a575e5d55d7bd468d95f16cf18afde5611",
       "inputs": [
         {
           "type": "artifact",
@@ -3992,11 +3976,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        444,
+        442,
         47
       ],
-      "size_bytes": 295077,
-      "sha256": "c5a9dc7e50097e764a72ae99c5895521fa0476ef27c78312a82cd17146edf29e",
+      "size_bytes": 287389,
+      "sha256": "19b9750ac9527794caf698d7b787e593254bab8c52a80860c96dd130794e18da",
       "inputs": [
         {
           "type": "artifact",
@@ -4030,11 +4014,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        177,
+        174,
         24
       ],
-      "size_bytes": 32761,
-      "sha256": "16695576f9613c8e60af68ebcbc0e0f5b44ec42c9a9b883788fea3d502097e85",
+      "size_bytes": 32294,
+      "sha256": "fc6e377bd41bcf4c8f9cb18f1d799d8672079f30894697b876e2e7963a14cd43",
       "inputs": [
         {
           "type": "artifact",
@@ -4064,11 +4048,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        76,
+        75,
         27
       ],
-      "size_bytes": 24296,
-      "sha256": "0680129342553f4101a3fc0dabc31847068ca9409fae1731297b9cc15dd0baef",
+      "size_bytes": 24177,
+      "sha256": "a9c85293e7a8d7a19c69aea2b59055f9751d6b8895c671876f6ef23a682da01a",
       "inputs": [
         {
           "type": "artifact",
@@ -4090,11 +4074,11 @@
         "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
       },
       "shape": [
-        676,
+        650,
         55
       ],
-      "size_bytes": 76355,
-      "sha256": "4c3303d674883d6c2935f806497b265d8bc7102e2f91f8d84a4ff80587f2b5b5",
+      "size_bytes": 74130,
+      "sha256": "d2fdff8b4b933d37fb78e8230d6b5263d3240ebb2c173b6fc11bff0778a6fb67",
       "inputs": [
         {
           "type": "artifact",
@@ -4125,7 +4109,7 @@
       },
       "shape": null,
       "size_bytes": 3477,
-      "sha256": "5478bce827e50b6322842ff7875a158c844ffa707cd37cb16bcd48a438f826d4",
+      "sha256": "c1187b17180fad8b5b88aeb3f3b346fc7ee59ef6fe68e07017c043940e09c11b",
       "inputs": [
         {
           "type": "artifact",
@@ -4209,11 +4193,11 @@
         "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
       },
       "shape": [
-        3,
+        2,
         19
       ],
-      "size_bytes": 1603,
-      "sha256": "bb51a17c2990e3e3a28f7b971537f77373b432ca02afb8e06a1041c0209583bc",
+      "size_bytes": 1248,
+      "sha256": "3393d56194e24fe670cedd89c8ece971913365648b95fbfda44f43a96b6eb75e",
       "inputs": [
         {
           "type": "artifact",
@@ -4222,6 +4206,10 @@
         {
           "type": "raw_registry",
           "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
         }
       ]
     },
@@ -4235,11 +4223,11 @@
         "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
       },
       "shape": [
-        4485,
+        2988,
         14
       ],
-      "size_bytes": 635633,
-      "sha256": "d3e189fdb9cfea9d821ea6be5a0f8f2abec1d88a488d0d30c81ae1b37dc30796",
+      "size_bytes": 453782,
+      "sha256": "7ccbbc7dab57edfa63989d45aa093e13acda0482b9b6c616d567204e6bd4e313",
       "inputs": [
         {
           "type": "artifact",
@@ -4252,6 +4240,10 @@
         {
           "type": "raw_registry",
           "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
         }
       ]
     },
@@ -4265,11 +4257,11 @@
         "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
       },
       "shape": [
-        270,
+        180,
         14
       ],
-      "size_bytes": 36818,
-      "sha256": "cc27bc8e8a23fd85c9ff00076bfb180fad727f072a5808c24d819de052f85ef2",
+      "size_bytes": 26399,
+      "sha256": "6b71ce89be9081db6de15ef393ccfaf2c282cfdabb9ea18d3118a8c28f514429",
       "inputs": [
         {
           "type": "artifact",
@@ -4282,6 +4274,10 @@
         {
           "type": "raw_registry",
           "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
         }
       ]
     },
@@ -4351,7 +4347,7 @@
         7
       ],
       "size_bytes": 1559359,
-      "sha256": "4f939dcc7b80920a1aec29d47e061512fe60d6f3b6d0ffcedb6af0b33b7db155",
+      "sha256": "3d2ad6ccd1edf6b972a1deab4269f4b55d4037a7a2b1f516ad8a1e15bbb2b94d",
       "inputs": [
         {
           "type": "artifact",
@@ -4373,11 +4369,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
       },
       "shape": [
-        4485,
+        2988,
         16
       ],
-      "size_bytes": 714179,
-      "sha256": "9ac087b48e0a6c62597671c1cccff5f72e5c21c13cb3b7321d5ae14b89091656",
+      "size_bytes": 487990,
+      "sha256": "196ce93214e2025a86407691469f471f65340032a8391b1f9bd6494304467899",
       "inputs": [
         {
           "type": "artifact",
@@ -4393,7 +4389,27 @@
         },
         {
           "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.program_representation_fidelity"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
         }
       ]
     },
@@ -4410,8 +4426,8 @@
         10174,
         11
       ],
-      "size_bytes": 882767,
-      "sha256": "355fb778cd6b24f7ce012d5ae59480fcd2b98b51d46ae7cdf3d87315954ed30a",
+      "size_bytes": 872590,
+      "sha256": "483bcafa9dd27106747b2d439355b05690e815fa3e2b8ad9a6b9d74c68055b35",
       "inputs": [
         {
           "type": "artifact",
@@ -4419,11 +4435,19 @@
         },
         {
           "type": "artifact",
-          "artifact_id": "phase1.110.primary_signature_handoff"
+          "artifact_id": "phase1.110.raw_input_inventory"
         },
         {
           "type": "artifact",
-          "artifact_id": "phase1.110.raw_input_inventory"
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
         }
       ]
     },
@@ -4437,8 +4461,8 @@
         "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
       },
       "shape": null,
-      "size_bytes": 13077,
-      "sha256": "be7930d5cc2f116babab12d60abf2d467655a05c0707c6e854dc34b229fe7967",
+      "size_bytes": 20462,
+      "sha256": "7ad9acf3c06b0b5925422f87d52369fecf901f7a8d6481efcd3d6b1278fe138d",
       "inputs": [
         {
           "type": "artifact",
@@ -4468,8 +4492,8 @@
         "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
       },
       "shape": null,
-      "size_bytes": 3616,
-      "sha256": "b2e1b59d56f495f97370a2dd769448cdf9bf525846b0793819b86d2973392cad",
+      "size_bytes": 916343,
+      "sha256": "f4c3a42c97a907ccf57e63124839fee83f7fd047c3fc61b1adc7a7f1d3946a8f",
       "inputs": [
         {
           "type": "artifact",
@@ -4482,6 +4506,50 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.700.benchmark_report"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.311.program_robustness_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.program_representation_fidelity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
         }
       ]
     },
@@ -4495,11 +4563,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
       },
       "shape": [
-        167481,
+        111654,
         8
       ],
-      "size_bytes": 4173358,
-      "sha256": "c9e85a997bc44f286b554f16a2772ff57bd724994a7eac6e7cb1b55c9548e733",
+      "size_bytes": 2971231,
+      "sha256": "8d0f1c0d79bbf93bb5ea092205d36d8bc4245578295b7d879b562b0e9efe8b3f",
       "inputs": [
         {
           "type": "artifact",
@@ -4507,7 +4575,31 @@
         },
         {
           "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
         }
       ]
     },
@@ -4521,11 +4613,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
       },
       "shape": [
-        23742,
-        29
+        15828,
+        35
       ],
-      "size_bytes": 7068897,
-      "sha256": "aeb9567419eb13cbc3858a182f9d54a58aaa66961492c384687e6232479bdd47",
+      "size_bytes": 5668020,
+      "sha256": "8bd1a5f8c36d393253a4c05f850f2398ee40a34e9b978175dafed8ad0a6495b5",
       "inputs": [
         {
           "type": "artifact",
@@ -4533,11 +4625,19 @@
         },
         {
           "type": "artifact",
-          "artifact_id": "phase7.700.null_stratification_manifest"
+          "artifact_id": "phase7.700.benchmark_report"
         },
         {
           "type": "artifact",
-          "artifact_id": "phase7.700.benchmark_report"
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
         },
         {
           "type": "artifact",
@@ -4545,7 +4645,23 @@
         },
         {
           "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
         }
       ]
     },
@@ -4559,15 +4675,19 @@
         "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
       },
       "shape": [
-        98229,
+        65707,
         18
       ],
-      "size_bytes": 1671820,
-      "sha256": "eeb0b5f2c8762a8c4feafc04696eaef2e0ad62a2f5688be585eb4c79944c6421",
+      "size_bytes": 1153581,
+      "sha256": "6c8050f55b4cbb9e23eb036c74112746617ebcf9168dc3bac07e33110dd9e3a1",
       "inputs": [
         {
           "type": "artifact",
           "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
         },
         {
           "type": "artifact",
@@ -4579,11 +4699,27 @@
         },
         {
           "type": "artifact",
-          "artifact_id": "phase1.110.landmark_gene_handoff"
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
         },
         {
           "type": "artifact",
           "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
         }
       ]
     },
@@ -4605,15 +4741,31 @@
       "inputs": [
         {
           "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase1.110.primary_signature_handoff"
         },
         {
           "type": "artifact",
-          "artifact_id": "phase7.700.program_query_definitions"
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
         },
         {
           "type": "raw_registry",
           "ref": "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
         }
       ]
     },
@@ -4627,8 +4779,8 @@
         "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
       },
       "shape": null,
-      "size_bytes": 7975,
-      "sha256": "83474abc0f23a96c0b1bf8061ab0fc52d5fc555e88214b4713f37761676656df",
+      "size_bytes": 27454805,
+      "sha256": "aaa69755e49ef24116c99b70f8c31927da0c5a4da759a78c925dce1bb23623ca",
       "inputs": [
         {
           "type": "artifact",
@@ -4645,6 +4797,54 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.701.perturbational_context_diagnostics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.benchmark_report"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"
         }
       ]
     },
@@ -4661,8 +4861,8 @@
         7914,
         15
       ],
-      "size_bytes": 1885376,
-      "sha256": "66377c8b37c2fd09bdd9de3edc9045153af65c7882770d8fee15927636ef9ffd",
+      "size_bytes": 1877461,
+      "sha256": "d0c5132d12b7bb51b34ea6e7c181a3ecb000d75f1c75256a8ae0a26f19887735",
       "inputs": [
         {
           "type": "artifact",
@@ -4684,11 +4884,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
       },
       "shape": [
-        23631,
-        23
+        15754,
+        24
       ],
-      "size_bytes": 8684641,
-      "sha256": "ef41354bd158f7613535c5e8ebec73abe2b965ef9047dbf3a7863199f0463708",
+      "size_bytes": 5874687,
+      "sha256": "57bf295797f502809a56152dad977cf120dd8cd728dd90905b7601a32ea0492e",
       "inputs": [
         {
           "type": "artifact",
@@ -4697,6 +4897,10 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
         }
       ]
     },
@@ -4710,11 +4914,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
       },
       "shape": [
-        23742,
-        72
+        15828,
+        84
       ],
-      "size_bytes": 5224473,
-      "sha256": "a17595f9cc634838da6a367012293bfc0576a2a99286dfd15d20be7933a79cb8",
+      "size_bytes": 4541864,
+      "sha256": "5b1ade21cd22df239776e506e88db300b1f56dbb4e8d41397eb59cf38b59e1ea",
       "inputs": [
         {
           "type": "artifact",
@@ -4735,6 +4939,10 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.702.structure_connectivity_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
         }
       ]
     },
@@ -4748,12 +4956,28 @@
         "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
       },
       "shape": null,
-      "size_bytes": 5311,
-      "sha256": "6c06134cb6d57a4ec5ae015b62faa78e380e5acec4433bb5a74f73567f063364",
+      "size_bytes": 910007,
+      "sha256": "aa60912e661ef8e013e90f7b5c9617befebd7adf58b249fd17b08870aebd0fef",
       "inputs": [
         {
           "type": "artifact",
+          "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.sensitivity_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.perturbational_context_diagnostics"
+        },
+        {
+          "type": "artifact",
           "artifact_id": "phase7.701.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
         },
         {
           "type": "artifact",
@@ -4782,8 +5006,8 @@
         18780,
         8
       ],
-      "size_bytes": 4891047,
-      "sha256": "642694577d5a7d694530a260a8c6b941d035c7915c096f7a9859f1664120aebc",
+      "size_bytes": 4872266,
+      "sha256": "e69bb610559bb6eae145a7b2db5ecd2b942cc57f50f1f039087b488dd8777cbf",
       "inputs": [
         {
           "type": "artifact",
@@ -4805,42 +5029,11 @@
         "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
       },
       "shape": [
-        1815,
+        1210,
         18
       ],
-      "size_bytes": 632611,
-      "sha256": "f70cfa5586ed71a6860669527ac4d92d8715522a9886709e2fab52a005b18ca8",
-      "inputs": [
-        {
-          "type": "artifact",
-          "artifact_id": "phase1.110.primary_compound_annotation"
-        },
-        {
-          "type": "artifact",
-          "artifact_id": "phase7.702.perturbagen_structure_map"
-        },
-        {
-          "type": "artifact",
-          "artifact_id": "phase7.702.structure_connectivity_summary"
-        },
-        {
-          "type": "artifact",
-          "artifact_id": "phase7.702.perturbational_hypothesis_catalog"
-        }
-      ]
-    },
-    "phase7.703.analysis_metadata": {
-      "path": "data/processed/perturbational_hypotheses/703_analysis_metadata.json",
-      "phase": 7,
-      "status": "frozen",
-      "artifact_role": "metadata",
-      "producer": {
-        "type": "notebook",
-        "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
-      },
-      "shape": null,
-      "size_bytes": 2615,
-      "sha256": "2eae3c5299bb1d8defcb6820e95979b930d81aa3de49ee12b4d23ee2b620739a",
+      "size_bytes": 500638,
+      "sha256": "0dc5760d1ac039410f83407f5866919823f41b65a0da3e07d4cca3776fa294ed",
       "inputs": [
         {
           "type": "artifact",
@@ -4861,6 +5054,53 @@
         {
           "type": "artifact",
           "artifact_id": "phase7.702.analysis_metadata"
+        }
+      ]
+    },
+    "phase7.703.analysis_metadata": {
+      "path": "data/processed/perturbational_hypotheses/703_analysis_metadata.json",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
+      },
+      "shape": null,
+      "size_bytes": 831669,
+      "sha256": "a247b520b8130068312e51d0b4d89c8005da44fe938b9a971ebfbad50df73483",
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbagen_structure_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.structure_connectivity_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbational_hypothesis_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.703.mechanism_annotation_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.703.mechanism_summary"
         }
       ]
     },
@@ -5022,7 +5262,7 @@
       },
       "shape": null,
       "size_bytes": 5074,
-      "sha256": "ea4d19667a575d5506e0140e4635d3c24800bdd4181ef48e06d448a5f0998196",
+      "sha256": "9acbcd06be7da32b868a9b9269967a7561cb4d1015d8a9d876bbd6c1093a73e8",
       "inputs": [
         {
           "type": "raw_registry",
@@ -5171,7 +5411,7 @@
         6
       ],
       "size_bytes": 4800445,
-      "sha256": "27381d199f4d496b5b19b9f15e9d33cb4d8b9a1e252f0dc7bd9d71d0f06e71cf"
+      "sha256": "89030b23ebbd953d8d80c43fa23d6a98cfa132e5dbd1a110addc9f1065afa791"
     },
     "phase3.308.transcriptome_phenotype_dataset": {
       "path": "data/interim/pharmacology/308_transcriptome_phenotype_dataset.parquet",

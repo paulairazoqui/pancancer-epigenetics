@@ -1,3 +1,9 @@
+runtime_script <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+if (length(runtime_script) != 1L) stop("Use an authenticated Rscript invocation")
+runtime_root <- dirname(dirname(dirname(normalizePath(sub("^--file=", "", runtime_script)))))
+source(file.path(runtime_root, "scripts", "r", "runtime_identity.R"))
+runtime_receipt <- verify_stage_runtime("205-hg19", runtime_root)
+
 # =======================================================
 # Export HM450 probe annotation from Bioconductor
 # =======================================================
@@ -66,10 +72,9 @@ hm450_annotation_path <- file.path(
   "illumina_hm450_ilmn12_hg19_probe_annotation.csv"
 )
 
-dir.create(
-  dirname(hm450_annotation_path),
-  recursive = TRUE,
-  showWarnings = FALSE
+stage <- annotation_stage(dirname(hm450_annotation_path), hm450_annotation_path)
+hm450_annotation_path <- file.path(
+  stage, basename(hm450_annotation_path)
 )
 
 write.csv(
@@ -84,7 +89,7 @@ write.csv(
 # Report exported artifact and software versions
 # =======================================================
 
-cat("HM450 probe annotation exported.\n")
+cat("HM450 probe annotation staged.\n")
 cat("Path:", hm450_annotation_path, "\n")
 cat(
   "Shape:",
@@ -117,3 +122,4 @@ cat(
   ),
   "\n"
 )
+record_annotation(runtime_receipt, hm450_annotation_path)

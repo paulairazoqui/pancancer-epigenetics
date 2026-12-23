@@ -1,6 +1,7 @@
 import json
 import math
 from collections import defaultdict
+from copy import deepcopy
 from pathlib import Path
 from shutil import copyfile
 from statistics import median
@@ -13,7 +14,7 @@ from pancancer_epigenetics import phase7_calibration as calibration
 from pancancer_epigenetics import phase7_connectivity as connectivity
 from pancancer_epigenetics import phase7_execution as upstream
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
-from test_notebook_700_execution import NotebookFixture, ROOT
+from test_notebook_700_execution import NotebookFixture, ROOT, run_cell as run_700_cell
 
 CELLS = json.loads((ROOT / connectivity.NOTEBOOK_PATH).read_bytes())["cells"]
 
@@ -94,6 +95,7 @@ def fixture_factory(tmp_path, monkeypatch):
             "src/pancancer_epigenetics/phase7_connectivity.py",
             calibration.SOURCE_PATH,
             calibration.CONTRACT_PATH,
+            connectivity.DECISION_AMENDMENT,
         ):
             copyfile(ROOT / relative, fixture.root / relative)
         return fixture
@@ -107,6 +109,48 @@ def authenticate(fixture):
     return connectivity.load_handoff(
         fixture.root, fixture.paths.artifact_registry, fixture.paths.raw_data_registry
     )
+
+
+@pytest.mark.parametrize("seconds", [7199, 7200, 7201, 14400, 86400, 5 * 86400])
+def test_long_benchmark_handoff_authenticates(fixture_factory, monkeypatch, seconds):
+    fixture = fixture_factory()
+    env = fixture.run(benchmark=True, authorize=True, stop=56)
+
+    class Clock:
+        @staticmethod
+        def perf_counter():
+            return seconds
+
+    with monkeypatch.context() as patch:
+        patch.setitem(env, "time", Clock())
+        patch.setitem(env, "benchmark_elapsed_start", 0)
+        for cell in range(57, 63):
+            run_700_cell(env, cell)
+    report = env["benchmark_report"]
+    assert report["current_run_resources"]["elapsed_seconds"] == seconds
+    assert report["resource_envelope"]["resource_limits"] == {
+        "maximum_ram_gib": 12.0,
+        "maximum_temporary_storage_gib": 64.0,
+    }
+    fixture.publish()
+    data, _, spec, ids, *_ = authenticate(fixture)
+    if seconds == 7200:
+        counts = data[connectivity.LINCS_IDS[1]].groupby("pert_id")["sig_id"].size()
+        for invalid in (-1, float("inf"), float("nan"), "invalid"):
+            malformed = deepcopy(report)
+            malformed["current_run_resources"]["elapsed_seconds"] = invalid
+            with pytest.raises(ValueError, match="elapsed_seconds"):
+                connectivity.verify_benchmark(spec, malformed, ids, counts)
+        malformed = deepcopy(report)
+        malformed["gctx_block_read_probe"]["elapsed_seconds"] = seconds + 1
+        with pytest.raises(ValueError, match="raw probe timing"):
+            connectivity.verify_benchmark(spec, malformed, ids, counts)
+        incompatible = deepcopy(report)
+        limits = incompatible["resource_envelope"]["resource_limits"]
+        limits["maximum_total_benchmark_wall_clock_hours"] = 2.0
+        spec["engineering"]["resource_limits"] = limits
+        with pytest.raises(ValueError, match="resource envelope disagrees"):
+            connectivity.verify_benchmark(spec, incompatible, ids, counts)
 
 
 @pytest.mark.parametrize("ids", [("Z",), ("Z", "A"), ("Z", "M", "A")])
@@ -302,7 +346,7 @@ def add_competitive_background(fixture, *, positive=False):
     fixture.save_registry()
 
 
-def execute_synthetic(fixture, *, stop=76):
+def execute_synthetic(fixture, *, stop=76, competitive_draws=None):
     env = {"display": lambda value: None}
     run_cell(env, 2)
     env.update(
@@ -311,6 +355,8 @@ def execute_synthetic(fixture, *, stop=76):
         RUN_OBSERVED_CONNECTIVITY=True,
         RUN_RANDOMIZATION=True,
     )
+    if competitive_draws is not None:
+        env["COMPETITIVE_DRAWS"] = competitive_draws
     for number in range(3, stop + 1):
         if CELLS[number - 1]["cell_type"] == "code":
             run_cell(env, number)
@@ -351,16 +397,17 @@ def test_complete_all_not_evaluable_and_publication(fixture_factory, monkeypatch
         run_cell(env, 77)
     env["observed_reference_checks_passed"] = True
 
-    original = Path.replace
+    from pancancer_epigenetics import publication_transaction as tx
+    original = tx.promote
     failing = output_path(fixture, connectivity.OUTPUT_IDS[1])
 
-    def fail_replace(self, target):
-        if target == failing and self.name == failing.name:
+    def fail_replace(self, target, displaced):
+        if target == failing:
             raise OSError("synthetic publication fault")
-        return original(self, target)
+        return original(self, target, displaced)
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", fail_replace)
+        patch.setattr(tx, "promote", fail_replace)
         with pytest.raises(OSError, match="synthetic publication fault"):
             run_cell(env, 77)
     assert {path: path.read_bytes() for path in before} == before
@@ -382,13 +429,13 @@ def test_complete_all_not_evaluable_and_publication(fixture_factory, monkeypatch
     env["analysis_metadata"]["execution_timestamp_utc"] = "synthetic restart"
     metadata_target = paths[-1]
 
-    def fail_publication_and_restore(self, target):
-        if target == metadata_target:
+    def fail_publication_and_restore(self, target, displaced):
+        if target == registry or displaced.suffix == ".undo":
             raise OSError("synthetic restoration failure")
-        return original(self, target)
+        return original(self, target, displaced)
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", fail_publication_and_restore)
+        patch.setattr(tx, "promote", fail_publication_and_restore)
         with pytest.raises(RuntimeError, match="Publication interrupted"):
             run_cell(env, 77)
     recovery = metadata_target.parent / ".701-publication-recovery"
@@ -415,7 +462,7 @@ def test_same_shape_cache_corruption_and_incomplete_marker(tmp_path):
         connectivity.verify_cache(path, "cache-id", (2, 3), "float32")
 
 
-def test_primary_terminal_pvalues_and_all_non_inverse():
+def test_primary_terminal_pvalues_and_all_zero():
     env = dict(
         PROGRAM_IDS=["Z", "A"],
         perturbagen_ids=["C", "D"],
@@ -430,7 +477,7 @@ def test_primary_terminal_pvalues_and_all_non_inverse():
     env["MC_EXCEEDANCE_TARGET"] = 20
     for cell in (25, 26):
         run_cell(env, cell)
-    states = ["INVERSE", "INVERSE", "NON_INVERSE", "NOT_EVALUABLE"]
+    states = ["NEGATIVE", "POSITIVE", "ZERO", "UNAVAILABLE"]
     env["primary_family"] = pd.DataFrame(
         {
             "program_id": ["Z", "Z", "A", "A"],
@@ -440,9 +487,11 @@ def test_primary_terminal_pvalues_and_all_non_inverse():
         }
     )
     env.update(
-        mc_g=np.array([[20, 0], [0, 0]]),
-        mc_L=np.array([[23, 0], [23, 0]]),
-        stop_code=np.array([[1, 0], [2, 0]]),
+        EXECUTION_SPEC_HASH="fixture",
+        primary_decision=dict(decision_complete=True, sampling_complete=True),
+        mc_g=np.array([[20, 20], [0, 0]]),
+        mc_L=np.array([[23, 20], [23, 0]]),
+        stop_code=np.array([[1, 1], [2, 0]]),
     )
     for cell in (38, 39, 40):
         run_cell(env, cell)
@@ -453,14 +502,14 @@ def test_primary_terminal_pvalues_and_all_non_inverse():
     np.testing.assert_array_equal(
         primary["p_for_multiplicity"], [20 / 23, 1 / 24, 1, 1]
     )
-    env["primary_family"]["directional_status"] = "NON_INVERSE"
+    env["primary_family"]["directional_status"] = "ZERO"
     env["primary_family"]["evaluability_status"] = "EVALUABLE"
     for key in ("mc_g", "mc_L", "stop_code"):
-        env[key][:] = 0
+        env[key][:] = 1 if key == "stop_code" else 20
     for cell in (38, 39, 40):
         run_cell(env, cell)
     primary = env["primary_perturbagen_connectivity"]
-    assert primary["primary_support_status"].eq("NON_INVERSE").all()
+    assert primary["primary_support_status"].eq("EVALUABLE_NOT_BY_SUPPORTED").all()
     assert (
         primary[["p_conditional", "p_for_multiplicity", "q_BY_global", "q_BH_global"]]
         .eq(1)
@@ -470,7 +519,7 @@ def test_primary_terminal_pvalues_and_all_non_inverse():
 
 
 @pytest.mark.parametrize(
-    ("program", "status"), [("A", "NON_INVERSE"), ("Z", "INVERSE_NOT_BY_SUPPORTED")]
+    ("program", "status"), [("A", "EVALUABLE_NOT_BY_SUPPORTED"), ("Z", "EVALUABLE_NOT_BY_SUPPORTED")]
 )
 def test_observed_losses_and_scalar_batch_agreement(fixture_factory, program, status):
     fixture = fixture_factory((program,), signature_losses=True)
@@ -486,11 +535,11 @@ def test_observed_losses_and_scalar_batch_agreement(fixture_factory, program, st
     assert primary.loc["B", "n_evaluable_cell_lines"] == 4
     assert primary.loc["C", "n_evaluable_lineages"] == 3
     assert primary.loc["D", "n_evaluable_signatures"] == 0
-    assert np.isnan(primary.loc["D", "C_RL"])
+    assert np.isnan(primary.loc["D", "C_raw"])
     assert (
         primary.loc[["B", "C", "D"], "primary_support_status"].eq("NOT_EVALUABLE").all()
     )
-    assert env["next_replicate_id"] == (0 if program == "A" else 20)
+    assert env["next_replicate_id"] == 20
     assert env["hierarchy_losses"]["signature"] == fixture.zero_norm_rows.sum()
     selected = np.zeros((4, 1), dtype=bool)
     selected[0, 0] = True
@@ -531,7 +580,7 @@ def test_competitive_resumes_fixed_draws_only_for_primary_support(tmp_path):
         "competitive_checkpoint_id": "competitive-test",
         "CHECKPOINT_INTERVAL": 1000,
         "supported_mask": np.array([[True, False]]),
-        "observed_rl_matrix": np.array([[-0.5, -0.5]]),
+        "observed_matrix": np.array([[-0.5, -0.5]]),
         "score_competitive_pseudoprogram_draw": score,
     }
     with pytest.raises(ValueError, match="authorization"):
@@ -670,12 +719,34 @@ def test_calibration_gate_reuses_only_complete_compatible_evidence(
     report_path.write_bytes(upstream.canonical_json(report) + b"\n")
     with pytest.raises(ValueError, match="calibration evidence"):
         run_cell(env, 14)
+    for field in ("peak_sampled_rss_bytes", "peak_sampled_run_storage_bytes"):
+        report = json.loads(original)
+        report["measurements"]["cache"][field] = 10**15
+        report_path.write_bytes(upstream.canonical_json(report) + b"\n")
+        with pytest.raises(ValueError, match="calibration evidence"):
+            run_cell(env, 14)
+    for seconds in (-1, float("inf"), float("nan"), "invalid"):
+        report = json.loads(original)
+        report["total_elapsed_seconds"] = seconds
+        # JSON permits non-finite literals by default, but canonical evidence does not.
+        if isinstance(seconds, float) and not math.isfinite(seconds):
+            report_path.write_text(json.dumps(report), encoding="utf-8")
+        else:
+            report_path.write_bytes(upstream.canonical_json(report) + b"\n")
+        with pytest.raises(ValueError, match="calibration evidence"):
+            calibration.verify_evidence(directory, envelope)
     report = json.loads(original)
-    report["measurements"]["cache"]["peak_sampled_rss_bytes"] = 10**15
+    report["measurements"]["cache"]["seconds"] = report["total_elapsed_seconds"] + 1
     report_path.write_bytes(upstream.canonical_json(report) + b"\n")
     with pytest.raises(ValueError, match="calibration evidence"):
-        run_cell(env, 14)
-    report_path.write_bytes(original)
+        calibration.verify_evidence(directory, envelope)
+    for hours in (2, 4, 24, 120):
+        report = json.loads(original)
+        report["total_elapsed_seconds"] = hours * 3600
+        report["measurements"]["cache"]["seconds"] = hours * 3600 - 60
+        report_path.write_bytes(upstream.canonical_json(report) + b"\n")
+        evidence = calibration.verify_evidence(directory, envelope)
+        assert evidence["total_elapsed_seconds"] == hours * 3600
     run_cell(env, 14)
     env["calibration_envelope"] = {**envelope, "execution_identity": "stale"}
     with pytest.raises(ValueError, match="calibration evidence"):
@@ -721,7 +792,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
     env = {}
     run_cell(env, 2)
     weights = np.array([[4.0, -2.0], [-3.0, 5.0], [2.0, -4.0], [-1.0, 1.0]])
-    multipliers = np.array([1.0, -1.0])
+    multipliers = np.ones(2)
     perturbagens = ["A", "B", "C", "D"]
     delta = 2.0**-40
     values, records, keys = [], [], []
@@ -757,7 +828,6 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
         query_bing_row_indices=np.arange(4),
         frozen_weight_matrix=weights,
         frozen_weight_norms=np.linalg.norm(weights, axis=0),
-        resistance_like_multiplier_vector=multipliers,
         PROGRAM_IDS=["Z", "A"],
         perturbagen_ids=np.asarray(perturbagens),
         STRATUM_IDS=tuple(strata),
@@ -772,7 +842,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
     hierarchy, masks = env["aggregate_signature_scores"](raw)
     observed = hierarchy["perturbagen"] * multipliers
     env.update(query_signature_norms=norms, observed_masks=masks)
-    eligible = np.isfinite(observed) & (observed < 0)
+    eligible = np.isfinite(observed)
     assert eligible.sum() == 6
     reference_observed = _reference_connectivity(
         block, keys, weights, multipliers, perturbagens
@@ -784,7 +854,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
     batch = env["score_primary_batch"](ids, eligible)
     scalar = np.concatenate([env["score_primary_batch"]([i], eligible) for i in ids])
     np.testing.assert_array_equal(scalar, batch)
-    indicators = batch <= observed
+    indicators = np.abs(batch) >= np.abs(observed)
     reference_indicators, identity_replicates = [], []
     for replicate in ids:
         pseudo = weights.copy()
@@ -795,7 +865,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
         reference = _reference_connectivity(
             block, keys, pseudo, multipliers, perturbagens
         )
-        reference_indicators.append(reference <= reference_observed)
+        reference_indicators.append(np.abs(reference) >= np.abs(reference_observed))
         if np.array_equal(pseudo, weights):
             identity_replicates.append(replicate)
             np.testing.assert_array_equal(batch[replicate], observed)
@@ -805,7 +875,7 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
         sparse = env["score_primary_batch"]([replicate], active)[0]
         np.testing.assert_array_equal(sparse[active], batch[replicate][active])
         np.testing.assert_array_equal(
-            (sparse <= observed)[active], indicators[replicate][active]
+            (np.abs(sparse) >= np.abs(observed))[active], indicators[replicate][active]
         )
 
     gaps = (batch - observed)[:, eligible]
@@ -842,10 +912,11 @@ def test_actual_coupled_scoring_and_restart_at_numerical_boundary(tmp_path):
     env["primary_family"] = keys.to_frame(index=False).set_axis(
         ["program_id", "pert_id"], axis=1
     )
-    env["primary_family"]["directional_status"] = np.where(
-        eligible.T.ravel(), "INVERSE", "NOT_EVALUABLE"
+    env["primary_family"]["evaluability_status"] = np.where(
+        eligible.T.ravel(), "EVALUABLE", "NOT_EVALUABLE"
     )
-    env.update(FINAL_BMAX=bmax, MC_EXCEEDANCE_TARGET=h)
+    env.update(FINAL_BMAX=bmax, MC_EXCEEDANCE_TARGET=h, EXECUTION_SPEC_HASH="fixture",
+               primary_decision=dict(decision_complete=True, sampling_complete=True))
     expected = {
         "g": np.zeros_like(observed, dtype=int),
         "L": np.zeros_like(observed, dtype=int),

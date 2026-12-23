@@ -64,22 +64,10 @@ LOCATIONS = {
         f"{METADATA_DIR}/tcga_primary_tumor_multiomic_confounder_covariates.csv",
     ),
 }
-CPTAC_COUNTS = dict(
-    zip(
-        (
-            "TCGA-HNSC",
-            "TCGA-LUAD",
-            "TCGA-LUSC",
-            "TCGA-PAAD",
-            "TCGA-SKCM",
-            "TCGA-STAD",
-            "TCGA-UCEC",
-        ),
-        (36, 178, 89, 88, 138, 142, 56),
-    )
+LINEAGES = (
+    "TCGA-HNSC", "TCGA-LUAD", "TCGA-LUSC", "TCGA-PAAD",
+    "TCGA-SKCM", "TCGA-STAD", "TCGA-UCEC",
 )
-TCGA_COUNTS = dict(zip(CPTAC_COUNTS, (520, 512, 500, 178, 103, 412, 543)))
-ATTRITION = {"ACCEPTED": 727, "AMBIGUOUS": 351, "UNMAPPED": 4}
 SCHEMAS = {
     "proposed_cohort": (
         "project_id case_uuid case_submitter_id sample_uuid sample_submitter_id "
@@ -101,20 +89,6 @@ SCHEMAS = {
         "source_112_invalid_count_values n_reference_genes n_reference_genes_present "
         "n_reference_genes_missing complete_feature_coverage raw_count_compatibility_status"
     ).split(),
-}
-LOADING = {
-    "tumor_loading": "center_then_l2_normalize",
-    "cell_line_loading": "orient_by_notebook_400_multiplier_then_center_then_l2_normalize",
-    "system_weighting": "equal_0.5_0.5",
-    "final_consensus_loading": "l2_normalized_equal_weight_average",
-    "orientation_anchor": "tumor_rna_component",
-}
-SCORE = {
-    "gene_standardization": "within_system_mean0_sd1",
-    "projection": "standardized_expression_dot_consensus_loading",
-    "final_score_standardization": "within_system_per_program_mean0_sd1",
-    "cross_system_joint_normalization": False,
-    "absolute_score_scale_cross_system_comparable": False,
 }
 
 
@@ -229,28 +203,29 @@ def phase4_reference(root, registry, registry_path):
         )
 
     metadata = tables[CONSTRUCTION]
-    expected = {
-        "notebook": "401_consensus_program_construction",
-        "construction_unit": "unique_supported_rna_correspondence_event",
-        "eligible_correspondence_class": "SUPPORTED_CORRESPONDENCE",
-        "consensus_program_count": len(program_ids),
-        "shared_gene_count": len(ids),
-        "gene_universe": "frozen_cross_system_universe_from_notebook_400",
-        "loading_construction": LOADING,
-        "score_construction": SCORE,
-    }
-    if (
-        any(
-            metadata.get(key) != value or type(metadata[key]) is not type(value)
-            for key, value in expected.items()
-        )
-        or metadata["inputs"]["shared_gene_universe"] != entries[UNIVERSE]["path"]
-        or metadata["outputs"]["program_catalog"] != entries[CATALOG]["path"]
-        or metadata["outputs"]["gene_weights"] != entries[WEIGHTS]["path"]
+    from pancancer_epigenetics.phase4_handoff import SCHEMA, identities
+
+    if not program_ids:
+        raise ValueError("Zero consensus requires the structural nonexecution receipt")
+    expected = dict(
+        schema=SCHEMA, state="constructed", applicability="qualified",
+        catalog_order=list(program_ids), consensus_program_count=len(program_ids),
+        shared_gene_count=len(ids), gene_axis=list(symbols),
+        gene_map=identities(entries)[UNIVERSE],
+    )
+    if any(metadata.get(k) != v for k, v in expected.items()) or any(
+        metadata["outputs"][key] != {
+            field: entries[key][field] for field in ("path", "size_bytes", "sha256", "shape")
+        } for key in (WEIGHTS, CATALOG)
     ):
-        raise ValueError(
-            "Notebook 401 construction metadata disagrees with the reference"
-        )
+        raise ValueError("Notebook 401 construction metadata disagrees with the reference")
+    for side in ("tumor", "cell_line"):
+        moments = metadata["reference_moments"][side]
+        for axis, size in (("genes", len(ids)), ("programs", len(program_ids))):
+            values = np.asarray([moments[axis]["mean"], moments[axis]["sd"]], dtype=float)
+            if (moments["ddof"] != 1 or values.shape != (2, size)
+                    or not np.isfinite(values).all() or (values[1] <= 0).any()):
+                raise ValueError("Invalid source reference moments")
 
     weights = tables[WEIGHTS]
     keys = ["consensus_program_id", "gene_symbol"]
@@ -295,12 +270,12 @@ def phase4_reference(root, registry, registry_path):
     return matrix, symbols.tolist(), entries, payloads[UNIVERSE]
 
 
-def cohort_113(root, feature, *, lineage_counts=CPTAC_COUNTS, attrition=ATTRITION):
+def cohort_113(root, feature, *, lineage_counts=None, attrition=None):
     directory = canonical_path(root, METADATA_DIR)
     for name in (source.MANIFEST_NAME, *source.OUTPUT_NAMES.values()):
         canonical_path(root, f"{METADATA_DIR}/{name}")
     manifest, tables, payload = source.read_bundle(
-        directory, root.resolve(), directory, SCHEMAS, set(lineage_counts)
+        directory, root.resolve(), directory, SCHEMAS, set(lineage_counts or LINEAGES)
     )
     expected_feature = {key: feature[key] for key in ("path", "sha256")}
     if (
@@ -313,8 +288,11 @@ def cohort_113(root, feature, *, lineage_counts=CPTAC_COUNTS, attrition=ATTRITIO
     cohort = tables["proposed_cohort"]
     ledger = tables["candidate_eligibility"]
     if (
-        manifest["cohort"]["lineage_counts"] != lineage_counts
-        or ledger["lineage_mapping_status"].value_counts().to_dict() != attrition
+        manifest["cohort"]["lineage_counts"] != cohort["tcga_lineage"].value_counts().to_dict()
+        or set(manifest["cohort"]["lineage_counts"]) != set(lineage_counts or LINEAGES)
+        or (lineage_counts is not None and manifest["cohort"]["lineage_counts"] != lineage_counts)
+        or (attrition is not None and ledger["lineage_mapping_status"].value_counts().to_dict() != attrition)
+        or not ledger["lineage_mapping_status"].isin(["ACCEPTED", "AMBIGUOUS", "UNMAPPED"]).all()
     ):
         raise ValueError("Notebook 113 source population or lineage attrition differs")
     for key in source.IDENTITY:
@@ -350,7 +328,7 @@ def cohort_113(root, feature, *, lineage_counts=CPTAC_COUNTS, attrition=ATTRITIO
         },
         "outputs": manifest["derived_outputs"],
         "cohort": manifest["cohort"],
-        "attrition": attrition,
+        "attrition": ledger["lineage_mapping_status"].value_counts().to_dict(),
         "readiness": manifest["readiness"],
         "feature": expected_feature,
     }
@@ -473,7 +451,7 @@ def h5_matrix(handle, name, shape):
     return dataset
 
 
-def tcga_reference(root, registry, frozen, *, lineage_counts=TCGA_COUNTS):
+def tcga_reference(root, registry, frozen, *, lineage_counts=None):
     genes, gene_entry, _ = registered_table(
         root, registry, TCGA_GENES, dtype={"gene_id": "string"}
     )
@@ -495,9 +473,10 @@ def tcga_reference(root, registry, frozen, *, lineage_counts=TCGA_COUNTS):
         str(i) for i in range(len(samples))
     ]:
         raise ValueError("Notebook 205 sample columns are out of order")
-    selected = samples["project_id"].isin(lineage_counts)
+    selected = samples["project_id"].isin(lineage_counts or LINEAGES)
     matched = samples.loc[selected].reset_index(drop=True)
-    if matched["project_id"].value_counts().to_dict() != lineage_counts:
+    counts = matched["project_id"].value_counts().to_dict()
+    if set(counts) != set(lineage_counts or LINEAGES) or (lineage_counts is not None and counts != lineage_counts):
         raise ValueError(
             "Notebook 205 lineage denominators differ from the accepted reference"
         )

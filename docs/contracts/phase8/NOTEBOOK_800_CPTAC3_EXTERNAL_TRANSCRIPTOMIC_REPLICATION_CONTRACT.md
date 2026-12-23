@@ -1,8 +1,10 @@
 # Notebook 800 — External Transcriptomic Program Replication in CPTAC-3
 
-**Phase:** 8 — Orthogonal validation  
-**Notebook:** `notebooks/phase8_orthogonal_validation/800_external_bulk_cohorts.ipynb`  
-**Scientific status:** The retrospective execution described three Phase 4 programs and 2,389 genes across seven matched lineages. The prospective execution interface awaits an owner-authorized run with authenticated upstream inputs. The 727 proposed CPTAC-3 tumors remain defined by Notebook 113.
+> **[Controlling specification](../README.md) · Approved scientific scope.** Use the complete authenticated catalog and common empty-result rules. Structural metrics and percentile summaries are descriptive. Donor independence must be reported separately.
+
+**Phase:** 8 — Orthogonal validation
+**Notebook:** `notebooks/phase8_orthogonal_validation/800_external_bulk_cohorts.ipynb`
+**Scope** With zero consensus, record non-applicability before preparation. Otherwise authenticate the complete 401 release, including source moments, signed axes, scores, context and fidelity. Compute external quantities independently.
 
 ## 1. Scientific objective and scope
 
@@ -14,42 +16,29 @@ This notebook does not discover or refit programs, reconstruct the CPTAC-3 sourc
 
 ## 2. Reference programs and external study population
 
-Use the registered Notebook 400 shared universe, Notebook 401 signed weights, program catalog and construction metadata. Verify their producers, canonical paths, byte sizes, SHA-256 and declared dimensions. Use the catalog row order and the universe row order, with unique version-normalized Ensembl identities and unambiguous gene symbols. Require one finite consensus weight per program and gene, usable pair weights and agreement on source axes, cell-line programs and orientations. The recorded Phase 4 definitions govern projection. Use the signed weight values directly. The three programs and 2,389 genes in retained outputs describe the historical execution.
+Use the registered Notebook 400 shared universe, Notebook 401 signed weights, program catalog and construction metadata. Verify their producers, canonical paths, byte sizes, SHA-256 and declared dimensions. Use the catalog row order and the universe row order, with unique version-normalized Ensembl identities and unambiguous gene symbols. Require one finite consensus weight per program and gene, usable pair weights and agreement on source axes, cell-line programs and orientations. The recorded Phase 4 definitions govern projection. Use the signed weight values directly.
 
-The external source is the GDC `CPTAC-3` primary-tumor STAR Counts RNA-seq inventory constructed and audited under **Notebook 113 — CPTAC-3 External Cohort Construction and Eligibility**. Its proposed source membership contains **727 unique cases and 727 primary RNA files**:
-
-| Harmonized TCGA lineage | Proposed cases |
-| --- | ---: |
-| TCGA-LUAD | 178 |
-| TCGA-LUSC | 89 |
-| TCGA-STAD | 142 |
-| TCGA-SKCM | 138 |
-| TCGA-PAAD | 88 |
-| TCGA-UCEC | 56 |
-| TCGA-HNSC | 36 |
-| **Total** | **727** |
-
-These are **source candidates**, not an automatically frozen inferential cohort. The corresponding 1,082-case primary-source universe, 355 non-proposed cases, separately tracked multiplicity and ambiguous-ancestry records, and precise inclusion reasons remain defined by the Notebook 113 contract. Do not rebuild, reselect, relabel or replace cases after examining external expression or program outcomes.
+Use the complete eligible 113 CPTAC-3 STAR Counts cohort across HNSC, LUAD, LUSC, PAAD, SKCM, STAD and UCEC. Derive denominators and attrition from authenticated source records. Retain multiplicity and ambiguous ancestry flags.
 
 Externality is supported at the **cohort provenance** level; complete donor-level non-overlap with TCGA has not been genetically established. Missing independently comparable read-level sequencing QC is an explicit uncertainty, not a sample-level QC PASS or automatic rejection. These limitations accompany the interpretation of any external result.
 
 ## 3. Input acceptance and reproducibility checks
 
-Before expression projection or inferential computations, read the exact locally generated `113_source_provenance_manifest.json`, `113_proposed_external_source_cohort.csv`, `113_primary_candidate_case_eligibility.csv` and `113_raw_count_compatibility.csv`. Recompute and compare the three recorded CSV SHA-256 fingerprints against the manifest; verify source identities, stable file and case IDs, permitted inclusion statuses, one source primary RNA file per case, all 727 proposed rows and the seven lineage totals. Read cohort-readiness and source-limitations statuses from the manifest rather than expecting a separate readiness file. The expected source classifications are `COHORT_LEVEL_EXTERNALITY_ASSUMED` and `NOT_INDIVIDUALLY_VERIFIED`; the readiness fields are `cohort_frozen=false`, `external_analysis_authorized=false`, `read_level_qc_status=QC_UNASSESSED` and `cross_platform_comparability=NOT_ESTABLISHED`. None of these flags is an outcome of the Notebook 800 inferential tests, nor may they be silently overridden. Use the complete eligibility and attrition tables for denominator reconciliation rather than deriving a new cohort from filenames or clinical characteristics.
+Before expression projection or inferential computations, read the exact locally generated `113_source_provenance_manifest.json`, `113_proposed_external_source_cohort.csv`, `113_primary_candidate_case_eligibility.csv` and `113_raw_count_compatibility.csv`. Recompute and compare the three recorded CSV SHA-256 fingerprints against the manifest; verify source identities, stable file and case IDs, permitted inclusion statuses, one source primary RNA file per case, all proposed rows and the seven lineage totals. Read cohort-readiness and source-limitations statuses from the manifest rather than expecting a separate readiness file. The expected source classifications are `COHORT_LEVEL_EXTERNALITY_ASSUMED` and `NOT_INDIVIDUALLY_VERIFIED`; the readiness fields are `cohort_frozen=false`, `external_analysis_authorized=false`, `read_level_qc_status=QC_UNASSESSED` and `cross_platform_comparability=NOT_ESTABLISHED`. None of these flags is an outcome of the Notebook 800 inferential tests, nor may they be silently overridden. Use the complete eligibility and attrition tables for denominator reconciliation rather than deriving a new cohort from filenames or clinical characteristics.
 
-Require the Notebook 113 feature-reference path and SHA-256 to match the authenticated Notebook 400 file and the compatibility denominators to match its universe. Reconcile the 1,082-row eligibility ledger and its 355 excluded cases with all three authenticated tables. Verify each consumed STAR Counts payload against its canonical file path, byte size and provider MD5 before parsing those bytes. These checks establish input identity and matrix construction integrity. The upstream technical and source eligibility audits are reused. A missing input, checksum mismatch, unexpected duplicated case/file, contradictory status or incompatible program version **halts the affected analysis** pending source or reference correction. An integrity failure must not be bypassed by reconstructing membership inside Notebook 800. Do not derive new source eligibility, tumor-lineage mappings or raw-count feature-coverage status within Notebook 800. If integrity or membership checks fail, stop and correct the originating producer rather than reconstructing a more favorable downstream cohort.
+Require the Notebook 113 feature-reference path and SHA-256 to match the authenticated Notebook 400 file and the compatibility denominators to match its universe. Reconcile the eligibility ledger and its excluded cases with all three authenticated tables. Verify each consumed STAR Counts payload against its canonical file path, byte size and provider MD5 before parsing those bytes. These checks establish input identity and matrix construction integrity. The upstream technical and source eligibility audits are reused. A missing input, checksum mismatch, unexpected duplicated case/file, contradictory status or incompatible program version **halts the affected analysis** pending source or reference correction. An integrity failure must not be bypassed by reconstructing membership inside Notebook 800. Do not derive new source eligibility, tumor-lineage mappings or raw-count feature-coverage status within Notebook 800. If integrity or membership checks fail, stop and correct the originating producer rather than reconstructing a more favorable downstream cohort.
 
 Maintain a deterministic, versioned execution environment and recorded input hashes. Separate checks of file identity and raw-count compatibility from checks of biological analytical validity: passing the former is necessary but not sufficient for the latter.
 
 ## 4. Transcriptomic data preparation and program projection
 
-The audited external input representation is the GDC STAR Counts **`unstranded` raw-count column**, with uniquely version-normalized Ensembl gene IDs, nonnegative integer values and all **2,389** frozen reference genes present in the **727** proposed files. Identifier coverage does not establish numerical comparability across sequencing workflows.
+The audited external input representation is the GDC STAR Counts **`unstranded` raw-count column**, with uniquely version-normalized Ensembl gene IDs, nonnegative integer values and every gene from the authenticated Notebook 400 universe present in the proposed files. Identifier coverage does not establish numerical comparability across sequencing workflows.
 
 ### 4.1. Primary normalization
 
 - The independently normalized CPTAC-3 matrix is generated by [`scripts/r/800_cptac3_tmm_logcpm.R`](../../../scripts/r/800_cptac3_tmm_logcpm.R) using `edgeR` and `rhdf5`.
 - `filterByExpr` uses the seven matched lineages as groups on the broad protein-coding count matrix. The call uses the installed `edgeR` defaults. Subsetting with `keep.lib.sizes = FALSE` recomputes library sizes on retained genes. `normLibSizes(method = "TMM")` estimates the normalization factors on the filtered matrix.
-- For all 2,389 frozen genes, the script calculates log2-CPM from their raw counts via `cpm(log = TRUE, prior.count = 2)` with explicit effective library sizes (filtered library size multiplied by its TMM factor). The filter determines the TMM reference and the full frozen feature set is used in projection and structural analysis.
+- For every gene in that authenticated universe, the script calculates log2-CPM from their raw counts via `cpm(log = TRUE, prior.count = 2)` with explicit effective library sizes (filtered library size multiplied by its TMM factor). The filter determines the TMM reference and the full frozen feature set is used in projection and structural analysis.
 
 ### 4.2. Agreed immutable program projection
 
@@ -63,7 +52,7 @@ The audited external input representation is the GDC STAR Counts **`unstranded` 
 
 The script reports the number of protein-coding genes retained for TMM and the number of frozen genes passing `filterByExpr`. Notebook 205 used a `CPM >= 1` gene-presence criterion. The R script prints the CPTAC-3 filter diagnostic. The reported assessment does not include a numerical comparison of the two filtering rules.
 
-Both cohorts use GDC STAR Counts. In the historical source metadata, CPTAC-3 records the Illumina platform for 726 tumors and has one missing platform label in SKCM. Library preparation, read-level sequencing quality and batch comparability remain unresolved. See Section 10 for the execution inputs and session information.
+Both cohorts use GDC STAR Counts. Report platform availability by lineage. Library preparation, read-level sequencing quality and batch comparability remain unresolved. See Section 10 for the execution inputs and session information.
 
 ## 5. Structural replication target and analysis design
 
@@ -72,7 +61,6 @@ Both cohorts use GDC STAR Counts. In the historical source metadata, CPTAC-3 rec
 The **approved primary scientific property** is **within-lineage preservation in CPTAC-3 of the TCGA reference gene–gene coexpression structure** for each frozen signed consensus program. A favorable projection score alone cannot establish this property. The **approved complementary property** is within-CPTAC-3 signed multigene coherence, evaluated without treating score–constituent-gene association as independent evidence.
 
 TCGA and CPTAC-3 must be evaluated separately for each of the seven accepted matching lineages. The TCGA reference is estimated from its observed tumors, not assumed to be an error-free true network. A result for one lineage does not automatically generalize to other cancer types.
-
 
 ### 5.2. Primary descriptive structural statistic
 
@@ -110,14 +98,13 @@ This is an imperfect finite-sample estimate of the analogous population differen
 
 All primary effect sizes are program-by-lineage; do not pool cancers naïvely, treat millions of dependent gene pairs as independent samples, or choose lineages after observing their external values. Similar edge patterns may reflect proliferation, immune/stromal composition, tumor purity, platform or batch effects rather than a specific epigenetic program. An external structural association is not clinical resistance prediction, causal validation or therapeutic reversal.
 
-
 ## 6. Reference reliability, tumor-level uncertainty and evaluability
 
 ### 6.1. Estimation units and inferential scope
 
 Analyze the seven accepted lineages separately, using one tumor/case as the independent observational and resampling unit within each cohort. Compute the original full-cohort `T`, `Delta_M` and cohort-specific signed median/mean per program and lineage. TCGA is an estimated source reference, not a true, error-free network.
 
-The reporting family is the full authenticated program axis crossed with the seven prespecified lineages. The retrospective execution contained 21 comparisons on dependent data. No no-replication null, p-value, equivalence margin, multiplicity correction, binary replication decision or confirmatory claim is approved. 'Primary' denotes priority of descriptive interpretation for `T`, not inferential significance. Observed results cannot retroactively change case selection, program definitions or methodological choices.
+The reporting family is the full authenticated program axis crossed with the seven prespecified lineages. No no-replication null, p-value, equivalence margin, multiplicity correction, binary replication decision or confirmatory claim is approved. 'Primary' denotes priority of descriptive interpretation for `T`, not inferential significance. Observed results cannot retroactively change case selection, program definitions or methodological choices.
 
 ### 6.2. Joint independent-cohort tumor bootstrap
 
@@ -147,7 +134,6 @@ For internal reference characterization, use eight deterministic TCGA tumor spli
 
 No weight reassignment/permutation, additional edge statistic or Fisher-`atanh` sensitivity is required or approved as a no-replication null. Any later hypothesis test, null calibration, FDR/FWER family or novel sensitivity would require a separate prospective specification; the present contract does **not** authorize it.
 
-
 ## 7. Lineage-aware evaluability and interpretation
 
 Retain the seven accepted CPTAC-3 source denominators (HNSC 36, LUAD 178, LUSC 89, PAAD 88, SKCM 138, STAD 142, UCEC 56) and the frozen, lineage-matched TCGA denominators. Apply the same preflight, bootstrap and matched-`n` rules to all lineages. Distinguish **technical evaluability**, **statistical precision** and **biological interpretability**. A technically evaluable lineage may have substantial uncertainty or an inconclusive effect; it remains reportable. Never pool cancer types to rescue small sample groups or select lineages after viewing their external effects.
@@ -169,7 +155,7 @@ Notebook 800 verifies the source and frozen-program identities, prepares CPTAC-3
 Each stage requires a separate owner decision. Set the environment variables before starting its process or notebook kernel. A missing or unexpected stage halts execution. Keep the Notebook 113 readiness declarations unchanged.
 
 1. Set `NOTEBOOK800_STAGE=prepare` and `NOTEBOOK800_EXECUTION_ID` to a new lowercase ID using letters, digits, underscores or hyphens, beginning with a letter or digit. Run Notebook 800 cells 2–11. This authenticates the Phase 4 reference and four-file Notebook 113 handoff, constructs the broad unstranded count matrix, and writes the `prepared/` bundle under `data/interim/phase8/executions/<id>/`. Save the printed preparation manifest SHA-256 for the next stages.
-2. Set `NOTEBOOK800_STAGE=normalize`, the same `NOTEBOOK800_EXECUTION_ID` and `NOTEBOOK800_PREPARED_SHA256` to that exact digest. From the repository root, run `Rscript --vanilla scripts/r/800_cptac3_tmm_logcpm.R`. R requires `edgeR` with `normLibSizes`, `rhdf5`, `jsonlite` and `digest`. If R runs with a separate user package library, set `R_LIBS_USER` accordingly. R verifies the manifest pin, normalization configuration, script SHA-256, and a private snapshot of each exchange input, including the exact Notebook 400 CSV and ordered gene and sample axes. It publishes `normalized/` with the HDF5 matrix, ordered axes, TMM factors, effective library sizes, filtering diagnostics, R session and completion manifest.
+2. Set `NOTEBOOK800_STAGE=normalize`, the same `NOTEBOOK800_EXECUTION_ID` and `NOTEBOOK800_PREPARED_SHA256` to that exact digest. From the repository root, run `python -m pancancer_epigenetics.r_launcher`. R requires `edgeR` with `normLibSizes`, `rhdf5`, `jsonlite` and `digest`. The authenticated launcher sets the personal library in its child process. R verifies the manifest pin, normalization configuration, script SHA-256, and a private snapshot of each exchange input, including the exact Notebook 400 CSV and ordered gene and sample axes. It publishes `normalized/` with the HDF5 matrix, ordered axes, TMM factors, effective library sizes, filtering diagnostics, R session and completion manifest.
 3. Set `NOTEBOOK800_STAGE=analyze`, the same ID and preparation digest. Start a fresh Notebook 800 kernel and run cells 2–38. The notebook reauthenticates the upstream declarations, preparation, and completed R bundle. It authenticates the three registered Notebook 205 inputs and the Notebook 204 covariates. The Notebook 205 expression dataset is genes × samples and its source axes must agree with the registered metadata. The seven accepted TCGA denominators in sorted lineage order are 520, 512, 500, 178, 103, 412 and 543. The Notebook 204 table serves only the descriptive coverage assessment.
 4. Read the local `receipts/` alongside the completion manifests. The final receipt is written only after projection, preflight, bootstrap, both sensitivities and family checks pass. The lineage checkpoint binds the source and reference identities, exact analytical matrices and ordered axes, pair weights, bootstrap specification and RNG mapping, code, contract and runtime. Each completion binds both the result and failure log. Exhausted lineages have explicit technical status and preserve the failure accounting. Such a run has no successful final receipt.
 

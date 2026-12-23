@@ -12,6 +12,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pancancer_epigenetics import publication_transaction as tx
+
 from pancancer_epigenetics import phase2_programs as programs
 from pancancer_epigenetics.phase2_normalization import (
     build_filtered_counts,
@@ -49,7 +51,7 @@ def run_cells(number, context, *, first=0, stop=None):
             ("BOOTSTRAP_ITERATIONS", "1000", 12),
         ):
             source = re.sub(
-                rf"(?m)^{constant} = {historical}$", f"{constant} = {reduced}", source
+                rf"(?m)^( *){constant} = {historical}$", rf"\g<1>{constant} = {reduced}", source
             )
         # Display-only summaries index the fit at the production ranks.
         source = re.sub(
@@ -400,16 +402,29 @@ def test_filtered_count_and_normalization_validation(workspace, tmp_path):
         )
 
 
+@pytest.mark.local_r
 def test_sequential_reconstruction(workspace, r_environment, tmp_path, monkeypatch):
+    from runtime_fixture import authorized_exchange
+
+    authorized_exchange(tmp_path, "205")
     n205 = context()
-    gate = next(
-        i
-        for i, cell in enumerate(CELLS[205])
-        if "sex_review_evidence = decision_evidence(" in "".join(cell["source"])
-    )
+    from pancancer_epigenetics import method205
+    from pancancer_epigenetics.current_evidence import identity
+    gate = 99
     initial_registry = Paths.artifact_registry.read_bytes()
+    binding = dict(run="synthetic", attempt="fixture", policy=identity("fixture"),
+                   preparation=identity("prepared"), stage="205", rules=method205.RULES, branch="primary")
+    with pytest.raises(PermissionError, match="Missing current"):
+        method205.active(None)
+    def fixture_gate(ns):
+        folder = tmp_path / ("proof" + str(len(list(tmp_path.glob("proof*")))))
+        folder.mkdir()
+        monkeypatch.setattr(method205,"active",lambda args:(folder,binding))
+        run_cells(205, ns, stop=gate)
+        method205.anchor(folder, binding)
+    fixture_gate(n205)
     with pytest.raises(RuntimeError, match="Scientific review required"):
-        run_cells(205, n205)
+        programs.apply_sex_decision(n205["pair_sex_sensitivity_summary"],n205["sex_review_evidence"])
     assert not any(path.exists() for path in programs.artifact_paths(205).values())
     assert Paths.artifact_registry.read_bytes() == initial_registry
     rebuild = n205["rebuild"]
@@ -448,7 +463,7 @@ def test_sequential_reconstruction(workspace, r_environment, tmp_path, monkeypat
     ]
     approve(changed, decision_file, monkeypatch)
     with pytest.raises(ValueError, match="current evidence"):
-        run_cells(205, n205, first=gate, stop=gate + 1)
+        programs.apply_sex_decision(changed_summary,packet)
     assert n205["sex_review_evidence"] == packet
     assert rebuild.release_lock.alive
     assert Paths.artifact_registry.read_bytes() == initial_registry
@@ -489,7 +504,8 @@ def test_sequential_reconstruction(workspace, r_environment, tmp_path, monkeypat
     n205["RNA_TMM_LOGCPM_H5_PATH"].write_bytes(b"superseded expression")
     n205["RNA_COUNTS_H5_PATH"].unlink()
     n205 = context()
-    run_cells(205, n205)
+    fixture_gate(n205)
+    run_cells(205, n205, first=gate)
     assert n205["refreshed_output_count"] == 11
 
     n206 = context()
@@ -569,13 +585,13 @@ def test_sequential_reconstruction(workspace, r_environment, tmp_path, monkeypat
     assert load_artifact_registry(Paths.artifact_registry) == old_registry
     assert all(path.read_bytes() == data for path, data in reference.items())
 
-    replace = Path.replace
+    replace = tx.promote
     recover = programs.Reconstruction._recover
 
-    def interrupt_promotion(path, target):
+    def interrupt_promotion(path, target, displaced):
         if target == destinations[0] and path.name == target.name:
             raise KeyboardInterrupt("synthetic interruption")
-        return replace(path, target)
+        return replace(path, target, displaced)
 
     def defer_recovery(rebuild):
         if rebuild.journal.exists():
@@ -583,7 +599,7 @@ def test_sequential_reconstruction(workspace, r_environment, tmp_path, monkeypat
         recover(rebuild)
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", interrupt_promotion)
+        patch.setattr(tx, "promote", interrupt_promotion)
         patch.setattr(programs.Reconstruction, "_recover", defer_recovery)
         with pytest.raises(RuntimeError, match="recovery is pending"):
             restart_publication()
@@ -627,6 +643,7 @@ def test_known_m_values(tmp_path):
         )
 
 
+@pytest.mark.local_r
 def test_r_numerical_agreement_and_stale_exchange(
     workspace, r_environment, tmp_path, monkeypatch
 ):
@@ -667,6 +684,9 @@ def test_r_numerical_agreement_and_stale_exchange(
         Paths.artifact_registry,
         Paths.root,
     )
+    from runtime_fixture import authorized_exchange
+
+    _, approved_env = authorized_exchange(tmp_path, "205")
     subprocess_run = subprocess.run
     calls = []
 
@@ -737,11 +757,39 @@ def test_r_numerical_agreement_and_stale_exchange(
         str(result),
     ]
     manifest.write_bytes(manifest_bytes + b"\n")
-    rejected = subprocess_run(args, capture_output=True, text=True)
+    rejected = subprocess_run(args, capture_output=True, text=True, env=approved_env, cwd=tmp_path)
     assert rejected.returncode and "does not match its SHA-256" in rejected.stderr
     manifest.write_bytes(manifest_bytes)
     rebuild.stage(inputs["samples"]).write_bytes(b"stale")
-    rejected = subprocess_run(args, capture_output=True, text=True)
+    rejected = subprocess_run(args, capture_output=True, text=True, env=approved_env, cwd=tmp_path)
     assert rejected.returncode and "identity differs for samples" in rejected.stderr
     assert not result.exists()
     rebuild.release_lock()
+
+
+@pytest.mark.parametrize("mode",["no_discovery","no_primary"])
+@pytest.mark.local_r
+def test_ab_empty(workspace,r_environment,tmp_path,monkeypatch,mode):
+    from runtime_fixture import authorized_exchange
+    from pancancer_epigenetics import method205 as a
+    authorized_exchange(tmp_path,"205")
+    folder=tmp_path/"proof"
+    folder.mkdir()
+    binding=dict(run="fixture",attempt="a",stage="205",rules=a.RULES,branch="strict")
+    monkeypatch.setattr(a,"active",lambda args:(folder,binding))
+    ns=context()
+    run_cells(205,ns,stop=73)
+    if mode=="no_discovery":
+        ns["cross_omic_candidate_pairs"]=ns["cross_omic_candidate_pairs"].iloc[:0].copy()
+    run_cells(205,ns,first=73,stop=84)
+    if mode=="no_primary":
+        ns["methylation_hm450_sex_metadata"]["sex_at_birth"]="male"
+        ns["methylation_hm450_sex_metadata"]["binary_sex_available"]=True
+    run_cells(205,ns,first=84,stop=99)
+    a.anchor(folder,binding)
+    run_cells(205,ns,first=99)
+    assert ns["program_discovery_metadata"]["cross_omic_candidates"]["route"]==mode
+    ns2=context()
+    run_cells(206,ns2)
+    assert ns2["program_robustness_metadata"]["profile"]["route"]=="empty"
+    assert ns2["refreshed_output_count"]==2

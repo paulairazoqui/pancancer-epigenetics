@@ -1,5 +1,7 @@
 # Data Harmonization Plan
 
+> **[Controlling specification](contracts/README.md) · Approved scientific scope.** Preserve native drug response units and the observed pair mask. Only the discovery summary uses drug centering. Catalog membership and denominator identities follow the scientific contracts.
+
 ## Purpose
 
 This document defines the data-harmonization, identifier-standardization, interoperability, and leakage-prevention policies used by the Pan-Cancer Epigenetics Framework. It describes infrastructure and quality-control procedures, not biological conclusions or downstream analytical claims.
@@ -38,7 +40,7 @@ Entity type: primary human tumors.
 Primary resources:
 
 * DepMap and CCLE expression resources;
-* GDSC, after cell-line representation freezing where relevant, for resistance-like pharmacogenomic phenotype associations.
+* GDSC, after cell-line representation freezing where relevant, for D01.v1 drug-centered relative response associations.
 
 Primary objective:
 
@@ -72,7 +74,7 @@ Functional dependencies (Phase 5), pharmacogenomic contexts (Phase 6), perturbat
 | TCGA methylation | Tumor discovery | Tumors | Epigenetic program discovery |
 | TCGA RNA-seq | Tumor discovery | Tumors | Transcriptomic and cross-omic discovery |
 | DepMap / CCLE | Cell-line discovery | Cell models | Independent transcriptomic program discovery |
-| GDSC | Pharmacogenomic phenotype and association context | Cell models and response measurements | Resistance-like phenotype associations after cell-line representation freezing and downstream pharmacogenomic context |
+| GDSC | Pharmacogenomic phenotype and association context | Cell models and response measurements | D01.v1 associations after cell-line representation freezing and downstream pharmacogenomic context |
 | DepMap CRISPR | Functional vulnerabilities | Cell models | Dependency profiling |
 | DepMap RNAi | Functional vulnerabilities | Cell models | Dependency profiling |
 | CTRP / PRISM | Pharmacogenomics | Drug-response measurements | Cross-screen pharmacogenomic context |

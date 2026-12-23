@@ -1,7 +1,7 @@
 import ast
 import json
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from decimal import Decimal
 from functools import wraps
 from math import fsum
@@ -114,6 +114,7 @@ class NotebookFixture:
             (self.historical_checkpoint.parent / name).write_bytes(name.encode())
         for relative in (
             execution.NOTEBOOK_PATH,
+            execution.ABSOLUTE_CONTRACT,
             execution.CONTRACT_PATH,
             "src/pancancer_epigenetics/phase7_execution.py",
             "src/pancancer_epigenetics/analysis_parameters.py",
@@ -273,6 +274,9 @@ class NotebookFixture:
             execution.LINCS_PREFIX + "landmark_gene_handoff",
             mapped.loc[mapped["in_landmark"]].iloc[::-1],
         )
+        signatures = signatures.assign(qc_pass=1, context_category="tumor_known_lineage")
+        if not signature_losses:
+            monkeypatch.setattr(execution, "PRIMARY_COVERAGE", (1, 1))
         self.add(
             execution.LINCS_PREFIX + "primary_signature_handoff", signatures.iloc[::-1]
         )
@@ -286,6 +290,7 @@ class NotebookFixture:
             .reset_index()
         )
         self.add(execution.LINCS_PREFIX + "primary_perturbagen_coverage", coverage)
+        self.add(execution.LINCS_PREFIX + "primary_compound_annotation", coverage[["pert_id"]])
         self.signatures, self.coverage = signatures, coverage
         self.gctx_ids, self.values = gctx_ids, values
         # Keep the benchmark's production storage requirement out of this tiny test.
@@ -398,7 +403,7 @@ def test_notebook_synthetic_end_to_end(setup_notebook, ids):
     assert tuple(query["program_id"].drop_duplicates()) == ids
     assert query.iloc[0]["frozen_weight"] == 1.0
     assert query.iloc[0]["phase4_orientation_multiplier"] == -1
-    assert query.iloc[0]["resistance_like_orientation_multiplier"] == 1
+    assert "resistance_like_orientation_multiplier" not in query
     assert query.iloc[0]["gctx_gene_index"] == list(fixture.gctx_ids).index("1")
     assert query.loc[query["gene_id"].isin([151, 302]), "cmap_style_arm"].isna().all()
     assert env["frozen_weight_matrix"].shape == (302, len(ids))
@@ -623,13 +628,110 @@ def test_benchmark_preserves_post_loss_evaluability_and_family(setup_notebook):
     fixture.publish()
 
 
-def test_nonfinite_values_still_block_exact_mad(setup_notebook):
+@pytest.mark.parametrize("n_signatures", [5, 6])
+def test_exact_mad_matches_original_and_releases_matrix_handles(
+    tmp_path, monkeypatch, n_signatures
+):
+    source = tmp_path / "synthetic.gctx"
+    values = np.resize(
+        np.array([-3.5, -1.25, -1.25, 0, 2, 2, 4.5], dtype=np.float32),
+        (n_signatures + 2, 37),
+    )
+    values[:, 36] = -1
+    with h5py.File(source, "x") as gctx:
+        gctx["0/DATA/0/matrix"] = values
+    signatures = np.arange(1, n_signatures + 1)
+    genes = np.arange(36, 1, -1)  # 32 genes followed by a short final batch.
+    env = {"display": lambda value: None}
+    run_cell(env, 2)
+    env.update(
+        n_bing_genes=len(genes),
+        n_primary_signatures=len(signatures),
+        bing_gene_universe=pd.DataFrame({"gctx_gene_index": genes}),
+        primary_signature_indices=signatures,
+        LINCS_LEVEL5_TRT_CP_PATH=source,
+        measure_benchmark_workload=nullcontext,
+        verify_raw_snapshot=lambda: None,
+    )
+
+    writer_handles = []
+    reader_files = []
+    open_memmap = np.lib.format.open_memmap
+    fromfile = np.fromfile
+
+    def capture_writer(*args, **kwargs):
+        writer = open_memmap(*args, **kwargs)
+        writer_handles.append(writer._mmap)
+        return writer
+
+    def capture_reader(file, *args, **kwargs):
+        reader_files.append(file)
+        return fromfile(file, *args, **kwargs)
+
+    monkeypatch.setattr(np.lib.format, "open_memmap", capture_writer)
+    monkeypatch.setattr(np, "fromfile", capture_reader)
+    run_directory = env["tempfile"].TemporaryDirectory(dir=tmp_path)
+    with run_directory as directory:
+        env.update(TEMP_DIR=Path(directory), run_directory=run_directory)
+        run_cell(env, 17)
+        assert len(writer_handles) == 1
+        assert writer_handles[0].closed
+        assert "block" not in env
+        assert "primary_bing_matrix" not in env
+
+        path = env["TEMP_BING_MATRIX_PATH"]
+        parked = path.rename(path.with_suffix(".parked"))
+        parked.rename(path)
+        run_cell(env, 18)
+        assert len(reader_files) == 2
+        assert all(file.closed and file.mode == "rb" for file in reader_files)
+        matrix = env["primary_bing_matrix"]
+        expected_matrix = values[np.ix_(signatures, genes)].T
+        np.testing.assert_array_equal(matrix, expected_matrix)
+        assert matrix.dtype == np.float32
+        assert not matrix.flags.writeable
+        original = expected_matrix.astype(np.float64)
+        medians = np.median(original, axis=1)
+        mads = np.median(np.abs(original - medians[:, None]), axis=1)
+        np.testing.assert_array_equal(env["gene_medians"], medians)
+        np.testing.assert_array_equal(env["gene_mads"], mads)
+
+        functions(env, [37])
+        env.update(
+            query_bing_row_indices=np.array([0, 33]), BENCHMARK_SIGNATURE_BLOCK_SIZE=3
+        )
+        blocks = list(env["benchmark_signature_blocks"](np.arange(n_signatures)))
+        scored = np.concatenate([block for _, block in blocks], axis=1)
+        assert scored.dtype == np.float64
+        np.testing.assert_array_equal(scored, original[[0, 33]])
+        run_cell(env, 68)
+        assert matrix._mmap.closed
+        assert not path.parent.exists()
+
+
+@pytest.mark.parametrize("nonfinite", [np.nan, np.inf, -np.inf])
+def test_nonfinite_values_still_block_exact_mad(setup_notebook, monkeypatch, nonfinite):
     fixture = setup_notebook()
     env = fixture.run(benchmark=True, stop=17)
-    env["primary_bing_matrix"][0, 0] = np.nan
+    path = env["TEMP_BING_MATRIX_PATH"]
+    with path.open("r+b") as file:
+        file.seek(env["bing_matrix_data_offset"])
+        np.array([nonfinite], dtype=np.float32).tofile(file)
+    reader_files = []
+    fromfile = np.fromfile
+
+    def capture_reader(file, *args, **kwargs):
+        reader_files.append(file)
+        return fromfile(file, *args, **kwargs)
+
+    monkeypatch.setattr(np, "fromfile", capture_reader)
     with pytest.raises(RuntimeError, match="Non-finite Level 5 values"):
         run_cell(env, 18)
+    assert len(reader_files) == 1 and reader_files[0].closed
+    assert "primary_bing_matrix" not in env
     assert "exact_mad_preparation" not in env["benchmark_measurements"]
+    fixture.cleanup()
+    assert not path.parent.exists()
 
 
 def test_batch_timing_covers_equivalent_end_to_end_work(setup_notebook, monkeypatch):
@@ -750,36 +852,15 @@ def test_batch_peak_ram_failure_invalidates_completion(setup_notebook, monkeypat
     assert fixture.snapshot() == before
 
 
-@pytest.mark.parametrize(
-    ("field", "limit", "diagnostic"),
-    [
-        (
-            "temporary_storage_bytes",
-            "maximum_temporary_storage_gib",
-            "temporary storage",
-        ),
-        ("elapsed_seconds", "maximum_total_benchmark_wall_clock_hours", "runtime"),
-    ],
-)
-def test_resource_failure_prevents_completed_benchmark(
-    setup_notebook, monkeypatch, field, limit, diagnostic
-):
+def test_storage_failure_prevents_completed_benchmark(setup_notebook):
     fixture = setup_notebook()
     env = fixture.run(benchmark=True)
     before = fixture.snapshot()
-    if field == "temporary_storage_bytes":
-        env["benchmark_measurements"]["checkpoint_restart"][field] = (
-            int(env["benchmark_resource_limits"][limit] * 1024**3) + 1
-        )
-    else:
-        monkeypatch.setitem(
-            env,
-            "benchmark_elapsed_start",
-            env["time"].perf_counter()
-            - env["benchmark_resource_limits"][limit] * 3600
-            - 1,
-        )
-    with pytest.raises(RuntimeError, match=f"frozen {diagnostic} envelope"):
+    limit = env["benchmark_resource_limits"]["maximum_temporary_storage_gib"]
+    env["benchmark_measurements"]["checkpoint_restart"]["temporary_storage_bytes"] = (
+        int(limit * 1024**3) + 1
+    )
+    with pytest.raises(RuntimeError, match="frozen temporary storage envelope"):
         run_cell(env, 57)
     assert env["benchmark_report"]["status"] == "pending"
     with pytest.raises(
@@ -787,6 +868,26 @@ def test_resource_failure_prevents_completed_benchmark(
     ):
         fixture.publish()
     assert fixture.snapshot() == before
+
+
+def test_invalid_benchmark_timing_prevents_completion(setup_notebook, monkeypatch):
+    env = setup_notebook().run(benchmark=True, stop=56)
+    valid_start = env["benchmark_elapsed_start"]
+
+    class Clock:
+        @staticmethod
+        def perf_counter():
+            return valid_start + bad
+
+    for bad in (-1, float("nan"), float("inf"), -float("inf")):
+        with monkeypatch.context() as patch:
+            patch.setitem(env, "time", Clock())
+            with pytest.raises(RuntimeError, match="invalid elapsed time"):
+                run_cell(env, 57)
+        assert env["benchmark_report"]["status"] == "pending"
+    env["benchmark_measurements"]["checkpoint_restart"]["elapsed_seconds"] = 10**12
+    with pytest.raises(ValueError, match="Workload timing disagrees"):
+        run_cell(env, 57)
 
 
 def test_publication_rejects_incomplete_batch_evidence_with_updated_fingerprint(
@@ -837,14 +938,15 @@ def test_failed_publication_preserves_prior_bundle(
         expected = "DataFrame.iloc"
     elif failure == "late":
 
-        replace = Path.replace
+        from pancancer_epigenetics import publication_transaction as tx
+        replace = tx.promote
 
-        def fail_commit(source, target):
+        def fail_commit(source, target, displaced):
             if target == fixture.paths.artifact_registry:
                 raise ValueError("controlled late failure")
-            return replace(source, target)
+            return replace(source, target, displaced)
 
-        monkeypatch.setattr(Path, "replace", fail_commit)
+        monkeypatch.setattr(tx, "promote", fail_commit)
         expected = "controlled late failure"
     else:
         (fixture.historical_checkpoint.parent / ".700-publication-recovery").mkdir()
@@ -866,8 +968,11 @@ def test_invalid_or_ambiguous_rho(setup_notebook, rho, rows):
     robustness = pd.concat(
         [fixture.robustness.assign(lineage_adjusted_rho=rho)] * 2
     ).iloc[:rows]
+    if rows == 1:
+        assert len(env["describe_program_sources"](env["consensus_programs"], robustness)) == 1
+        return
     with pytest.raises(ValueError, match=r"Z \(S_Z\)"):
-        env["derive_program_orientations"](env["consensus_programs"], robustness)
+        env["describe_program_sources"](env["consensus_programs"], robustness)
 
 
 @pytest.mark.parametrize(
@@ -1015,7 +1120,7 @@ def test_family_and_execution_fingerprints(setup_notebook):
             "manifest_fingerprint": "changed",
         },
         "programs": [
-            {**spec["programs"][0], "resistance_like_orientation_multiplier": -1},
+            {**spec["programs"][0], "phase4_orientation_multiplier": 0},
             *spec["programs"][1:],
         ],
     }.items():
@@ -1078,14 +1183,15 @@ def test_rollback_failure_preserves_evidence_and_blocks_retry(
     fixture = setup_notebook()
     env = fixture.run()
     before = fixture.snapshot()
-    replace = Path.replace
+    from pancancer_epigenetics import publication_transaction as tx
+    replace = tx.promote
 
-    def fail_commit_and_restore(path, target):
-        if path.suffix == ".restore":
+    def fail_commit_and_restore(path, target, displaced):
+        if target == fixture.paths.artifact_registry or displaced.suffix == ".undo":
             raise OSError("controlled commit or restore failure")
-        return replace(path, target)
+        return replace(path, target, displaced)
 
-    monkeypatch.setattr(Path, "replace", fail_commit_and_restore)
+    monkeypatch.setattr(tx, "promote", fail_commit_and_restore)
     validator = env["validate_execution_bundle"]
     with pytest.raises(RuntimeError, match="recovery files"):
         fixture.publish(validate=validator)

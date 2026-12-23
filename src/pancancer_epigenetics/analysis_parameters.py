@@ -9,7 +9,8 @@ alter any downstream analytical contract. For example::
     aligned = align_program_columns(score_frame, ids, metadata_columns=("ModelID",))
 
 Registry paths may be supplied for isolated tests or alternate project roots.
-Artifact identity and reconstruction status remain the caller's responsibility.
+The canonical catalog reader verifies the complete current 401 release.
+Alternate registries are schema-only and require caller authentication.
 """
 
 from __future__ import annotations
@@ -91,18 +92,27 @@ def load_consensus_programs(
     Every catalog row is a produced consensus program; its status is not an
     instruction for this interface to apply a new downstream eligibility rule.
     """
-    path = _artifact_path(
-        "phase4.401.consensus_transcriptomic_program_catalog", registry_path, root
-    )
-    rows = _rows(
-        path,
-        (
-            "consensus_program_id",
-            "tumor_rna_axis",
-            "cell_line_program",
-            "orientation_multiplier",
-        ),
-    )
+    from pancancer_epigenetics.utils.paths import Paths
+
+    if root in (None, Paths.root) and registry_path in (None, Paths.artifact_registry):
+        from pancancer_epigenetics.phase4_handoff import current_catalog
+
+        rows = current_catalog()
+        if not rows:
+            return ()
+    else:
+        path = _artifact_path(
+            "phase4.401.consensus_transcriptomic_program_catalog", registry_path, root
+        )
+        rows = _rows(
+            path,
+            (
+                "consensus_program_id",
+                "tumor_rna_axis",
+                "cell_line_program",
+                "orientation_multiplier",
+            ),
+        )
     ids = _identifiers((r["consensus_program_id"] for r in rows), "Program catalog")
     programs = []
     for program_id, row in zip(ids, rows):
@@ -176,7 +186,9 @@ def align_program_columns(
     columns in program_ids order. The input and its values are not changed.
     This checks identity, not scientific eligibility.
     """
-    ids = _identifiers(program_ids, "Program definitions")
+    ids = tuple(program_ids)
+    if ids:
+        _identifiers(ids, "Program definitions")
     cols = _identifiers(frame.columns, "Matrix columns")
     metadata = tuple(metadata_columns)
     if metadata:

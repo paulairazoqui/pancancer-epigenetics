@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from pancancer_epigenetics import publication_transaction as tx
+
 from pancancer_epigenetics.phase2_reconstruction import Reconstruction
 from pancancer_epigenetics.utils.artifact_registry import load_artifact_registry
 from pancancer_epigenetics.utils.paths import Paths
@@ -646,7 +648,7 @@ def test_replaces_previous_integration_bundle(workspace, previous):
     (abandoned / old.name).write_bytes(b"interrupted staged matrix")
 
     execute_203()
-    assert not abandoned.exists()
+    assert (abandoned / old.name).read_bytes() == b"interrupted staged matrix"
     np.testing.assert_array_equal(np.load(old), [[0.125], [0.5]])
     assert paths["final_sample_mapping"].is_file()
     assert stale.read_bytes() == b"interrupted temporary matrix"
@@ -722,15 +724,15 @@ def test_replacement_interruption_and_recovery(workspace, monkeypatch):
     run_cells(203, state, INTEGRATION_CELLS[:-1])
     closure = workspace.outputs["final_consumables_metadata"]
     journal = first["rebuild"].journal
-    real_replace = Path.replace
+    real_replace = tx.promote
     real_recover = Reconstruction._recover
     stale_path = workspace.outputs["final_hm450_methylation_betas"]
 
-    def interrupted_rename(source, target):
+    def interrupted_rename(source, target, displaced):
         if target == stale_path:
-            assert not closure.exists()
+            assert closure.read_bytes() == old_outputs["final_consumables_metadata"]
             raise KeyboardInterrupt("synthetic termination")
-        return real_replace(source, target)
+        return real_replace(source, target, displaced)
 
     def abandon_recovery(rebuild):
         if journal.exists():
@@ -739,12 +741,12 @@ def test_replacement_interruption_and_recovery(workspace, monkeypatch):
         real_recover(rebuild)
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "replace", interrupted_rename)
+        patch.setattr(tx, "promote", interrupted_rename)
         patch.setattr(Reconstruction, "_recover", abandon_recovery)
         with pytest.raises(KeyboardInterrupt, match="synthetic termination"):
             run_cells(203, state, [59])
     assert journal.exists()
-    assert not closure.exists()
+    assert closure.read_bytes() == old_outputs["final_consumables_metadata"]
     assert Paths.artifact_registry.read_bytes() == old_registry
     with pytest.raises(RuntimeError, match="pending recovery"):
         run_cells(204, {"display": lambda _value: None}, [2, 3])

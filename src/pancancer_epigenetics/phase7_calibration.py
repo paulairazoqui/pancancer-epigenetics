@@ -15,7 +15,11 @@ import numpy as np
 import psutil
 
 from pancancer_epigenetics import phase7_connectivity as execution
-from pancancer_epigenetics.phase7_execution import canonical_json
+from pancancer_epigenetics.phase7_execution import (
+    BENCHMARK_RESOURCE_LIMITS,
+    canonical_json,
+    valid_elapsed_seconds,
+)
 from pancancer_epigenetics.utils.artifact_registry import _lock_artifact_registry
 from pancancer_epigenetics.utils.file_checks import calculate_sha256
 
@@ -36,7 +40,8 @@ def make_envelope(root, execution_identity, environment, spec, benchmark_report)
         and ids == list(range(resource_envelope["null_batch_size"]))
         and 2
         <= len(ids)
-        <= min(stopping["exceedance_target_h"], stopping["final_bmax"]),
+        <= stopping["exceedance_target_h"]
+        and stopping["final_bmax"] > 0,
         "Cannot calibrate the authoritative batch with fixed active membership",
     )
     return {
@@ -73,8 +78,11 @@ def make_envelope(root, execution_identity, environment, spec, benchmark_report)
         "restart_case": resource_envelope["batched_case"],
         "h": stopping["exceedance_target_h"],
         "bmax": stopping["final_bmax"],
+        # The one-key BY cap is 19. Time the complete namespace-3 batch even
+        # then, without changing the scientific cap or using a primary draw.
+        "timing_cap": max(len(ids), stopping["final_bmax"]),
         "synthetic_thresholds": [-0.25, 0.0, 0.25],
-        "non_evaluable_counting_placeholder": 2.0,
+        "statistic": execution.upstream.ABSOLUTE_SPEC,
     }
 
 
@@ -86,10 +94,13 @@ def _persist_new(path, content):
     execution.require(path.read_bytes() == content, f"Could not verify {path.name}")
 
 
-def _limit_tuple(envelope):
+def _resource_limits_bytes(envelope):
     limits = envelope["resource_envelope"]["resource_limits"]
+    execution.require(
+        limits == BENCHMARK_RESOURCE_LIMITS,
+        "Incompatible Notebook 701 calibration resource specification",
+    )
     return (
-        limits["maximum_total_benchmark_wall_clock_hours"] * 3600,
         limits["maximum_ram_gib"] * GIB,
         limits["maximum_temporary_storage_gib"] * GIB,
     )
@@ -101,6 +112,8 @@ class CalibrationRun:
     def __init__(self, parent, envelope):
         parent.mkdir(parents=True, exist_ok=True)
         self.directory = Path(mkdtemp(prefix="run-", dir=parent))
+        from .fresh_lifecycle import track_calibration
+        track_calibration(self.directory)
         self.envelope = envelope
         self.envelope_bytes = canonical_json(envelope) + b"\n"
         _persist_new(self.directory / "envelope.json", self.envelope_bytes)
@@ -109,7 +122,7 @@ class CalibrationRun:
         self.started = time.perf_counter()
         self.free_bytes = shutil.disk_usage(self.directory).free
         execution.require(
-            self.free_bytes >= _limit_tuple(envelope)[2],
+            self.free_bytes >= _resource_limits_bytes(envelope)[1],
             "Insufficient free space for Notebook 701 calibration",
         )
 
@@ -125,7 +138,7 @@ class CalibrationRun:
         peak_rss = peak_storage = 0
         stop = Event()
         failure = []
-        duration, ram, storage = _limit_tuple(self.envelope)
+        ram, storage = _resource_limits_bytes(self.envelope)
 
         def sample():
             nonlocal peak_rss, peak_storage
@@ -139,9 +152,7 @@ class CalibrationRun:
                     continue
             peak_storage = max(peak_storage, size)
             execution.require(
-                peak_rss <= ram
-                and peak_storage <= storage
-                and time.perf_counter() - self.started <= duration,
+                peak_rss <= ram and peak_storage <= storage,
                 f"Calibration resource limits exceeded during {label}",
             )
 
@@ -155,10 +166,6 @@ class CalibrationRun:
         def check_limits():
             if failure:
                 raise failure[0]
-            execution.require(
-                time.perf_counter() - self.started <= duration,
-                f"Calibration time limit exceeded during {label}",
-            )
 
         sample()
         worker = Thread(target=monitor, daemon=True)
@@ -219,6 +226,17 @@ def workload_masks(cases, membership, n_programs):
 def calibrate(run, score_batch, membership, n_programs):
     """Measure matched scalar/batch runs and an interrupted production checkpoint."""
     envelope = run.envelope
+    # Exercise both signs and ties even for a one-key calibration workload.
+    execution.require(
+        np.array_equal(
+            execution.absolute_hits(
+                np.array([-0.25, 0.25, 0.0, 0.0, -0.5]),
+                np.array([0.25, -0.25, 0.0, -0.25, 0.25]),
+            ),
+            [True, True, True, False, True],
+        ),
+        "Incompatible signed calibration indicators",
+    )
     coordinates = envelope["replicate_ids"]
     boundary = len(coordinates)
     interval = envelope["resource_envelope"]["checkpoint_interval_replicates"]
@@ -248,23 +266,18 @@ def calibrate(run, score_batch, membership, n_programs):
                         values = score[active]
                         evaluated.append(int(np.isfinite(values).sum()))
                         scores_hash.update(np.ascontiguousarray(values).tobytes())
-                        comparison_hash.update((values <= thresholds[active]).tobytes())
-                    # Count through the production state machine at planned workload
-                    # size. A finite synthetic value above every threshold preserves
-                    # each missing pseudo-score's false indicator.
-                    return np.where(
-                        np.isnan(scores),
-                        envelope["non_evaluable_counting_placeholder"],
-                        scores,
-                    )
+                        comparison_hash.update((execution.absolute_hits(values, thresholds[active])).tobytes())
+                    # Replay the inclusive indicators through the production counters.
+                    # Unavailable pseudo-scores never hit, even at a zero threshold.
+                    return execution.absolute_hits(scores, thresholds).astype(np.float64)
 
                 def execute(stop):
                     return execution.run_primary(
                         counted_scores,
-                        thresholds,
+                        np.full(eligible.shape, 0.5),
                         eligible,
                         h=envelope["h"],
-                        bmax=envelope["bmax"],
+                        bmax=envelope["timing_cap"],
                         batch_size=size,
                         interval=interval,
                         path=path,
@@ -341,7 +354,7 @@ def calibrate(run, score_batch, membership, n_programs):
 
 def verify_evidence(directory, envelope):
     """Fail closed on missing, stale, incomplete or out-of-budget evidence."""
-    duration, ram, storage = _limit_tuple(envelope)
+    ram, storage = _resource_limits_bytes(envelope)
     message = "Incompatible or incomplete Notebook 701 calibration evidence"
     try:
         envelope_bytes = (directory / "envelope.json").read_bytes()
@@ -358,7 +371,7 @@ def verify_evidence(directory, envelope):
             and report["schema_version"] == 1
             and report["status"] == "completed"
             and report["envelope_sha256"] == hashlib.sha256(envelope_bytes).hexdigest()
-            and 0 < report["total_elapsed_seconds"] <= duration
+            and valid_elapsed_seconds(report["total_elapsed_seconds"])
             and report["free_space_preflight_bytes"] >= storage
             and set(cases) == set(envelope["cases"])
             and set(measurements)
@@ -421,7 +434,8 @@ def verify_evidence(directory, envelope):
         )
         for record in measurements.values():
             execution.require(
-                0 < record["seconds"] <= report["total_elapsed_seconds"]
+                valid_elapsed_seconds(record["seconds"])
+                and record["seconds"] <= report["total_elapsed_seconds"]
                 and 0 < record["peak_sampled_rss_bytes"] <= ram
                 and 0 < record["peak_sampled_run_storage_bytes"] <= storage
                 and record["process_io_deltas"]

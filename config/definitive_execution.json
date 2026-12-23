@@ -1,4 +1,5 @@
 {
+  "runtime_approval_sha256": null,
   "sequence": [
     100,
     101,
@@ -192,16 +193,18 @@
       "operator": true,
       "code": [
         "scripts/r/205_tcga_rnaseq_tmm_logcpm.R",
-        "scripts/r/export_hm450_probe_annotation.R"
+        "scripts/r/export_hm450_probe_annotation.R",
+        "scripts/r/runtime_identity.R",
+        "config/r_locations.json"
       ],
       "inputs": [
         "data/interim/metadata/illumina_hm450_ilmn12_hg19_probe_annotation.csv"
       ],
       "closure": "refreshed_output_count == 11",
       "extra_paths": "list(companion_identities)",
-      "instructions": "Set the approved R and rebuild settings. Keep the issued copy's kernel alive through the native candidate decision. Follow the 205 procedure in the operational contract.",
+      "instructions": "Verify method scope and supervisor receipts before NMF.",
       "registered_count": 11,
-      "kernel_evidence": "sex_decision_receipt"
+      "kernel_evidence": "{'decision': sex_decision_receipt['decision']}"
     },
     "206": {
       "reconstruction": true,
@@ -250,7 +253,10 @@
       "raw": [
         "/depmap/files/Model.csv"
       ],
-      "registered_count": 1
+      "registered_count": 1,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ]
     },
     "303": {
       "reconstruction": true,
@@ -288,7 +294,10 @@
       "authorize": {
         "PANCANCER_REBUILD_PHASE3": "1"
       },
-      "registered_count": 3
+      "registered_count": 3,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ]
     },
     "307": {
       "reconstruction": true,
@@ -298,7 +307,13 @@
       "authorize": {
         "PANCANCER_REBUILD_PHASE3": "1"
       },
-      "registered_count": 1
+      "registered_count": 1,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ],
+      "artifacts": [
+        "phase3.302.integrated_modeling_cohort"
+      ]
     },
     "308": {
       "reconstruction": true,
@@ -308,7 +323,20 @@
       "authorize": {
         "PANCANCER_REBUILD_PHASE3": "1"
       },
-      "registered_count": 2
+      "registered_count": 2,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ],
+      "outputs": [
+        "data/interim/pharmacology/308_drug_locations.csv",
+        "data/interim/pharmacology/308_model_coverage.csv",
+        "data/interim/pharmacology/308_phenotype_reference.json"
+      ],
+      "closure": "registered_count == 2",
+      "artifacts": [
+        "phase3.306.integrated_pharmacology_cohort",
+        "phase3.306.gdsc_drug_response"
+      ]
     },
     "309": {
       "reconstruction": true,
@@ -318,7 +346,23 @@
       "authorize": {
         "PANCANCER_REBUILD_PHASE3": "1"
       },
-      "registered_count": 1
+      "registered_count": 1,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ],
+      "artifacts": [
+        "phase3.302.integrated_modeling_cohort",
+        "phase3.303.harmonized_expression",
+        "phase3.308.analysis_cohort",
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.transcriptome_phenotype_dataset",
+        "phase3.306.integrated_pharmacology_cohort",
+        "phase3.306.gdsc_drug_response"
+      ],
+      "outputs": [
+        "data/interim/pharmacology/309_sensitivity_reference.json"
+      ],
+      "closure": "registered_count == 1"
     },
     "310": {
       "reconstruction": true,
@@ -328,7 +372,20 @@
       "authorize": {
         "PANCANCER_REBUILD_PHASE3": "1"
       },
-      "registered_count": 4
+      "registered_count": 4,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ],
+      "artifacts": [
+        "phase3.302.integrated_modeling_cohort",
+        "phase3.303.harmonized_expression",
+        "phase3.308.analysis_cohort",
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.transcriptome_phenotype_dataset",
+        "phase3.306.integrated_pharmacology_cohort",
+        "phase3.306.gdsc_drug_response"
+      ],
+      "closure": "registered_count == 4"
     },
     "311": {
       "reconstruction": true,
@@ -338,26 +395,126 @@
       "authorize": {
         "PANCANCER_REBUILD_PHASE3": "1"
       },
-      "registered_count": 2
+      "registered_count": 2,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ],
+      "artifacts": [
+        "phase3.302.integrated_modeling_cohort",
+        "phase3.303.harmonized_expression",
+        "phase3.308.analysis_cohort",
+        "phase3.309.phenotype_sensitivity_representations",
+        "phase3.310.ica_program_loadings",
+        "phase3.310.ica_program_scores",
+        "phase3.310.program_phenotype_associations",
+        "phase3.310.program_discovery_metadata",
+        "phase3.306.integrated_pharmacology_cohort",
+        "phase3.306.drug_metadata",
+        "phase3.306.gdsc_drug_response",
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.transcriptome_phenotype_dataset"
+      ],
+      "closure": "registered_count == 2"
     },
     "400": {
       "depends": [
         206
       ],
-      "registered_count": 5
+      "registered_count": 5,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ],
+      "artifacts": [
+        "phase2.205.candidate_pair_catalog",
+        "phase2.205.rna_candidate_scores",
+        "phase2.205.rna_candidate_gene_loadings",
+        "phase2.205.methylation_candidate_scores",
+        "phase2.205.methylation_candidate_probe_loadings",
+        "phase2.205.project_correlations",
+        "phase2.205.sex_sensitivity_correlations",
+        "phase2.205.program_discovery_metadata",
+        "phase2.206.robustness_evidence",
+        "phase2.206.robustness_metadata",
+        "phase3.302.integrated_modeling_cohort",
+        "phase3.303.harmonized_expression",
+        "phase3.308.analysis_cohort",
+        "phase3.309.phenotype_sensitivity_representations",
+        "phase3.310.ica_program_loadings",
+        "phase3.310.ica_program_scores",
+        "phase3.310.program_phenotype_associations",
+        "phase3.310.program_discovery_metadata",
+        "phase3.311.program_robustness_summary",
+        "phase3.311.program_robustness_metadata",
+        "phase2.205.rna_program_discovery_expression",
+        "phase2.205.rna_program_discovery_gene_metadata",
+        "phase2.205.rna_program_discovery_sample_metadata",
+        "phase3.306.integrated_pharmacology_cohort",
+        "phase3.306.drug_metadata",
+        "phase3.306.gdsc_drug_response",
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.transcriptome_phenotype_dataset"
+      ],
+      "reconstruction": true,
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE4": "1"
+      },
+      "closure": "registered_count == 5"
     },
     "401": {
       "depends": [
         206,
         311
       ],
-      "gates": [
-        "classification-applicability"
-      ],
       "code": [
         "docs/contracts/phase4/PHASE4_401_INPUT_CONTRACT.md"
       ],
-      "registered_count": 6
+      "registered_count": 6,
+      "inputs": [
+        "config/pharmacology_pair_exclusions.csv"
+      ],
+      "artifacts": [
+        "phase2.205.candidate_pair_catalog",
+        "phase2.205.rna_candidate_scores",
+        "phase2.205.rna_candidate_gene_loadings",
+        "phase2.205.methylation_candidate_scores",
+        "phase2.205.methylation_candidate_probe_loadings",
+        "phase2.205.project_correlations",
+        "phase2.205.sex_sensitivity_correlations",
+        "phase2.205.program_discovery_metadata",
+        "phase2.206.robustness_evidence",
+        "phase2.206.robustness_metadata",
+        "phase3.302.integrated_modeling_cohort",
+        "phase3.303.harmonized_expression",
+        "phase3.308.analysis_cohort",
+        "phase3.309.phenotype_sensitivity_representations",
+        "phase3.310.ica_program_loadings",
+        "phase3.310.ica_program_scores",
+        "phase3.310.program_phenotype_associations",
+        "phase3.310.program_discovery_metadata",
+        "phase3.311.program_robustness_summary",
+        "phase3.311.program_robustness_metadata",
+        "phase4.400.cross_system_shared_gene_universe",
+        "phase4.400.cross_system_pairwise_matching_metrics",
+        "phase4.400.cross_system_correspondence_summary",
+        "phase4.400.cross_system_tumor_arm_handoff",
+        "phase4.400.cross_system_comparison_metadata",
+        "phase2.205.rna_program_discovery_expression",
+        "phase2.205.rna_program_discovery_gene_metadata",
+        "phase2.205.rna_program_discovery_sample_metadata",
+        "phase3.306.integrated_pharmacology_cohort",
+        "phase3.306.drug_metadata",
+        "phase3.306.gdsc_drug_response",
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.transcriptome_phenotype_dataset"
+      ],
+      "outputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ],
+      "reconstruction": true,
+      "authorize": {
+        "PANCANCER_REBUILD_PHASE4": "1"
+      },
+      "closure": "registered_count == 6"
     },
     "108": {
       "reconstruction": true,
@@ -390,7 +547,21 @@
         "74": "AUTHORIZE_PROGRAM_REBUILD = True"
       },
       "closure": "published_entries is not None and len(published_entries) == 7",
-      "registered_count": 7
+      "registered_count": 7,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "code": [
+        "docs/contracts/DISCOVERY_AND_RESPONSE.md"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "111": {
       "inputs": [
@@ -468,49 +639,151 @@
       "code": [
         "docs/contracts/phase4b/PHASE4B_450_ANALYSIS_CONTRACT.md"
       ],
-      "registered_count": 1
+      "registered_count": 1,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "outputs": [
+        "data/processed/secondary_characterization/450_variant_support.parquet"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "451": {
       "code": [
-        "docs/contracts/phase4b/PHASE4B_451_ANALYSIS_CONTRACT.md"
+        "docs/contracts/phase4b/PHASE4B_451_ANALYSIS_CONTRACT.md",
+        "scripts/r/runtime_identity.R",
+        "config/r_locations.json"
       ],
-      "registered_count": 7
+      "registered_count": 7,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "outputs": [
+        "data/processed/secondary_characterization/451_pair_support.parquet"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "600": {
       "depends": [
         109
       ],
       "code": [
-        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md"
+        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md",
+        "docs/contracts/CONDITIONAL_EVALUATION.md"
       ],
-      "registered_count": 9
+      "registered_count": 9,
+      "artifacts": [
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.analysis_cohort",
+        "phase3.308.transcriptome_phenotype_dataset",
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores",
+        "phase4.400.cross_system_shared_gene_universe",
+        "phase3.306.integrated_pharmacology_cohort",
+        "phase3.306.gdsc_drug_response"
+      ],
+      "outputs": [
+        "data/processed/pharmacogenomic_contexts/600_compound_identity.parquet"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "601": {
       "code": [
-        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md"
+        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md",
+        "docs/contracts/CONDITIONAL_EVALUATION.md"
       ],
-      "registered_count": 8
+      "registered_count": 8,
+      "artifacts": [
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.analysis_cohort",
+        "phase3.308.transcriptome_phenotype_dataset",
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "602": {
       "code": [
-        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md"
+        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md",
+        "docs/contracts/CONDITIONAL_EVALUATION.md"
       ],
-      "registered_count": 7
+      "registered_count": 7,
+      "artifacts": [
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.analysis_cohort",
+        "phase3.308.transcriptome_phenotype_dataset",
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "603": {
       "depends": [
         109
       ],
       "code": [
-        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md"
+        "docs/contracts/phase6/PHASE6_ANALYSIS_CONTRACT.md",
+        "docs/contracts/CONDITIONAL_EVALUATION.md"
       ],
-      "registered_count": 6
+      "registered_count": 6,
+      "artifacts": [
+        "phase3.307.drug_specific_phenotypes",
+        "phase3.308.analysis_cohort",
+        "phase3.308.transcriptome_phenotype_dataset",
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores",
+        "phase6.600.ctrp_model_crosswalk",
+        "phase6.600.analysis_metadata"
+      ],
+      "outputs": [
+        "data/processed/pharmacogenomic_contexts/603_resource_overlap.parquet"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "700": {
       "phase7_recovery": true,
       "code": [
         "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
-        "docs/contracts/phase7/PHASE7_PUBLICATION.md"
+        "docs/contracts/phase7/PHASE7_PUBLICATION.md",
+        "docs/contracts/ABSOLUTE_CONNECTIVITY.md"
       ],
       "operator": true,
       "gates": [
@@ -522,14 +795,67 @@
       },
       "closure": "RUN_OUTCOME_BLIND_BENCHMARK and published_entries is not None and len(published_entries) == 4",
       "instructions": "Run the issued copy in a fresh kernel. Inspect the outcome-blind benchmark and native publication closure. Save the copy after the closure cell.",
-      "registered_count": 4
+      "registered_count": 4,
+      "artifacts": [
+        "phase1.110.bing_gene_handoff",
+        "phase1.110.landmark_gene_handoff",
+        "phase1.110.primary_compound_annotation",
+        "phase1.110.primary_perturbagen_coverage",
+        "phase1.110.primary_signature_handoff",
+        "phase1.110.program_representation_fidelity",
+        "phase1.110.raw_input_inventory",
+        "phase3.311.program_robustness_summary",
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "nonexecution": {
+        "empty_perturbagens": {
+          "reason": "110 has no eligible primary perturbagens",
+          "contract": "docs/contracts/ABSOLUTE_CONNECTIVITY.md",
+          "parents": [
+            "phase1.110.bing_gene_handoff",
+            "phase1.110.landmark_gene_handoff",
+            "phase1.110.primary_compound_annotation",
+            "phase1.110.primary_perturbagen_coverage",
+            "phase1.110.primary_signature_handoff",
+            "phase1.110.program_representation_fidelity",
+            "phase1.110.raw_input_inventory",
+            "phase3.311.program_robustness_summary",
+            "phase4.401.consensus_cellline_scores",
+            "phase4.401.consensus_construction_metadata",
+            "phase4.401.consensus_transcriptomic_gene_weights",
+            "phase4.401.consensus_transcriptomic_program_catalog",
+            "phase4.401.consensus_tumor_arm_context",
+            "phase4.401.consensus_tumor_scores"
+          ],
+          "evidence": "phase1.110.primary_perturbagen_coverage",
+          "pointer": [
+            "pert_id"
+          ],
+          "consequences": [
+            "700 connectivity analysis inapplicable",
+            "701 connectivity analysis inapplicable",
+            "702 connectivity analysis inapplicable",
+            "703 connectivity analysis inapplicable"
+          ]
+        }
+      },
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "701": {
       "phase7_recovery": true,
       "code": [
         "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
         "docs/contracts/phase7/PHASE7_PUBLICATION.md",
-        "docs/contracts/phase7/NOTEBOOK_701_CALIBRATION_AMENDMENT.md"
+        "docs/contracts/phase7/NOTEBOOK_701_CALIBRATION_AMENDMENT.md",
+        "docs/contracts/phase7/NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md",
+        "docs/contracts/ABSOLUTE_CONNECTIVITY.md"
       ],
       "operator": true,
       "gates": [
@@ -543,14 +869,19 @@
       "fresh_evidence": true,
       "kernel_evidence": "{'observed_sha256': OBSERVED_PRIMARY_HASH, 'closure_sha256': _runner_closure}",
       "instructions": "Follow the staged 701 procedure. Keep the observed kernel active through approved randomization and publication.",
-      "registered_count": 5
+      "registered_count": 5,
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "702": {
       "phase7_recovery": true,
       "code": [
         "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
         "docs/contracts/phase7/PHASE7_PUBLICATION.md",
-        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md"
+        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md",
+        "docs/contracts/phase7/NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md",
+        "docs/contracts/ABSOLUTE_CONNECTIVITY.md"
       ],
       "gates": [
         "execution",
@@ -561,14 +892,19 @@
         "PHASE7_702_PUBLISH": "1"
       },
       "closure": "published_entries is not None and len(published_entries) == 4",
-      "registered_count": 4
+      "registered_count": 4,
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "703": {
       "phase7_recovery": true,
       "code": [
         "docs/contracts/phase7/PHASE7_ANALYSIS_CONTRACT.md",
         "docs/contracts/phase7/PHASE7_PUBLICATION.md",
-        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md"
+        "docs/contracts/phase7/NOTEBOOK_702_703_DOWNSTREAM_INTERFACE.md",
+        "docs/contracts/phase7/NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md",
+        "docs/contracts/ABSOLUTE_CONNECTIVITY.md"
       ],
       "gates": [
         "execution",
@@ -579,7 +915,10 @@
         "PHASE7_703_PUBLISH": "1"
       },
       "closure": "published_entries is not None and len(published_entries) == 3",
-      "registered_count": 3
+      "registered_count": 3,
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "800": {
       "depends": [
@@ -597,7 +936,10 @@
       ],
       "code": [
         "scripts/r/800_cptac3_tmm_logcpm.R",
-        "docs/contracts/phase8/NOTEBOOK_800_CPTAC3_EXTERNAL_TRANSCRIPTOMIC_REPLICATION_CONTRACT.md"
+        "docs/contracts/phase8/NOTEBOOK_800_CPTAC3_EXTERNAL_TRANSCRIPTOMIC_REPLICATION_CONTRACT.md",
+        "docs/contracts/DISCOVERY_AND_RESPONSE.md",
+        "scripts/r/runtime_identity.R",
+        "config/r_locations.json"
       ],
       "closure": "stage == 'analyze' and execution_dir.name == '{attempt}' and bool(receipt['reporting'])",
       "outputs": [
@@ -607,8 +949,28 @@
       ],
       "extra_paths": "[member for section in ('prepared', 'normalized', 'bootstrap', 'receipts') for member in (execution_dir / section).rglob('*') if member.is_file() and not any(part.startswith('.') for part in member.relative_to(execution_dir).parts)]",
       "kernel_evidence": "{'preparation_sha256': prepared_pin, 'normalization_sha256': normalization_identity['manifest_sha256']}",
-      "instructions": "Use the issued attempt ID as NOTEBOOK800_EXECUTION_ID. Follow the authorized Python\u2013R\u2013Python stages in the operational contract and save the analysis copy after closure.",
-      "registered_count": 0
+      "instructions": "Use the issued attempt ID as NOTEBOOK800_EXECUTION_ID. Follow the authorized Python–R–Python stages in the operational contract and save the analysis copy after closure.",
+      "registered_count": 0,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores",
+        "phase4.400.cross_system_shared_gene_universe",
+        "phase2.204.confounder_covariates",
+        "phase2.205.rna_program_discovery_expression",
+        "phase2.205.rna_program_discovery_gene_metadata",
+        "phase2.205.rna_program_discovery_sample_metadata"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv",
+        "data/interim/metadata/113_source_provenance_manifest.json",
+        "data/interim/metadata/113_proposed_external_source_cohort.csv",
+        "data/interim/metadata/113_primary_candidate_case_eligibility.csv",
+        "data/interim/metadata/113_raw_count_compatibility.csv"
+      ]
     },
     "100": {
       "registered_count": 0
@@ -620,22 +982,311 @@
       "registered_count": 6
     },
     "402": {
-      "registered_count": 1
+      "registered_count": 1,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "nonexecution": {
+        "empty_consensus": {
+          "reason": "401 has no supported consensus programs",
+          "consequences": [
+            "402 program analyses inapplicable",
+            "403 program analyses inapplicable",
+            "404 program analyses inapplicable",
+            "450 program analyses inapplicable",
+            "451 program analyses inapplicable",
+            "500 program analyses inapplicable",
+            "501 program analyses inapplicable",
+            "502 program analyses inapplicable",
+            "600 program analyses inapplicable",
+            "601 program analyses inapplicable",
+            "602 program analyses inapplicable",
+            "603 program analyses inapplicable"
+          ],
+          "parents": [
+            "phase2.205.rna_candidate_scores",
+            "phase3.302.integrated_modeling_cohort",
+            "phase3.310.ica_program_scores",
+            "phase4.401.consensus_cellline_scores",
+            "phase4.401.consensus_construction_metadata",
+            "phase4.401.consensus_transcriptomic_gene_weights",
+            "phase4.401.consensus_transcriptomic_program_catalog",
+            "phase4.401.consensus_tumor_arm_context",
+            "phase4.401.consensus_tumor_scores"
+          ],
+          "contract": "docs/contracts/README.md",
+          "pointer": [
+            "catalog_order"
+          ],
+          "evidence": "phase4.401.consensus_construction_metadata"
+        },
+        "empty_connectivity": {
+          "reason": "401 has no supported consensus programs",
+          "consequences": [
+            "110 program handoff inapplicable",
+            "700 connectivity analysis inapplicable",
+            "701 connectivity analysis inapplicable",
+            "702 connectivity analysis inapplicable",
+            "703 connectivity analysis inapplicable"
+          ],
+          "parents": [
+            "phase2.205.rna_candidate_scores",
+            "phase3.302.integrated_modeling_cohort",
+            "phase3.310.ica_program_scores",
+            "phase4.401.consensus_cellline_scores",
+            "phase4.401.consensus_construction_metadata",
+            "phase4.401.consensus_transcriptomic_gene_weights",
+            "phase4.401.consensus_transcriptomic_program_catalog",
+            "phase4.401.consensus_tumor_arm_context",
+            "phase4.401.consensus_tumor_scores"
+          ],
+          "contract": "docs/contracts/ABSOLUTE_CONNECTIVITY.md",
+          "pointer": [
+            "catalog_order"
+          ],
+          "evidence": "phase4.401.consensus_construction_metadata"
+        },
+        "empty_external": {
+          "reason": "401 has no supported consensus programs",
+          "consequences": [
+            "800 structural comparison inapplicable"
+          ],
+          "parents": [
+            "phase2.205.rna_candidate_scores",
+            "phase3.302.integrated_modeling_cohort",
+            "phase3.310.ica_program_scores",
+            "phase4.401.consensus_cellline_scores",
+            "phase4.401.consensus_construction_metadata",
+            "phase4.401.consensus_transcriptomic_gene_weights",
+            "phase4.401.consensus_transcriptomic_program_catalog",
+            "phase4.401.consensus_tumor_arm_context",
+            "phase4.401.consensus_tumor_scores"
+          ],
+          "contract": "docs/contracts/README.md",
+          "pointer": [
+            "catalog_order"
+          ],
+          "evidence": "phase4.401.consensus_construction_metadata"
+        }
+      },
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "403": {
-      "registered_count": 2
+      "registered_count": 2,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "404": {
-      "registered_count": 1
+      "registered_count": 1,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "outputs": [
+        "data/processed/consensus_programs/404_membership.parquet"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "500": {
-      "registered_count": 7
+      "registered_count": 7,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "501": {
-      "registered_count": 9
+      "registered_count": 9,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "outputs": [
+        "data/processed/functional_vulnerabilities/501_estimability.parquet"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     },
     "502": {
-      "registered_count": 5
+      "registered_count": 5,
+      "artifacts": [
+        "phase4.401.consensus_cellline_scores",
+        "phase4.401.consensus_construction_metadata",
+        "phase4.401.consensus_transcriptomic_gene_weights",
+        "phase4.401.consensus_transcriptomic_program_catalog",
+        "phase4.401.consensus_tumor_arm_context",
+        "phase4.401.consensus_tumor_scores"
+      ],
+      "outputs": [
+        "data/processed/functional_vulnerabilities/502_model_overlap.parquet"
+      ],
+      "inputs": [
+        "data/processed/consensus_programs/401_native_score_fidelity.csv"
+      ]
     }
-  }
+  },
+  "outcome_routes": {
+    "402": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "403": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "404": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "450": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "451": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "500": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "501": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "502": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "600": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "601": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "602": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "603": [
+      [
+        "402",
+        "empty_consensus"
+      ]
+    ],
+    "700": [
+      [
+        "402",
+        "empty_connectivity"
+      ],
+      [
+        "700",
+        "empty_perturbagens"
+      ]
+    ],
+    "701": [
+      [
+        "402",
+        "empty_connectivity"
+      ],
+      [
+        "700",
+        "empty_perturbagens"
+      ]
+    ],
+    "702": [
+      [
+        "402",
+        "empty_connectivity"
+      ],
+      [
+        "700",
+        "empty_perturbagens"
+      ]
+    ],
+    "703": [
+      [
+        "402",
+        "empty_connectivity"
+      ],
+      [
+        "700",
+        "empty_perturbagens"
+      ]
+    ],
+    "800": [
+      [
+        "402",
+        "empty_external"
+      ]
+    ]
+  },
+  "current_methods": {
+    "schema": 2,
+    "method": "current-AB-1",
+    "draws": 1000,
+    "seed": 42,
+    "rng": "PCG64-project-sex",
+    "minimum_projects": 4,
+    "technical_exclusion": false,
+    "interaction": "Fisher-PM-mKH-all-BY-.05"
+  },
+  "branch": "primary"
 }

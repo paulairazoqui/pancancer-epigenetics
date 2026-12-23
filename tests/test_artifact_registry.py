@@ -325,6 +325,20 @@ def test_scoped_notebooks_publish_complete_declared_output_sets():
                 ]
                 assert len(calls) == 1
                 continue
+            if notebook.name[:3] in {"400", "401"}:
+                from pancancer_epigenetics.phase4_handoff import paths
+
+                calls = [node for node in ast.walk(closure)
+                         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                         and node.func.id == "run"]
+                assert len(calls) == 1 and ast.literal_eval(calls[0].args[0]) == int(notebook.name[:3])
+                assert "from pancancer_epigenetics.phase4_handoff import run" in source
+                assert {key: str(path.relative_to(root).as_posix())
+                        for key, path in paths(int(notebook.name[:3])).items()} == {
+                    key: item["path"] for key, item in registry["artifacts"].items()
+                    if item["producer"].get("path") == producer
+                }
+                continue
             mapping = next(
                 node.value
                 for node in closure.body

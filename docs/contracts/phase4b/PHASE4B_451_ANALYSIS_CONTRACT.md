@@ -1,6 +1,8 @@
 # Notebook 451 Analysis Contract
 
-## Lifecycle / execution closure
+> **[Controlling specification](../README.md) · Approved scientific scope.** Use the current arm and gene identities. Restrict each analysis to the corresponding pair’s supported projects. Retain locus, association and recurrence rules as contextual evidence.
+
+## Historical execution closure
 
 This analytical contract was prespecified before inferential result inspection.
 Execution is complete, and notebook 451 and its seven registered
@@ -10,7 +12,7 @@ and lineage are represented by the analysis metadata and
 `config/artifact_registry.json`.
 
 The completed execution used the previous three-program consensus set.
-Re-execution with the current two-program Notebook 401 inputs is pending.
+Current membership is determined by the authenticated Notebook 401 release.
 
 ## Status
 
@@ -45,7 +47,7 @@ The authoritative executable record will be:
 
 Notebook 451 characterizes locus-level DNA-methylation–gene-expression
 relationships associated with the already frozen tumor-side methylation context
-of the three Phase 4 cross-system consensus transcriptomic programs.
+of the released Phase 4 cross-system consensus transcriptomic programs.
 
 The notebook is a downstream molecular-context characterization layer.
 
@@ -130,7 +132,7 @@ Path:
 
 `data/interim/metadata/tcga_primary_tumor_multiomic_final_case_level_sample_mapping.csv`
 
-The complete frozen cohort contains 9,965 cases.
+Use the complete authenticated case axis.
 
 Notebook 451 must preserve the upstream case and sample identities exactly.
 
@@ -152,8 +154,7 @@ Path:
 This object contains the frozen TMM-normalized logCPM representation generated
 for Phase 2 program discovery.
 
-The expression matrix contains 18,123 retained protein-coding genes across the
-9,965 frozen tumor cases.
+Use all retained protein-coding genes across the authenticated tumor cases.
 
 Notebook 451 will not:
 
@@ -180,10 +181,7 @@ Path:
 
 `data/interim/methylation/tcga_primary_tumor_methylation_hm450_final_case_level_beta_values.npy`
 
-Frozen dimensions:
-
-- 407,696 probes;
-- 8,345 tumors.
+Verify dimensions and ordered probe and tumor keys against the source release.
 
 ### HM27
 
@@ -193,10 +191,7 @@ Path:
 
 `data/interim/methylation/tcga_primary_tumor_methylation_hm27_final_case_level_beta_values.npy`
 
-Frozen dimensions:
-
-- 24,303 probes;
-- 1,620 tumors.
+Verify dimensions and ordered probe and tumor keys against the source release.
 
 ### Shared HM27/HM450 probe space
 
@@ -206,10 +201,7 @@ Path:
 
 `data/interim/methylation/tcga_primary_tumor_methylation_shared_hm27_hm450_final_case_level_beta_values.npy`
 
-Frozen dimensions:
-
-- 23,356 probes;
-- 9,965 tumors.
+Verify dimensions and ordered probe and tumor keys against the source release.
 
 ### Frozen probe mapping
 
@@ -245,62 +237,7 @@ methylation–expression results to redefine component membership.
 
 ## Frozen consensus-program context
 
-Notebook 451 is restricted to the three frozen Phase 4 cross-system consensus
-transcriptomic representations:
-
-- `CONSENSUS_TX_01`;
-- `CONSENSUS_TX_02`;
-- `CONSENSUS_TX_03`.
-
-Their tumor-side methylation contexts are inherited from Phase 4.
-
-The relevant mappings are:
-
-### CONSENSUS_TX_01
-
-Tumor transcriptomic axis:
-
-`RNA_IC150`
-
-Tumor methylation component:
-
-`METH_IC128`
-
-Candidate tumor arm:
-
-`CROSS_OMIC_PAIR_04`
-
-### CONSENSUS_TX_02
-
-Tumor transcriptomic axis:
-
-`RNA_IC151`
-
-Tumor methylation component:
-
-`METH_IC050`
-
-Candidate tumor arm:
-
-`CROSS_OMIC_PAIR_08`
-
-### CONSENSUS_TX_03
-
-Tumor transcriptomic axis:
-
-`RNA_IC184`
-
-Tumor methylation components:
-
-- `METH_IC169`;
-- `METH_IC128`.
-
-Candidate tumor arms:
-
-- `CROSS_OMIC_PAIR_03`;
-- `CROSS_OMIC_PAIR_12`.
-
-`METH_IC128` therefore appears in more than one consensus-program context.
+Read every applicable tumor arm from the authenticated 401 context, retaining source component identities and qualifications. A methylation component can recur across arms and programs.
 
 The same CpG–gene statistical association must not be tested or counted more
 than once merely because a CpG contributes to multiple downstream
@@ -316,11 +253,7 @@ inferential family.
 Notebook 451 must retain the scientific limitations already attached to the
 frozen tumor-side methylation arms.
 
-In particular, `METH_IC128` belongs to Phase 4 contexts with known
-cellularity/immune/purity-related interpretive concerns.
-
-A locus-level association arising from `METH_IC128` must not be interpreted as
-resolving or rehabilitating those upstream limitations.
+Preserve every contributing program context and limitation on each unique pair. Never select a component by name.
 
 Where a frozen upstream concern motivates a sensitivity analysis, that
 sensitivity is prespecified independently of the locus-level association
@@ -463,12 +396,7 @@ documented and frozen before inferential execution.
 
 ## Relevant methylation components
 
-The primary locus universe is restricted to the three unique frozen
-methylation components associated with the consensus-program tumor arms:
-
-- `METH_IC050`;
-- `METH_IC128`;
-- `METH_IC169`.
+Use the distinct methylation components linked to the current catalog through authenticated tumor arms.
 
 No other methylation ICA components enter the primary notebook-451 family.
 
@@ -566,7 +494,7 @@ HM450 is the primary inferential platform.
 This choice follows the upstream methylation-component discovery context and
 provides the larger platform-specific TCGA cohort.
 
-The primary analysis therefore uses the frozen HM450 cohort of 8,345 tumors.
+The primary analysis therefore uses the frozen HM450 cohort.
 
 HM27 and HM450 samples are not naively pooled into one primary regression
 model.
@@ -905,22 +833,9 @@ The sensitivity is interpreted through:
 
 ---
 
-## Cellular-composition sensitivity for METH_IC128
+## Cellular-composition sensitivity
 
-Because `METH_IC128` carries a frozen upstream cellularity/immune-context
-concern, CpG–gene associations involving loci from this component receive an
-additional prespecified sensitivity analysis using the frozen
-`leukocyte_fraction` covariate where coverage permits:
-
-`gene_expression ~ CpG_methylation + leukocyte_fraction + C(project_id)`
-
-This analysis is justified by an upstream limitation that predates notebook
-451.
-
-It is not activated because of the observed locus-level result.
-
-Associations from `METH_IC128` must retain this upstream caveat even when the
-leukocyte-adjusted estimate remains directionally stable.
+Lock the full current eligible unique CpG–gene family before significance. For every pair refit baseline and gene_expression ~ CpG_methylation + leukocyte_fraction + C(project_id) on identical complete supported cases. Require at least 20 per project and three projects with estimable variation, as for primary support. Keep all contexts, support, rank failures, slope changes and paired HC3 uncertainty. No rescue, secondary discovery or modification of the primary family. Retain the purity and proliferation procedures.
 
 ---
 
@@ -1020,12 +935,8 @@ to its frozen upstream methylation-component and consensus-program contexts.
 
 This annotation may include:
 
-- `METH_IC050`;
-- `METH_IC128`;
-- `METH_IC169`;
-- `CONSENSUS_TX_01`;
-- `CONSENSUS_TX_02`;
-- `CONSENSUS_TX_03`;
+- each applicable methylation component and consensus program identifier;
+
 - corresponding tumor candidate arms;
 - signed methylation-component loading.
 

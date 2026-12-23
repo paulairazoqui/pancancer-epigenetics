@@ -1,5 +1,7 @@
 # Notebook 113 — CPTAC-3 External Cohort Construction and Eligibility
 
+> **[Controlling specification](../README.md) · Approved scientific scope.** Retain cohort and source eligibility. External provenance does not establish donor independence. Derive the required gene axis from the authenticated map.
+
 **Phase:** 1 — Data acquisition and source auditing  
 **Notebook:** `notebooks/phase1_data_acquisition_and_auditing/113_cptac3_external_cohort_construction.ipynb`  
 **Scientific status:** The historical execution proposed and technically characterized a 727-case RNA-seq source cohort. The authenticated-reference implementation awaits scientific execution. No inferential cohort is frozen, and no external program replication has been established.
@@ -51,7 +53,7 @@ Preserve `tcga_lineage`, `lineage_mapping_status`, original source context and e
 
 ## 6. Technical representation and feature compatibility
 
-Authenticate Notebook 112 technical identities against the full 1,082-case candidate ledger. Require the GDC STAR Counts `unstranded` vector to contain nonnegative integer counts, zero invalid gene-count entries and no duplicate version-normalized Ensembl IDs according to the upstream technical inventory.
+Authenticate Notebook 112 technical identities against the full candidate ledger. Require the GDC STAR Counts `unstranded` vector to contain nonnegative integer counts, zero invalid gene-count entries and no duplicate version-normalized Ensembl IDs according to the upstream technical inventory.
 
 For source cases with `ACCEPTED` lineage mapping, verify local STAR payload integrity and require the presence of every normalized ID in the authenticated shared-gene reference. Report legitimate feature incompatibilities by case, file and missing gene and block publication. Missing or corrupted files and other processing errors have separate diagnostics. Do not replace missing genes with zeros or symbols, select alternative features, or modify frozen program weights. The historical audit found valid source count vectors for 1,082 primary candidates and complete coverage of all 2,389 historical reference genes for the 727 lineage-accepted files.
 
@@ -61,7 +63,7 @@ This is **raw-count compatibility**, not validation of cross-platform numerical 
 
 A candidate is included in the proposed source cohort if and only if it:
 
-1. Belongs to the uniquely represented 1,082-case primary source universe.
+1. Belongs to the uniquely represented primary source universe.
 2. Has `COHORT_LEVEL_EXTERNALITY_ASSUMED` provenance.
 3. Has `lineage_mapping_status = ACCEPTED` and a supported frozen TCGA lineage.
 4. Has an authenticated valid `unstranded` count vector without invalid values.

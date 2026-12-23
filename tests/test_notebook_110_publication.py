@@ -613,3 +613,19 @@ def test_declaration_failure_rolls_back_published_files(files):
             files.env["program_candidates"], authorized=True
         )
     assert files.snapshot() == before
+
+
+def test_zero_catalog_preserves_independent_qc(files):
+    files.inputs(["Z"])
+    files.audit()
+    env = files.env
+    env.update(consensus_gene_weights=env["consensus_gene_weights"].iloc[:0],
+               consensus_programs=())
+    run_cells(env, 19, 20, 21, 22, 23, 72, 73)
+    files.prepare_publication()
+    env["AUTHORIZE_PROGRAM_REBUILD"] = True
+    run_cells(env, 79)
+    entries = artifact_registry.load_artifact_registry(files.paths.artifact_registry)["artifacts"]
+    outputs = [read_artifact(path.read_bytes(), path, entries[key])
+               for key, path in files.files.items() if key.startswith(PREFIX)]
+    assert len(outputs) == 7 and sum(frame.empty for frame in outputs) == 3

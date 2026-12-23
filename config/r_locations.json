@@ -1,0 +1,14 @@
+{
+  "4.3.1": {
+    "home": "C:/Program Files/R/R-4.3.1",
+    "library": "C:/Users/paula/AppData/Local/R/win-library/4.3"
+  },
+  "4.6.1": {
+    "home": "C:/Program Files/R/R-4.6.1",
+    "library": "C:/Users/paula/AppData/Local/R/win-library/4.6"
+  },
+  "hub": {
+    "EH7317": "C:/Users/paula/AppData/Local/R/cache/R/ExperimentHub/1c7c42c4529d_7367",
+    "EH8558": "C:/Users/paula/AppData/Local/R/cache/R/ExperimentHub/1c7c19851ccf_8624"
+  }
+}

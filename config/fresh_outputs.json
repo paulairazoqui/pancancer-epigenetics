@@ -1,0 +1,4544 @@
+{
+  "schema_version": 1,
+  "artifacts": {
+    "phase2.203.final_rna_counts": {
+      "path": "data/interim/expression/tcga_primary_tumor_rnaseq_final_case_level_unstranded_raw_counts.npy",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.candidate_raw_rna_counts"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.rna_file_qc_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.qc_annotated_candidate_pair_inventory"
+        }
+      ]
+    },
+    "phase2.203.final_rna_feature_index": {
+      "path": "data/interim/expression/tcga_primary_tumor_rnaseq_final_case_level_gene_feature_index.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.rna_gene_feature_index"
+        }
+      ]
+    },
+    "phase2.203.final_shared_methylation_betas": {
+      "path": "data/interim/methylation/tcga_primary_tumor_methylation_shared_hm27_hm450_final_case_level_beta_values.npy",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm27_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm450_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.shared_probe_qc_inventory"
+        }
+      ]
+    },
+    "phase2.203.final_sample_mapping": {
+      "path": "data/interim/metadata/tcga_primary_tumor_multiomic_final_case_level_sample_mapping.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.qc_annotated_candidate_pair_inventory"
+        }
+      ]
+    },
+    "phase2.203.final_probe_mapping": {
+      "path": "data/interim/metadata/tcga_primary_tumor_methylation_final_probe_mapping.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.probe_level_qc_metrics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.shared_probe_qc_inventory"
+        }
+      ]
+    },
+    "phase2.203.final_consumables_metadata": {
+      "path": "data/interim/metadata/tcga_primary_tumor_multiomic_final_consumables_metadata.json",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_counts"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_feature_index"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_shared_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_sample_mapping"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_probe_mapping"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm27_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm450_methylation_betas"
+        }
+      ]
+    },
+    "phase2.203.final_hm27_methylation_betas": {
+      "path": "data/interim/methylation/tcga_primary_tumor_methylation_hm27_final_case_level_beta_values.npy",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.qc_annotated_candidate_pair_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.methylation_file_qc_metrics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.probe_level_qc_metrics"
+        }
+      ]
+    },
+    "phase2.203.final_hm450_methylation_betas": {
+      "path": "data/interim/methylation/tcga_primary_tumor_methylation_hm450_final_case_level_beta_values.npy",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/203_tcga_multiomic_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.qc_annotated_candidate_pair_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.methylation_file_qc_metrics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.probe_level_qc_metrics"
+        }
+      ]
+    },
+    "phase2.204.confounder_covariates": {
+      "path": "data/interim/metadata/tcga_primary_tumor_multiomic_confounder_covariates.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/204_tcga_confounder_assessment.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_consumables_metadata"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/external_resources/estimate/files/41467_2013_BFncomms3612_MOESM489_ESM.xlsx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/external_resources/consensus_purity_estimate/files/41467_2015_BFncomms9971_MOESM1236_ESM.xlsx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/external_resources/panimmune_leukocyte_fraction/files/TCGA_all_leuk_estimate.masked.20170107.tsv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/external_resources/pancanatlas_absolute/files/TCGA_mastercalls.abs_tables_JSedit.fixed.txt"
+        }
+      ]
+    },
+    "phase2.205.candidate_pair_catalog": {
+      "path": "data/processed/tumor_programs/tcga_primary_tumor_cross_omic_candidate_pair_catalog.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_counts"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_shared_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.204.confounder_covariates"
+        }
+      ]
+    },
+    "phase2.205.rna_candidate_scores": {
+      "path": "data/processed/tumor_programs/tcga_primary_tumor_rna_ica_candidate_scores.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_counts"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.204.confounder_covariates"
+        }
+      ]
+    },
+    "phase2.205.rna_candidate_gene_loadings": {
+      "path": "data/processed/tumor_programs/tcga_primary_tumor_rna_ica_candidate_gene_loadings.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_counts"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_feature_index"
+        }
+      ]
+    },
+    "phase2.205.methylation_candidate_scores": {
+      "path": "data/processed/tumor_programs/tcga_primary_tumor_hm450_ica_candidate_scores.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm450_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.204.confounder_covariates"
+        }
+      ]
+    },
+    "phase2.205.methylation_candidate_probe_loadings": {
+      "path": "data/processed/tumor_programs/tcga_primary_tumor_hm450_ica_candidate_probe_loadings.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm450_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_probe_mapping"
+        }
+      ]
+    },
+    "phase2.205.project_correlations": {
+      "path": "data/processed/tumor_programs/tcga_primary_tumor_cross_omic_candidate_project_correlations.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.methylation_candidate_scores"
+        }
+      ]
+    },
+    "phase2.205.sex_sensitivity_correlations": {
+      "path": "data/processed/tumor_programs/tcga_primary_tumor_cross_omic_matched_sex_sensitivity.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.methylation_candidate_scores"
+        }
+      ]
+    },
+    "phase2.205.program_discovery_metadata": {
+      "path": "data/processed/tumor_programs/tcga_primary_tumor_program_discovery_metadata.json",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.candidate_pair_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_gene_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.methylation_candidate_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.methylation_candidate_probe_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.project_correlations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.sex_sensitivity_correlations"
+        }
+      ]
+    },
+    "phase2.206.robustness_evidence": {
+      "path": "data/processed/tumor_programs/tcga_cross_omic_candidate_program_robustness_evidence.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/206_tcga_tumor_program_robustness.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.candidate_pair_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.methylation_candidate_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.204.confounder_covariates"
+        }
+      ]
+    },
+    "phase2.206.robustness_metadata": {
+      "path": "data/processed/tumor_programs/tcga_cross_omic_candidate_program_robustness_metadata.json",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/206_tcga_tumor_program_robustness.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.206.robustness_evidence"
+        }
+      ]
+    },
+    "phase3.302.integrated_modeling_cohort": {
+      "path": "data/interim/metadata/302_integrated_modeling_cohort.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/302_integrated_modeling_cohort_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.301.harmonized_model_universe"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/OmicsExpressionProteinCodingGenesTPMLogp1.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/OmicsSomaticMutations.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/OmicsProfiles.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        }
+      ]
+    },
+    "phase3.303.harmonized_expression": {
+      "path": "data/interim/expression/303_expression_harmonized.parquet",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/303_expression_matrix_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/OmicsExpressionProteinCodingGenesTPMLogp1.csv"
+        }
+      ]
+    },
+    "phase3.308.analysis_cohort": {
+      "path": "data/interim/pharmacology/308_analysis_cohort.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/308_model_level_transcriptome_phenotype_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.303.harmonized_expression"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.307.drug_specific_phenotypes"
+        }
+      ]
+    },
+    "phase3.309.phenotype_sensitivity_representations": {
+      "path": "data/interim/pharmacology/309_phenotype_sensitivity_representations.parquet",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/309_phenotype_sensitivity_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.307.drug_specific_phenotypes"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.308.analysis_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.306.gdsc_drug_response"
+        }
+      ]
+    },
+    "phase3.310.ica_program_loadings": {
+      "path": "data/processed/cellline_programs/310_ica_program_loadings.parquet",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/310_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.308.transcriptome_phenotype_dataset"
+        }
+      ]
+    },
+    "phase3.310.ica_program_scores": {
+      "path": "data/processed/cellline_programs/310_ica_program_scores.parquet",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/310_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.308.transcriptome_phenotype_dataset"
+        }
+      ]
+    },
+    "phase3.310.program_phenotype_associations": {
+      "path": "data/processed/cellline_programs/310_program_phenotype_associations.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/310_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.308.transcriptome_phenotype_dataset"
+        }
+      ]
+    },
+    "phase3.310.program_discovery_metadata": {
+      "path": "data/processed/cellline_programs/310_program_discovery_metadata.json",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/310_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.program_phenotype_associations"
+        }
+      ]
+    },
+    "phase3.311.program_robustness_summary": {
+      "path": "data/processed/cellline_programs/311_program_robustness_summary.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/311_program_robustness.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.309.phenotype_sensitivity_representations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.program_phenotype_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.program_discovery_metadata"
+        }
+      ]
+    },
+    "phase3.311.program_robustness_metadata": {
+      "path": "data/processed/cellline_programs/311_program_robustness_metadata.json",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/311_program_robustness.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.311.program_robustness_summary"
+        }
+      ]
+    },
+    "phase4.400.cross_system_shared_gene_universe": {
+      "path": "data/processed/consensus_programs/400_cross_system_shared_gene_universe.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_gene_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_loadings"
+        }
+      ]
+    },
+    "phase4.400.cross_system_pairwise_matching_metrics": {
+      "path": "data/processed/consensus_programs/400_cross_system_pairwise_matching_metrics.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.candidate_pair_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_gene_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.program_phenotype_associations"
+        }
+      ]
+    },
+    "phase4.400.cross_system_correspondence_summary": {
+      "path": "data/processed/consensus_programs/400_cross_system_correspondence_summary.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.candidate_pair_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_pairwise_matching_metrics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.program_phenotype_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.311.program_robustness_summary"
+        }
+      ]
+    },
+    "phase4.400.cross_system_tumor_arm_handoff": {
+      "path": "data/processed/consensus_programs/400_cross_system_tumor_arm_handoff.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.candidate_pair_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_correspondence_summary"
+        }
+      ]
+    },
+    "phase4.400.cross_system_comparison_metadata": {
+      "path": "data/processed/consensus_programs/400_cross_system_comparison_metadata.json",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/400_cross_system_program_comparison.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_shared_gene_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_pairwise_matching_metrics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_correspondence_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_tumor_arm_handoff"
+        }
+      ]
+    },
+    "phase4.401.consensus_transcriptomic_program_catalog": {
+      "path": "data/processed/consensus_programs/401_consensus_transcriptomic_program_catalog.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_correspondence_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_tumor_arm_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_shared_gene_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_gene_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_tumor_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.206.robustness_metadata"
+        }
+      ]
+    },
+    "phase4.401.consensus_transcriptomic_gene_weights": {
+      "path": "data/processed/consensus_programs/401_consensus_transcriptomic_gene_weights.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_correspondence_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_shared_gene_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_gene_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_loadings"
+        }
+      ]
+    },
+    "phase4.401.consensus_tumor_scores": {
+      "path": "data/processed/consensus_programs/401_consensus_tumor_scores.parquet",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_shared_gene_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_correspondence_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_expression"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_gene_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_scores"
+        }
+      ]
+    },
+    "phase4.401.consensus_cellline_scores": {
+      "path": "data/processed/consensus_programs/401_consensus_cellline_scores.parquet",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_shared_gene_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_correspondence_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.303.harmonized_expression"
+        }
+      ]
+    },
+    "phase4.401.consensus_tumor_arm_context": {
+      "path": "data/processed/consensus_programs/401_consensus_tumor_arm_context.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_correspondence_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.400.cross_system_tumor_arm_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.206.robustness_metadata"
+        }
+      ]
+    },
+    "phase4.401.consensus_construction_metadata": {
+      "path": "data/processed/consensus_programs/401_consensus_construction_metadata.json",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/401_consensus_program_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_tumor_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_tumor_arm_context"
+        }
+      ]
+    },
+    "phase4.402.cross_lineage_robustness_summary": {
+      "path": "data/processed/consensus_programs/402_cross_lineage_robustness_summary.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/402_cross_lineage_robustness.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_tumor_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_candidate_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.310.ica_program_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        }
+      ]
+    },
+    "phase4.403.epigenetic_regulator_enrichment_summary": {
+      "path": "data/processed/consensus_programs/403_epigenetic_regulator_enrichment_summary.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/403_epigenetic_regulator_enrichment.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/epifactors/files/EpiGenes_main.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/epifactors/files/EpiGenes_complexes.csv"
+        }
+      ]
+    },
+    "phase4.403.epigenetic_regulator_gene_context": {
+      "path": "data/processed/consensus_programs/403_epigenetic_regulator_gene_context.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/403_epigenetic_regulator_enrichment.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.403.epigenetic_regulator_enrichment_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/epifactors/files/EpiGenes_main.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/epifactors/files/EpiGenes_complexes.csv"
+        }
+      ]
+    },
+    "phase4.404.program_annotation_enrichment": {
+      "path": "data/processed/consensus_programs/404_program_annotation_enrichment.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4_consensus_programs/404_program_annotation.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/msigdb/files/c2.cp.reactome.v2026.1.Hs.symbols.gmt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/msigdb/files/c5.go.bp.v2026.1.Hs.symbols.gmt"
+        }
+      ]
+    },
+    "phase1.107.rnai_input_inventory": {
+      "path": "data/interim/dependencies/107_rnai_input_inventory.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/107_depmap_rnai_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/D2_combined_gene_dep_scores.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/D2_combined_CL_data.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/sample_info.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/README.txt"
+        }
+      ]
+    },
+    "phase1.107.rnai_model_mapping": {
+      "path": "data/interim/dependencies/107_rnai_model_mapping.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/107_depmap_rnai_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/sample_info.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/Model.csv"
+        }
+      ]
+    },
+    "phase1.107.rnai_frozen_model_cohort": {
+      "path": "data/interim/dependencies/107_rnai_frozen_model_cohort.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/107_depmap_rnai_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_model_mapping"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        }
+      ]
+    },
+    "phase1.107.rnai_gene_coverage": {
+      "path": "data/interim/dependencies/107_rnai_gene_coverage.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/107_depmap_rnai_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/D2_combined_gene_dep_scores.csv"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_frozen_model_cohort"
+        }
+      ]
+    },
+    "phase1.107.rnai_model_coverage": {
+      "path": "data/interim/dependencies/107_rnai_model_coverage.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/107_depmap_rnai_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/D2_combined_gene_dep_scores.csv"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_frozen_model_cohort"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/sample_info.csv"
+        }
+      ]
+    },
+    "phase1.107.rnai_dependency_handoff": {
+      "path": "data/interim/dependencies/107_rnai_dependency_handoff.parquet",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/107_depmap_rnai_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/depmap_rnai_demeter2/files/D2_combined_gene_dep_scores.csv"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_frozen_model_cohort"
+        }
+      ]
+    },
+    "phase4b.450.primary_gene_program_associations": {
+      "path": "data/processed/secondary_characterization/450_primary_gene_program_associations.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4b_secondary_molecular_characterization/450_secondary_genomic_context_characterization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.108.primary_file_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.108.case_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.108.download_validation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.108.case_payload_status"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_tumor_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.204.confounder_covariates"
+        }
+      ]
+    },
+    "phase5.500.crispr_model_cohort": {
+      "path": "data/interim/dependencies/500_crispr_model_cohort.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/500_crispr_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/CRISPRGeneEffect.csv"
+        }
+      ]
+    },
+    "phase5.500.crispr_gene_coverage": {
+      "path": "data/interim/dependencies/500_crispr_gene_coverage.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/500_crispr_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/CRISPRGeneEffect.csv"
+        }
+      ]
+    },
+    "phase5.500.crispr_primary_associations": {
+      "path": "data/processed/functional_vulnerabilities/500_crispr_primary_associations.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/500_crispr_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_gene_coverage"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/CRISPRGeneEffect.csv"
+        }
+      ]
+    },
+    "phase5.500.crispr_within_lineage_associations": {
+      "path": "data/processed/functional_vulnerabilities/500_crispr_within_lineage_associations.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/500_crispr_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_model_cohort"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/CRISPRGeneEffect.csv"
+        }
+      ]
+    },
+    "phase5.500.crispr_primary_significant_evidence": {
+      "path": "data/processed/functional_vulnerabilities/500_crispr_primary_significant_evidence.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/500_crispr_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_within_lineage_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_model_cohort"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/CRISPRGeneEffect.csv"
+        }
+      ]
+    },
+    "phase5.500.crispr_putative_vulnerability_associations": {
+      "path": "data/processed/functional_vulnerabilities/500_crispr_putative_vulnerability_associations.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/500_crispr_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_primary_significant_evidence"
+        }
+      ]
+    },
+    "phase5.500.crispr_analysis_metadata": {
+      "path": "data/processed/functional_vulnerabilities/500_crispr_analysis_metadata.json",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/500_crispr_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/CRISPRGeneEffect.csv"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_gene_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_putative_vulnerability_associations"
+        }
+      ]
+    },
+    "phase3.300.shared_depmap_gdsc_models": {
+      "path": "data/interim/metadata/300_shared_depmap_gdsc_models.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/300_cross_dataset_overlap_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/Model.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/OmicsProfiles.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        }
+      ]
+    },
+    "phase3.301.harmonized_model_universe": {
+      "path": "data/interim/metadata/301_harmonized_model_universe.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/301_identifier_landscape_and_harmonization_strategy.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.300.shared_depmap_gdsc_models"
+        }
+      ]
+    },
+    "phase2.205.rna_program_discovery_expression": {
+      "path": "data/interim/expression/tcga_primary_tumor_rnaseq_program_discovery_tmm_logcpm.h5",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_counts"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_feature_index"
+        }
+      ]
+    },
+    "phase2.201.candidate_raw_rna_counts": {
+      "path": "data/interim/expression/tcga_primary_tumor_rnaseq_candidate_unstranded_raw_counts.npy",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/201_tcga_rnaseq_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.200.eligible_pair_inventory"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts"
+        }
+      ]
+    },
+    "phase2.201.rna_gene_feature_index": {
+      "path": "data/interim/expression/tcga_primary_tumor_rnaseq_gene_feature_index.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/201_tcga_rnaseq_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.200.eligible_pair_inventory"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts"
+        }
+      ]
+    },
+    "phase2.201.rna_file_qc_inventory": {
+      "path": "data/interim/qc/tcga_primary_tumor_rnaseq_file_qc_inventory.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/201_tcga_rnaseq_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.200.eligible_pair_inventory"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts"
+        }
+      ]
+    },
+    "phase2.201.rna_raw_counts_metadata": {
+      "path": "data/interim/expression/tcga_primary_tumor_rnaseq_candidate_unstranded_raw_counts_metadata.json",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/201_tcga_rnaseq_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.200.eligible_pair_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.candidate_raw_rna_counts"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.rna_gene_feature_index"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.rna_file_qc_inventory"
+        }
+      ]
+    },
+    "phase2.202.qc_annotated_candidate_pair_inventory": {
+      "path": "data/interim/metadata/tcga_primary_tumor_rnaseq_methylation_qc_annotated_candidate_pair_inventory.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/202_tcga_methylation_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.rna_qc_annotated_candidate_pair_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.methylation_file_qc_metrics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.probe_level_qc_metrics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.shared_probe_qc_inventory"
+        }
+      ]
+    },
+    "phase2.202.methylation_file_qc_metrics": {
+      "path": "data/interim/qc/tcga_primary_tumor_methylation_candidate_file_qc_metrics.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/202_tcga_methylation_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.rna_qc_annotated_candidate_pair_inventory"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values"
+        }
+      ]
+    },
+    "phase2.202.probe_level_qc_metrics": {
+      "path": "data/interim/qc/tcga_primary_tumor_methylation_hm27_hm450_probe_qc_metrics.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/202_tcga_methylation_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.rna_qc_annotated_candidate_pair_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.methylation_file_qc_metrics"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values"
+        }
+      ]
+    },
+    "phase2.202.shared_probe_qc_inventory": {
+      "path": "data/interim/metadata/tcga_primary_tumor_methylation_hm27_hm450_shared_probe_qc_inventory.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/202_tcga_methylation_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.202.probe_level_qc_metrics"
+        }
+      ]
+    },
+    "phase2.200.eligible_pair_inventory": {
+      "path": "data/interim/metadata/tcga_primary_tumor_rnaseq_methylation_eligible_pair_inventory.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/200_tcga_multiomic_candidate_cohort_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values"
+        }
+      ]
+    },
+    "phase2.201.rna_qc_annotated_candidate_pair_inventory": {
+      "path": "data/interim/metadata/tcga_primary_tumor_rnaseq_methylation_rna_qc_annotated_candidate_pair_inventory.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/201_tcga_rnaseq_quality_control.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.200.eligible_pair_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.201.rna_file_qc_inventory"
+        }
+      ]
+    },
+    "phase5.501.rnai_model_cohort": {
+      "path": "data/interim/dependencies/501_rnai_model_cohort.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_frozen_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_model_coverage"
+        }
+      ]
+    },
+    "phase5.501.rnai_gene_eligibility": {
+      "path": "data/interim/dependencies/501_rnai_gene_eligibility.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_gene_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_dependency_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_model_cohort"
+        }
+      ]
+    },
+    "phase5.501.rnai_primary_associations": {
+      "path": "data/processed/functional_vulnerabilities/501_rnai_primary_associations.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_gene_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_dependency_handoff"
+        }
+      ]
+    },
+    "phase5.501.rnai_source_adjusted_sensitivity": {
+      "path": "data/processed/functional_vulnerabilities/501_rnai_source_adjusted_sensitivity.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_gene_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_dependency_handoff"
+        }
+      ]
+    },
+    "phase5.501.rnai_coverage90_sensitivity": {
+      "path": "data/processed/functional_vulnerabilities/501_rnai_coverage90_sensitivity.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_gene_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_dependency_handoff"
+        }
+      ]
+    },
+    "phase5.501.rnai_within_lineage_associations": {
+      "path": "data/processed/functional_vulnerabilities/501_rnai_within_lineage_associations.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_dependency_handoff"
+        }
+      ]
+    },
+    "phase5.501.rnai_primary_significant_evidence": {
+      "path": "data/processed/functional_vulnerabilities/501_rnai_primary_significant_evidence.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_within_lineage_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_source_adjusted_sensitivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_coverage90_sensitivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_gene_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_dependency_handoff"
+        }
+      ]
+    },
+    "phase5.501.rnai_putative_vulnerability_associations": {
+      "path": "data/processed/functional_vulnerabilities/501_rnai_putative_vulnerability_associations.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_primary_significant_evidence"
+        }
+      ]
+    },
+    "phase5.501.rnai_analysis_metadata": {
+      "path": "data/processed/functional_vulnerabilities/501_rnai_analysis_metadata.json",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/501_rnai_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_dependency_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_frozen_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_gene_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.107.rnai_model_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_gene_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_primary_significant_evidence"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_putative_vulnerability_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_within_lineage_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_source_adjusted_sensitivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_coverage90_sensitivity"
+        }
+      ]
+    },
+    "phase5.502.cross_platform_gene_map": {
+      "path": "data/interim/dependencies/502_cross_platform_gene_map.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/502_integrated_vulnerability_mapping.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_gene_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_gene_eligibility"
+        }
+      ]
+    },
+    "phase5.502.integrated_vulnerability_map": {
+      "path": "data/processed/functional_vulnerabilities/502_integrated_vulnerability_map.parquet",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/502_integrated_vulnerability_mapping.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.502.cross_platform_gene_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_within_lineage_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_within_lineage_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_source_adjusted_sensitivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_coverage90_sensitivity"
+        }
+      ]
+    },
+    "phase5.502.cross_platform_evidence_summary": {
+      "path": "data/processed/functional_vulnerabilities/502_cross_platform_evidence_summary.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/502_integrated_vulnerability_mapping.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.502.integrated_vulnerability_map"
+        }
+      ]
+    },
+    "phase5.502.concordant_putative_vulnerability_associations": {
+      "path": "data/processed/functional_vulnerabilities/502_concordant_putative_vulnerability_associations.csv",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/502_integrated_vulnerability_mapping.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.502.integrated_vulnerability_map"
+        }
+      ]
+    },
+    "phase5.502.integrated_vulnerability_metadata": {
+      "path": "data/processed/functional_vulnerabilities/502_integrated_vulnerability_metadata.json",
+      "phase": 5,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase5_functional_vulnerabilities/502_integrated_vulnerability_mapping.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_gene_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.500.crispr_within_lineage_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_model_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_gene_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_primary_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_within_lineage_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_source_adjusted_sensitivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.501.rnai_coverage90_sensitivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.502.cross_platform_gene_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.502.integrated_vulnerability_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.502.cross_platform_evidence_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase5.502.concordant_putative_vulnerability_associations"
+        }
+      ]
+    },
+    "phase1.108.primary_file_handoff": {
+      "path": "data/interim/genomics/108_tcga_somatic_mutation_primary_file_handoff.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/108_tcga_somatic_mutation_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_sample_mapping"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/somatic_mutation_wxs_masked_maf/files/gdc_manifest_tcga_primary_tumor_wxs_masked_somatic_mutation.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/somatic_mutation_wxs_masked_maf/files/gdc_sample_sheet_tcga_primary_tumor_wxs_masked_somatic_mutation.tsv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/somatic_mutation_wxs_masked_maf/files/gdc_metadata_tcga_primary_tumor_wxs_masked_somatic_mutation.json"
+        }
+      ]
+    },
+    "phase1.108.case_eligibility": {
+      "path": "data/interim/metadata/108_tcga_somatic_mutation_case_eligibility.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/108_tcga_somatic_mutation_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_sample_mapping"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/somatic_mutation_wxs_masked_maf/files/gdc_manifest_tcga_primary_tumor_wxs_masked_somatic_mutation.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/somatic_mutation_wxs_masked_maf/files/gdc_sample_sheet_tcga_primary_tumor_wxs_masked_somatic_mutation.tsv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/somatic_mutation_wxs_masked_maf/files/gdc_metadata_tcga_primary_tumor_wxs_masked_somatic_mutation.json"
+        }
+      ]
+    },
+    "phase1.108.download_validation": {
+      "path": "data/interim/genomics/108_tcga_somatic_mutation_download_validation.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/108_tcga_somatic_mutation_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.108.primary_file_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/somatic_mutation_wxs_masked_maf/files/gdc_manifest_tcga_frozen_multiomic_exact_sample_wxs_masked_somatic_mutation.txt"
+        }
+      ]
+    },
+    "phase1.108.case_payload_status": {
+      "path": "data/interim/metadata/108_tcga_somatic_mutation_case_payload_status.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/108_tcga_somatic_mutation_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.108.primary_file_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.108.download_validation"
+        }
+      ]
+    },
+    "phase4b.451.cpg_gene_annotation_eligibility": {
+      "path": "data/processed/secondary_characterization/451_cpg_gene_annotation_eligibility.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/external_resources/sesame_hm450_hg38_annotation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_probe_mapping"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_expression"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.methylation_candidate_probe_loadings"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_tumor_arm_context"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_gene_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_sample_metadata"
+        }
+      ]
+    },
+    "phase4b.451.primary_cpg_gene_associations": {
+      "path": "data/processed/secondary_characterization/451_primary_cpg_gene_associations.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.cpg_gene_annotation_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_sample_mapping"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm450_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_expression"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_gene_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_sample_metadata"
+        }
+      ]
+    },
+    "phase4b.451.within_project_cpg_gene_associations": {
+      "path": "data/processed/secondary_characterization/451_within_project_cpg_gene_associations.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.primary_cpg_gene_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_sample_mapping"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm450_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_expression"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_gene_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_sample_metadata"
+        }
+      ]
+    },
+    "phase4b.451.leave_one_project_out_associations": {
+      "path": "data/processed/secondary_characterization/451_leave_one_project_out_associations.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.primary_cpg_gene_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_sample_mapping"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm450_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_expression"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_gene_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_sample_metadata"
+        }
+      ]
+    },
+    "phase4b.451.association_sensitivities": {
+      "path": "data/processed/secondary_characterization/451_association_sensitivities.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.primary_cpg_gene_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_sample_mapping"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm450_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_hm27_methylation_betas"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.204.confounder_covariates"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_expression"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_gene_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_sample_metadata"
+        }
+      ]
+    },
+    "phase4b.451.locus_level_methylation_expression_evidence": {
+      "path": "data/processed/secondary_characterization/451_locus_level_methylation_expression_evidence.csv",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.cpg_gene_annotation_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.primary_cpg_gene_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.within_project_cpg_gene_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.leave_one_project_out_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.association_sensitivities"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_gene_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_sample_metadata"
+        }
+      ]
+    },
+    "phase4b.451.analysis_metadata": {
+      "path": "data/processed/secondary_characterization/451_analysis_metadata.json",
+      "phase": 4,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase4b_secondary_molecular_characterization/451_locus_level_methylation_expression_characterization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.cpg_gene_annotation_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.primary_cpg_gene_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.within_project_cpg_gene_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.leave_one_project_out_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.association_sensitivities"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.locus_level_methylation_expression_evidence"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_gene_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.205.rna_program_discovery_sample_metadata"
+        }
+      ]
+    },
+    "phase2.205.rna_program_discovery_gene_metadata": {
+      "path": "data/interim/expression/tcga_primary_tumor_rnaseq_program_discovery_filtered_gene_metadata.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_counts"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_rna_feature_index"
+        }
+      ]
+    },
+    "phase2.205.rna_program_discovery_sample_metadata": {
+      "path": "data/interim/expression/tcga_primary_tumor_rnaseq_program_discovery_sample_metadata.csv",
+      "phase": 2,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase2_tumor_discovery_layer/205_tcga_epigenetic_transcriptomic_program_discovery.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase2.203.final_sample_mapping"
+        }
+      ]
+    },
+    "phase6.600.program_score_universe": {
+      "path": "data/processed/pharmacogenomic_contexts/600_program_score_universe.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_cellline_scores"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.303.harmonized_expression"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/Model.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/OmicsExpressionProteinCodingGenesTPMLogp1.csv"
+        }
+      ]
+    },
+    "phase6.600.ctrp_model_crosswalk": {
+      "path": "data/processed/pharmacogenomic_contexts/600_ctrp_model_crosswalk.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/ctrp/files/CTRPv2.0_2015_ctd2_ExpandedDataset.zip"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/depmap/files/Model.csv"
+        }
+      ]
+    },
+    "phase6.600.cross_resource_compound_catalog": {
+      "path": "data/processed/pharmacogenomic_contexts/600_cross_resource_exact_compound_catalog.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/ctrp/files/CTRPv2.0_2015_ctd2_ExpandedDataset.zip"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/prism/files/secondary-screen-dose-response-curve-parameters.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/prism/files/secondary-screen-replicate-collapsed-treatment-info.csv"
+        }
+      ]
+    },
+    "phase6.600.drug_eligibility": {
+      "path": "data/processed/pharmacogenomic_contexts/600_drug_eligibility.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.ctrp_model_crosswalk"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.cross_resource_compound_catalog"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/ctrp/files/CTRPv2.0_2015_ctd2_ExpandedDataset.zip"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/prism/files/secondary-screen-dose-response-curve-parameters.csv"
+        }
+      ]
+    },
+    "phase6.600.gdsc_analysis_universe": {
+      "path": "data/processed/pharmacogenomic_contexts/600_gdsc_analysis_universe.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.drug_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        }
+      ]
+    },
+    "phase6.600.ctrp_analysis_universe": {
+      "path": "data/processed/pharmacogenomic_contexts/600_ctrp_analysis_universe.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.ctrp_model_crosswalk"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.drug_eligibility"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/ctrp/files/CTRPv2.0_2015_ctd2_ExpandedDataset.zip"
+        }
+      ]
+    },
+    "phase6.600.prism_analysis_universe": {
+      "path": "data/processed/pharmacogenomic_contexts/600_prism_analysis_universe.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.cross_resource_compound_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.drug_eligibility"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/prism/files/secondary-screen-cell-line-info.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/prism/files/secondary-screen-dose-response-curve-parameters.csv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/prism/files/secondary-screen-replicate-collapsed-treatment-info.csv"
+        }
+      ]
+    },
+    "phase6.600.gdsc_program_drug_associations": {
+      "path": "data/processed/pharmacogenomic_contexts/600_gdsc_program_drug_associations.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        }
+      ]
+    },
+    "phase6.600.analysis_metadata": {
+      "path": "data/processed/pharmacogenomic_contexts/600_program_drug_association_metadata.json",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/600_program_drug_associations.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.ctrp_model_crosswalk"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.cross_resource_compound_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.drug_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.ctrp_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.prism_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_program_drug_associations"
+        }
+      ]
+    },
+    "phase6.601.primary_cv_partitions": {
+      "path": "data/processed/pharmacogenomic_contexts/601_primary_cv_partitions.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.drug_eligibility"
+        }
+      ]
+    },
+    "phase6.601.primary_repeat_performance": {
+      "path": "data/processed/pharmacogenomic_contexts/601_primary_repeat_performance.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_oof_predictions"
+        }
+      ]
+    },
+    "phase6.601.lolo_performance": {
+      "path": "data/processed/pharmacogenomic_contexts/601_lolo_performance.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        }
+      ]
+    },
+    "phase6.601.drug_level_results": {
+      "path": "data/processed/pharmacogenomic_contexts/601_drug_level_results.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_repeat_performance"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.lolo_performance"
+        }
+      ]
+    },
+    "phase6.601.analysis_metadata": {
+      "path": "data/processed/pharmacogenomic_contexts/601_analysis_metadata.json",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_cv_partitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_oof_predictions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_program_fold_parameters"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_program_fold_lineage_effects"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_repeat_performance"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.lolo_performance"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.drug_level_results"
+        }
+      ]
+    },
+    "phase6.601.primary_oof_predictions": {
+      "path": "data/processed/pharmacogenomic_contexts/601_primary_oof_predictions.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_cv_partitions"
+        }
+      ]
+    },
+    "phase6.601.primary_program_fold_parameters": {
+      "path": "data/processed/pharmacogenomic_contexts/601_primary_program_fold_parameters.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_cv_partitions"
+        }
+      ]
+    },
+    "phase6.601.primary_program_fold_lineage_effects": {
+      "path": "data/processed/pharmacogenomic_contexts/601_primary_program_fold_lineage_effects.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/601_explainable_predictive_modeling.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_cv_partitions"
+        }
+      ]
+    },
+    "phase6.602.oof_program_attributions": {
+      "path": "data/processed/pharmacogenomic_contexts/602_oof_program_attributions.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_oof_predictions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_program_fold_parameters"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_program_fold_lineage_effects"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.drug_level_results"
+        }
+      ]
+    },
+    "phase6.602.repeat_program_attribution": {
+      "path": "data/processed/pharmacogenomic_contexts/602_repeat_program_attribution.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.oof_program_attributions"
+        }
+      ]
+    },
+    "phase6.602.lineage_program_attribution": {
+      "path": "data/processed/pharmacogenomic_contexts/602_lineage_program_attribution.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.oof_program_attributions"
+        }
+      ]
+    },
+    "phase6.602.drug_program_attribution_summary": {
+      "path": "data/processed/pharmacogenomic_contexts/602_drug_program_attribution_summary.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.repeat_program_attribution"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.lineage_program_attribution"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_program_fold_parameters"
+        }
+      ]
+    },
+    "phase6.602.drug_block_attribution_summary": {
+      "path": "data/processed/pharmacogenomic_contexts/602_drug_block_attribution_summary.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.oof_program_attributions"
+        }
+      ]
+    },
+    "phase6.602.program_biological_context": {
+      "path": "data/processed/pharmacogenomic_contexts/602_program_biological_context.csv",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_tumor_arm_context"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.403.epigenetic_regulator_enrichment_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.403.epigenetic_regulator_gene_context"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.404.program_annotation_enrichment"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.450.primary_gene_program_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4b.451.locus_level_methylation_expression_evidence"
+        }
+      ]
+    },
+    "phase6.602.analysis_metadata": {
+      "path": "data/processed/pharmacogenomic_contexts/602_analysis_metadata.json",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/602_shap_attribution_and_stability_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.oof_program_attributions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.repeat_program_attribution"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.lineage_program_attribution"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.drug_program_attribution_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.drug_block_attribution_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.program_biological_context"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_cv_partitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.primary_repeat_performance"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.analysis_metadata"
+        }
+      ]
+    },
+    "phase6.603.replication_hypothesis_manifest": {
+      "path": "data/processed/pharmacogenomic_contexts/603_replication_hypothesis_manifest.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_program_drug_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.cross_resource_compound_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.drug_eligibility"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.ctrp_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.prism_analysis_universe"
+        }
+      ]
+    },
+    "phase6.603.cell_line_overlap_manifest": {
+      "path": "data/processed/pharmacogenomic_contexts/603_cell_line_overlap_manifest.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.replication_hypothesis_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.gdsc_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.ctrp_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.prism_analysis_universe"
+        }
+      ]
+    },
+    "phase6.603.primary_external_associations": {
+      "path": "data/processed/pharmacogenomic_contexts/603_primary_external_associations.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.replication_hypothesis_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.program_score_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.ctrp_analysis_universe"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.600.prism_analysis_universe"
+        }
+      ]
+    },
+    "phase6.603.nonoverlap_external_associations": {
+      "path": "data/processed/pharmacogenomic_contexts/603_nonoverlap_external_associations.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.primary_external_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.replication_hypothesis_manifest"
+        }
+      ]
+    },
+    "phase6.603.replication_summary": {
+      "path": "data/processed/pharmacogenomic_contexts/603_replication_summary.parquet",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.primary_external_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.nonoverlap_external_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.601.drug_level_results"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.602.drug_program_attribution_summary"
+        }
+      ]
+    },
+    "phase6.603.analysis_metadata": {
+      "path": "data/processed/pharmacogenomic_contexts/603_analysis_metadata.json",
+      "phase": 6,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase6_pharmacogenomic_contexts/603_cross_screen_replication.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.replication_hypothesis_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.cell_line_overlap_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.primary_external_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.nonoverlap_external_associations"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase6.603.replication_summary"
+        }
+      ]
+    },
+    "phase1.110.raw_input_inventory": {
+      "path": "data/interim/perturbational/110_lincs_raw_input_inventory.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/cellinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/compoundinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/instinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/LINCS2020 Release Metadata Field Definitions.xlsx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/README.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/siginfo_beta.txt"
+        }
+      ]
+    },
+    "phase1.110.program_representation_fidelity": {
+      "path": "data/interim/perturbational/110_lincs_program_representation_fidelity.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        }
+      ]
+    },
+    "phase1.110.bing_gene_handoff": {
+      "path": "data/interim/perturbational/110_lincs_bing_consensus_gene_handoff.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        }
+      ]
+    },
+    "phase1.110.landmark_gene_handoff": {
+      "path": "data/interim/perturbational/110_lincs_landmark_consensus_gene_handoff.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        }
+      ]
+    },
+    "phase1.110.primary_signature_handoff": {
+      "path": "data/interim/perturbational/110_lincs_primary_signature_handoff.parquet",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/siginfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/cellinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        }
+      ]
+    },
+    "phase1.110.primary_perturbagen_coverage": {
+      "path": "data/interim/perturbational/110_lincs_primary_perturbagen_coverage.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        }
+      ]
+    },
+    "phase1.110.primary_compound_annotation": {
+      "path": "data/interim/perturbational/110_lincs_primary_compound_annotation_handoff.csv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/110_lincs_cmap_acquisition_and_audit.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/compoundinfo_beta.txt"
+        }
+      ]
+    },
+    "phase7.700.program_query_definitions": {
+      "path": "data/processed/perturbational_hypotheses/700_program_query_definitions.csv",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.311.program_robustness_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.program_representation_fidelity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        }
+      ]
+    },
+    "phase7.700.null_stratification_manifest": {
+      "path": "data/processed/perturbational_hypotheses/700_null_stratification_manifest.csv",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        }
+      ]
+    },
+    "phase7.700.benchmark_report": {
+      "path": "data/processed/perturbational_hypotheses/700_benchmark_report.json",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        }
+      ]
+    },
+    "phase7.700.analysis_metadata": {
+      "path": "data/processed/perturbational_hypotheses/700_analysis_metadata.json",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/700_program_signature_construction.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.benchmark_report"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_program_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase4.401.consensus_transcriptomic_gene_weights"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.311.program_robustness_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.program_representation_fidelity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        }
+      ]
+    },
+    "phase7.701.lineage_connectivity": {
+      "path": "data/processed/perturbational_hypotheses/701_lineage_connectivity.parquet",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        }
+      ]
+    },
+    "phase7.701.primary_perturbagen_connectivity": {
+      "path": "data/processed/perturbational_hypotheses/701_primary_perturbagen_connectivity.csv",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.lineage_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.benchmark_report"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        }
+      ]
+    },
+    "phase7.701.sensitivity_connectivity": {
+      "path": "data/processed/perturbational_hypotheses/701_sensitivity_connectivity.parquet",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        }
+      ]
+    },
+    "phase7.701.perturbational_context_diagnostics": {
+      "path": "data/processed/perturbational_hypotheses/701_perturbational_context_diagnostics.parquet",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        }
+      ]
+    },
+    "phase7.701.analysis_metadata": {
+      "path": "data/processed/perturbational_hypotheses/701_analysis_metadata.json",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/701_connectivity_analysis.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.lineage_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.sensitivity_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.perturbational_context_diagnostics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.program_query_definitions"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.null_stratification_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.benchmark_report"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.700.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.raw_input_inventory"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_signature_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_perturbagen_coverage"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.landmark_gene_handoff"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.bing_gene_handoff"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/geneinfo_beta.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/lincs/files/level5_beta_trt_cp_n720216x12328.gctx"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/msigdb/files/h.all.v2026.1.Hs.symbols.gmt"
+        }
+      ]
+    },
+    "phase7.702.perturbagen_structure_map": {
+      "path": "data/processed/perturbational_hypotheses/702_perturbagen_structure_map.csv",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        }
+      ]
+    },
+    "phase7.702.structure_connectivity_summary": {
+      "path": "data/processed/perturbational_hypotheses/702_structure_connectivity_summary.csv",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbagen_structure_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
+        }
+      ]
+    },
+    "phase7.702.perturbational_hypothesis_catalog": {
+      "path": "data/processed/perturbational_hypotheses/702_perturbational_hypothesis_catalog.parquet",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.sensitivity_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.perturbational_context_diagnostics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbagen_structure_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.structure_connectivity_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
+        }
+      ]
+    },
+    "phase7.702.analysis_metadata": {
+      "path": "data/processed/perturbational_hypotheses/702_analysis_metadata.json",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/702_compound_prioritization.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.primary_perturbagen_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.sensitivity_connectivity"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.perturbational_context_diagnostics"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbagen_structure_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.structure_connectivity_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbational_hypothesis_catalog"
+        }
+      ]
+    },
+    "phase7.703.mechanism_annotation_map": {
+      "path": "data/processed/perturbational_hypotheses/703_mechanism_annotation_map.csv",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbagen_structure_map"
+        }
+      ]
+    },
+    "phase7.703.mechanism_summary": {
+      "path": "data/processed/perturbational_hypotheses/703_mechanism_summary.parquet",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbagen_structure_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.structure_connectivity_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbational_hypothesis_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.analysis_metadata"
+        }
+      ]
+    },
+    "phase7.703.analysis_metadata": {
+      "path": "data/processed/perturbational_hypotheses/703_analysis_metadata.json",
+      "phase": 7,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase7_perturbational_hypotheses/703_mechanism_of_action_aggregation.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbagen_structure_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.structure_connectivity_summary"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.perturbational_hypothesis_catalog"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.702.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.110.primary_compound_annotation"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.701.analysis_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.703.mechanism_annotation_map"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase7.703.mechanism_summary"
+        }
+      ]
+    },
+    "phase1.102.rnaseq_file_index": {
+      "path": "config/manifests/tcga_rna/gdc_file_index_tcga_primary_tumor_rnaseq_star_counts.tsv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/102_tcga_rnaseq_cohort_freeze.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts/files/gdc_manifest_tcga_primary_tumor_rnaseq_star_counts.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts/files/gdc_sample_sheet_tcga_primary_tumor_rnaseq_star_counts.tsv"
+        }
+      ]
+    },
+    "phase1.102.rnaseq_cohort_freeze": {
+      "path": "config/manifests/tcga_rna/gdc_cohort_freeze_tcga_primary_tumor_rnaseq_star_counts.json",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/102_tcga_rnaseq_cohort_freeze.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.102.rnaseq_file_index"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts/files/gdc_manifest_tcga_primary_tumor_rnaseq_star_counts.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts/files/gdc_sample_sheet_tcga_primary_tumor_rnaseq_star_counts.tsv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/rnaseq_star_counts/files/gdc_metadata_tcga_primary_tumor_rnaseq_star_counts.json"
+        }
+      ]
+    },
+    "phase1.105.methylation_manifest": {
+      "path": "config/manifests/tcga_methylation/gdc_manifest_tcga_primary_tumor_methylation_array_sesame_beta_values_hm27_hm450.txt",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/105_tcga_methylation_cohort_freeze.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_manifest_tcga_primary_tumor_methylation_array_sesame_beta_values.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_sample_sheet_tcga_primary_tumor_methylation_array_sesame_beta_values.tsv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_metadata_tcga_primary_tumor_methylation_array_sesame_beta_values.json"
+        }
+      ]
+    },
+    "phase1.105.methylation_sample_sheet": {
+      "path": "config/manifests/tcga_methylation/gdc_sample_sheet_tcga_primary_tumor_methylation_array_sesame_beta_values_hm27_hm450.tsv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/105_tcga_methylation_cohort_freeze.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_manifest_tcga_primary_tumor_methylation_array_sesame_beta_values.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_sample_sheet_tcga_primary_tumor_methylation_array_sesame_beta_values.tsv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_metadata_tcga_primary_tumor_methylation_array_sesame_beta_values.json"
+        }
+      ]
+    },
+    "phase1.105.methylation_file_index": {
+      "path": "config/manifests/tcga_methylation/gdc_file_index_tcga_primary_tumor_methylation_array_sesame_beta_values_hm27_hm450.tsv",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "handoff",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/105_tcga_methylation_cohort_freeze.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_manifest_tcga_primary_tumor_methylation_array_sesame_beta_values.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_sample_sheet_tcga_primary_tumor_methylation_array_sesame_beta_values.tsv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_metadata_tcga_primary_tumor_methylation_array_sesame_beta_values.json"
+        }
+      ]
+    },
+    "phase1.105.methylation_cohort_freeze": {
+      "path": "config/manifests/tcga_methylation/gdc_cohort_freeze_tcga_primary_tumor_methylation_array_sesame_beta_values_hm27_hm450.json",
+      "phase": 1,
+      "status": "frozen",
+      "artifact_role": "metadata",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase1_data_acquisition_and_auditing/105_tcga_methylation_cohort_freeze.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_manifest_tcga_primary_tumor_methylation_array_sesame_beta_values.txt"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_sample_sheet_tcga_primary_tumor_methylation_array_sesame_beta_values.tsv"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/tcga/cohorts/methylation_array_sesame_beta_values/files/gdc_metadata_tcga_primary_tumor_methylation_array_sesame_beta_values.json"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.105.methylation_manifest"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.105.methylation_sample_sheet"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase1.105.methylation_file_index"
+        }
+      ]
+    },
+    "phase3.306.integrated_pharmacology_cohort": {
+      "path": "data/interim/pharmacology/306_integrated_pharmacology_cohort.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/306_gdsc_pharmacology_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.303.harmonized_expression"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        }
+      ],
+      "notes": "Eligibility configuration read by producer: config/pharmacology_pair_exclusions.csv; SHA-256 f415d2661608948b8f2b51b634acc8819a5df17c2ca151267eb9188ca6169ff0. Expression input verifies cohort membership."
+    },
+    "phase3.306.drug_metadata": {
+      "path": "data/interim/pharmacology/306_drug_metadata.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/306_gdsc_pharmacology_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.303.harmonized_expression"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        }
+      ],
+      "notes": "Eligibility configuration read by producer: config/pharmacology_pair_exclusions.csv; SHA-256 f415d2661608948b8f2b51b634acc8819a5df17c2ca151267eb9188ca6169ff0. Expression input verifies cohort membership."
+    },
+    "phase3.306.gdsc_drug_response": {
+      "path": "data/interim/pharmacology/306_gdsc_drug_response.csv",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/306_gdsc_pharmacology_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.303.harmonized_expression"
+        },
+        {
+          "type": "raw_registry",
+          "ref": "/gdsc/files/GDSC2_fitted_dose_response_27Oct23.xlsx"
+        }
+      ],
+      "notes": "Eligibility configuration read by producer: config/pharmacology_pair_exclusions.csv; SHA-256 f415d2661608948b8f2b51b634acc8819a5df17c2ca151267eb9188ca6169ff0. Expression input verifies cohort membership."
+    },
+    "phase3.307.drug_specific_phenotypes": {
+      "path": "data/interim/pharmacology/307_drug_specific_phenotypes.parquet",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/307_pharmacological_phenotype_framework.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.306.integrated_pharmacology_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.306.drug_metadata"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.306.gdsc_drug_response"
+        }
+      ]
+    },
+    "phase3.308.transcriptome_phenotype_dataset": {
+      "path": "data/interim/pharmacology/308_transcriptome_phenotype_dataset.parquet",
+      "phase": 3,
+      "status": "frozen",
+      "artifact_role": "data",
+      "producer": {
+        "type": "notebook",
+        "path": "notebooks/phase3_cell_line_discovery_layer/308_model_level_transcriptome_phenotype_integration.ipynb"
+      },
+      "inputs": [
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.302.integrated_modeling_cohort"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.303.harmonized_expression"
+        },
+        {
+          "type": "artifact",
+          "artifact_id": "phase3.307.drug_specific_phenotypes"
+        }
+      ]
+    }
+  }
+}

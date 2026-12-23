@@ -1,9 +1,10 @@
 # Notebook 450 Analysis Contract
 
+> **[Controlling specification](../README.md) · Approved scientific scope.** Use the current catalog and observed-call comparison. Retain variant, support, effect and recurrence rules. Missing calls do not establish wild type.
+
 ## Status
 
-Implemented for the two-program consensus set built from the 712-model
-DepMap–GDSC cohort.
+Use the complete current catalog and the verified cohort.
 
 This document consolidates the analytical decisions used by notebook
 `450 — Secondary Genomic Context Characterization`.
@@ -71,10 +72,7 @@ The outcome space is inherited from:
 
 `401 — Consensus Program Construction`
 
-The primary program universe is restricted to:
-
-- `CONSENSUS_TX_01` (RNA_IC150 ↔ ICA_PROGRAM_15)
-- `CONSENSUS_TX_02` (RNA_IC151 ↔ ICA_PROGRAM_47)
+Use the full authenticated 401 catalog in release order. Absent variant records cannot establish biological absence.
 
 The frozen tumor scores are consumed exactly as produced by Phase 4.
 
@@ -277,8 +275,7 @@ are satisfied in at least:
 
 - 3 distinct TCGA projects.
 
-Under the frozen mutation resource and qualifying-variant definition, this rule
-produces a primary universe of 4,449 genes.
+Report the eligible gene count under the frozen mutation resource and qualifying-variant definition.
 
 Eligibility is not determined by:
 
@@ -312,9 +309,9 @@ Every eligible gene is evaluated against every frozen consensus tumor program.
 
 The primary family is therefore:
 
-`4,449 genes × 2 consensus programs = 8,898 gene × program tests`
+`eligible genes × authenticated consensus programs`
 
-All 8,898 tests belong to one primary multiple-testing family.
+All eligible tests belong to one primary multiple-testing family.
 
 Genes or programs are not removed from the family because of:
 
@@ -491,7 +488,7 @@ that fails the primary inferential framework.
 
 ## Primary multiplicity control
 
-All 8,898 primary gene × program tests form one inferential family.
+All eligible primary gene × program tests form one inferential family.
 
 Benjamini–Hochberg FDR correction is applied globally across that family.
 
@@ -740,7 +737,7 @@ including:
 - sensitivity-stability information; and
 - exploratory background-burden-conditioned diagnostics where applicable.
 
-The CSV contains all 8,898 primary gene × program tests in 30 columns.
+The CSV contains all eligible gene × program tests with the declared fields.
 
 ---
 

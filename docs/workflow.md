@@ -274,7 +274,11 @@ using the rebuilt handoffs downstream.
 
 ## Phase 7 — Perturbational Hypotheses
 
-**Status:** notebooks 700–703 are implemented for the previous consensus set.
+**Status:** the 48 accepted notebooks in `definitive-01` end at 700. The complementary record contains 701–703 and 800. See the [701 policy amendment](contracts/phase7/NOTEBOOK_701_BY_DECISION_CERTIFIED_V1.md) for the distinction between retrospective certification and future sampling.
+
+The owner selected `BY_DECISION_CERTIFIED_V1` on December 16, 2026 for the next reproducible execution. Before preparation and calibration, verify the source selection, source hashes and amendment digest against the approved record. Obtain separate execution approvals and use fresh state. Calibration retains reference sampling. Under `REFERENCE_FULL_SAMPLING` all eligible trajectories reach a terminal rule. Certified stopping allows unfinished trajectories only after the full-family BY decisions are fixed.
+
+Historical publications remain tied to their archived implementation. Current validators can reject their identities. Preserve the registry until authorized publication through the established procedure. The Phase 7 completion proposal and focused review log are historical records only.
 
 - **Objective:** generate perturbational hypotheses from inverse computational associations with consensus programs.
 - **Notebook series:** `700`–`703`.
@@ -286,10 +290,10 @@ using the rebuilt handoffs downstream.
 
 **Status:** Notebook 800 is complete as a descriptive external assessment. Notebooks 801–804 remain planned.
 
-- **Completed analysis:** [Notebook 800](../notebooks/phase8_orthogonal_validation/800_external_bulk_cohorts.ipynb) evaluates three frozen Phase 4 transcriptomic programs in seven matched TCGA–CPTAC-3 lineages. TCGA supplies the discovery reference and CPTAC-3 supplies the external cohort.
+- **Completed analysis:** [Notebook 800](../notebooks/phase8_orthogonal_validation/800_external_bulk_cohorts.ipynb) evaluates the authenticated Notebook 401 program catalog in seven matched TCGA–CPTAC-3 lineages. TCGA supplies the discovery reference and CPTAC-3 supplies the external cohort.
 - **Inputs:** CPTAC-3 source artifacts from Notebooks 111 → 112 → 113, the frozen TCGA expression reference from Notebook 205, and the ordered gene universe and program weights from Notebooks 400–401.
-- **Execution:** export protein-coding counts and metadata in Notebook 800, run the [CPTAC-3 normalization script](../scripts/r/800_cptac3_tmm_logcpm.R), then resume the notebook at the normalized-expression load cell. The [analysis contract](contracts/phase8/NOTEBOOK_800_CPTAC3_EXTERNAL_TRANSCRIPTOMIC_REPLICATION_CONTRACT.md#10-reproducibility-and-outputs) gives the file paths and bootstrap checkpoint behavior.
-- **Outputs:** 21 program–lineage comparisons, including weighted edge-pattern concordance, signed coherence, absolute correlation-magnitude change, tumor bootstrap percentiles, and matched-size and source-ancestry sensitivities. The executed notebook contains the results and their interpretation.
+- **Execution:** export protein-coding counts and metadata in Notebook 800, run the [CPTAC-3 normalization script](../scripts/r/800_cptac3_tmm_logcpm.R), then start the authorized analysis stage in a fresh kernel. The [analysis contract](contracts/phase8/NOTEBOOK_800_CPTAC3_EXTERNAL_TRANSCRIPTOMIC_REPLICATION_CONTRACT.md#10-reproducibility-and-outputs) gives the file paths and bootstrap checkpoint behavior.
+- **Outputs:** one comparison per authenticated program and prespecified lineage (21 in the historical example), including weighted edge-pattern concordance, signed coherence, absolute correlation-magnitude change, tumor bootstrap percentiles, and matched-size and source-ancestry sensitivities. The executed notebook contains the results and their interpretation.
 - **Interpretation:** cohort provenance supports external comparison with residual donor-overlap uncertainty. The evidence is descriptive and lineage-specific. Confirmatory replication requires a separately specified analysis.
 
 ## Phase 9 — Integrated Evidence Synthesis and Therapeutic Prioritization
